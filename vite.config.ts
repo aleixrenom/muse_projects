@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, "index.html"),
         divvy: resolve(import.meta.dirname, "apps/divvy/index.html"),
+        dicey: resolve(import.meta.dirname, "apps/dicey/index.html"),
       },
     },
   },

@@ -1,0 +1,737 @@
+/*
+ * Dicey Sums styles: the floating sum and the round-button keypad.
+ *
+ * Colours come from the --app-* theme tokens in themes.css, with
+ * app-local --dicey-good / --dicey-bad verdict colours per theme below.
+ * Deliberately no backdrop-filter anywhere here: the preview this was
+ * ported from blurred the header, sum card, stats and all twelve keys,
+ * that repaint cost was a prime suspect in its mobile lag. Surfaces are
+ * solid or near-solid instead, and keys respond on pointer-down.
+ */
+
+body {
+  margin: 0;
+  font-family: var(--font-app);
+  background: var(--bg);
+  color: var(--app-ink);
+  overflow-x: hidden;
+}
+
+/* Verdict colours, tuned per theme. */
+.dicey-page {
+  --dicey-good: #1d9e62;
+  --dicey-bad: #d64545;
+}
+:root[data-workshop-theme="midnight"] .dicey-page,
+:root[data-workshop-theme="starship"] .dicey-page {
+  --dicey-good: #3ecf8e;
+  --dicey-bad: #ff7a72;
+}
+:root[data-workshop-theme="paper"] .dicey-page {
+  --dicey-good: #4d7c3a;
+  --dicey-bad: #b03a2e;
+}
+:root[data-workshop-theme="cozy-wood"] .dicey-page {
+  --dicey-good: #8fd45e;
+  --dicey-bad: #ff8a6b;
+}
+
+.dicey-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Soft colour wash behind the panels, echoing the Workshop homepage. */
+.dicey-blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+.dicey-blob-a {
+  width: 340px; height: 340px;
+  background: var(--app-blob-a);
+  top: -110px; left: -90px;
+}
+.dicey-blob-b {
+  width: 300px; height: 300px;
+  background: var(--app-blob-b);
+  top: 32%; right: -120px;
+}
+.dicey-blob-c {
+  width: 280px; height: 280px;
+  background: var(--app-blob-c);
+  bottom: -110px; left: 18%;
+}
+
+.dicey-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  /* Deliberately compact, with empty space around the whole app —
+     especially the keypad below — so every number stays within easy
+     one-handed thumb reach on mobile. */
+  max-width: 370px;
+  margin: 0 auto;
+  /* Little space above: the history fades away close to the header. */
+  padding: 8px 24px calc(26px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+/* ---------- Recent history ---------- */
+/* Three reserved lines above the operation. Entries sit in age slots:
+   newest (age-0) closest to the operation, older entries higher,
+   smaller and fainter, age-3 fully faded while it drifts away — so
+   they feel like they are drifting backwards as well as up. Moving
+   between slots is transitioned, size included. */
+.dicey-history {
+  position: relative;
+  height: 108px;
+  /* Extra separation so the newest entry sits a similar distance
+     from the operation as the entries sit from each other. */
+  margin-bottom: 14px;
+  pointer-events: none;
+  user-select: none;
+}
+.dicey-history-entry {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  line-height: 36px;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.65s ease, font-size 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dicey-history-in 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dicey-history-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 0.75; }
+}
+.dicey-history-entry.correct {
+  color: var(--dicey-good);
+}
+.dicey-history-entry.wrong {
+  color: var(--dicey-bad);
+}
+.dicey-history-entry.age-0 {
+  transform: translateY(0);
+  opacity: 0.75;
+  font-size: 1.65rem;
+}
+.dicey-history-entry.age-1 {
+  transform: translateY(-36px);
+  opacity: 0.48;
+  font-size: 1.3rem;
+}
+.dicey-history-entry.age-2 {
+  transform: translateY(-72px);
+  opacity: 0.25;
+  font-size: 1.05rem;
+}
+.dicey-history-entry.age-3 {
+  transform: translateY(-108px);
+  opacity: 0;
+  font-size: 0.85rem;
+}
+
+/* ---------- Floating sum ---------- */
+/* No box around the operation: it floats above the keypad. The section
+   is only an invisible layout container for the equation, the verdict
+   mark and the feedback line. */
+.dicey-sum {
+  position: relative;
+  text-align: center;
+  padding: 6px 0 0;
+}
+.dicey-sum.wrong {
+  animation: dicey-shake 0.45s ease;
+}
+@keyframes dicey-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-9px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* The operation is a button: clicking anywhere on it toggles timer
+   mode. It is invisible as a button — just the equation, its marks
+   and the underline that is secretly the timer bar. */
+.dicey-operation {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-operation:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* Positioning context for the verdict and "Go!" marks: exactly the
+   equation's box, so they centre on the operation itself rather than
+   on the whole sum area (which includes the feedback line below). */
+.dicey-operation-stage {
+  position: relative;
+  display: block;
+}
+
+/* The underline / timer bar. Full width when timer mode is off or a
+   verdict is showing; while an attempt is timed, the fill shrinks
+   right-to-left over a faint track. Duration matches TIMER_MS. */
+.dicey-timer-bar {
+  display: block;
+  width: min(100%, 292px);
+  height: 5px;
+  margin: 10px auto 0;
+  border-radius: 999px;
+  background: var(--panel-border);
+  overflow: hidden;
+}
+.dicey-timer-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--app-accent);
+  transform-origin: left center;
+}
+.dicey-timer-bar-fill.running {
+  animation: dicey-timer-shrink 3s linear forwards;
+}
+@keyframes dicey-timer-shrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Race-flag "Go!" badge, popping over the operation at timer start. */
+.dicey-go {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.dicey-go-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--app-shadow);
+  color: var(--app-accent);
+  font-weight: 900;
+  font-size: 1.35rem;
+  animation: dicey-go-pop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+.dicey-go-badge svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+@keyframes dicey-go-pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.dicey-equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 900;
+  font-size: clamp(2.3rem, 11vw, 3.3rem);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  animation: dicey-sum-in 0.38s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+@keyframes dicey-sum-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dicey-operand {
+  min-width: 1.35em;
+  text-align: center;
+}
+.dicey-operator {
+  padding: 0 2px;
+  color: var(--app-ink-soft);
+}
+.dicey-answer-slot {
+  min-width: 1.5em;
+  padding: 0 6px;
+  color: var(--app-accent);
+  transition: color 0.2s ease;
+}
+.dicey-answer-slot.empty {
+  color: var(--app-ink-soft);
+  opacity: 0.55;
+}
+.dicey-sum.correct .dicey-answer-slot {
+  color: var(--dicey-good);
+}
+.dicey-sum.wrong .dicey-answer-slot {
+  color: var(--dicey-bad);
+}
+.dicey-answer-slot.nudge {
+  animation: dicey-nudge 0.3s ease;
+}
+@keyframes dicey-nudge {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-4px); }
+  65% { transform: translateX(4px); }
+}
+
+/* ---------- Verdict mark ---------- */
+.dicey-verdict {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.dicey-verdict svg {
+  width: 72px;
+  height: 72px;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+}
+.dicey-verdict-ring {
+  fill: var(--panel-solid);
+  transform-origin: center;
+  animation: dicey-ring-pop 0.4s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes dicey-ring-pop {
+  from { transform: scale(0.4); }
+  to { transform: scale(1); }
+}
+.dicey-verdict-mark {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: dicey-draw-mark 0.35s 0.12s ease forwards;
+}
+@keyframes dicey-draw-mark {
+  to { stroke-dashoffset: 0; }
+}
+.dicey-verdict.correct .dicey-verdict-mark {
+  stroke: var(--dicey-good);
+}
+.dicey-verdict.wrong .dicey-verdict-mark {
+  stroke: var(--dicey-bad);
+}
+
+.dicey-feedback {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.dicey-feedback.correct {
+  color: var(--dicey-good);
+}
+.dicey-feedback.wrong {
+  color: var(--dicey-bad);
+}
+
+/* ---------- Keypad ---------- */
+.dicey-keypad {
+  display: grid;
+  /* Round buttons on a fixed grid: much narrower than pill keys, so
+     the whole keypad sits within easy one-handed thumb reach. */
+  grid-template-columns: repeat(3, 64px);
+  justify-content: center;
+  gap: 12px;
+}
+.dicey-key {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.45rem;
+  width: 64px;
+  height: 64px;
+  min-height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s ease, background 0.15s ease,
+    box-shadow 0.15s ease, filter 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dicey-key:hover {
+  background: color-mix(in srgb, var(--app-accent) 8%, var(--panel-solid));
+}
+.dicey-key:active {
+  transform: scale(0.93);
+  box-shadow: none;
+}
+.dicey-key:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 2px;
+}
+.dicey-key svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.dicey-key.erase {
+  color: var(--app-ink-soft);
+}
+.dicey-key.send {
+  background: var(--app-accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.dicey-key.send:hover {
+  background: var(--app-accent);
+  filter: brightness(1.08);
+}
+
+@media (min-width: 560px) {
+  .dicey-keypad {
+    grid-template-columns: repeat(3, 68px);
+  }
+  .dicey-key {
+    width: 68px;
+    height: 68px;
+    min-height: 68px;
+  }
+  .dicey-main {
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dicey-sum.wrong,
+  .dicey-go-badge,
+  .dicey-history-entry,
+  .dicey-equation,
+  .dicey-answer-slot.nudge,
+  .dicey-verdict-ring,
+  .dicey-verdict-mark {
+    animation: none;
+  }
+  .dicey-verdict-mark {
+    stroke-dashoffset: 0;
+  }
+  .dicey-history-entry {
+    transition: none;
+  }
+}
+
+/* ---------- Operation sizes ---------- */
+/* More dice, smaller numbers, so five dice still fit the column. */
+.dicey-equation.dice-count-3 {
+  font-size: clamp(2rem, 9.5vw, 2.7rem);
+}
+.dicey-equation.dice-count-4 {
+  font-size: clamp(1.7rem, 8vw, 2.2rem);
+}
+.dicey-equation.dice-count-5 {
+  font-size: clamp(1.45rem, 6.8vw, 1.85rem);
+}
+.dicey-equation.dice-count-4 .dicey-operand,
+.dicey-equation.dice-count-5 .dicey-operand {
+  min-width: 1.2em;
+}
+
+/* Long history entries (many dice) shrink to stay on one line. */
+.dicey-history-entry {
+  white-space: nowrap;
+}
+.dicey-history-entry.long.age-0 {
+  font-size: 1.15rem;
+}
+.dicey-history-entry.long.age-1 {
+  font-size: 0.95rem;
+}
+.dicey-history-entry.long.age-2 {
+  font-size: 0.8rem;
+}
+.dicey-history-entry.long.age-3 {
+  font-size: 0.65rem;
+}
+
+/* ---------- Customise button ---------- */
+.dicey-customise-button {
+  position: fixed;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  /* Lighter and more secondary than the keypad keys: translucent fill,
+     softened border, muted icon, no drop shadow. */
+  border: 1px solid color-mix(in srgb, var(--panel-border) 55%, transparent);
+  background: color-mix(in srgb, var(--panel-solid) 50%, transparent);
+  color: var(--app-ink-soft);
+  box-shadow: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, opacity 0.15s ease, color 0.15s ease,
+    background 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customise-button:hover:not(:disabled) {
+  color: var(--app-accent);
+  background: color-mix(in srgb, var(--panel-solid) 75%, transparent);
+}
+.dicey-customise-button svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.dicey-customise-button:active {
+  transform: scale(0.93);
+}
+.dicey-customise-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dicey-customise-button:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Customiser modal ---------- */
+.dicey-customiser-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.dicey-customiser {
+  width: 100%;
+  max-width: 360px;
+  background: var(--drawer-background);
+  color: var(--app-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) + 10px);
+  box-shadow: var(--app-shadow);
+  padding: 20px;
+  animation: dicey-customiser-in 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+@keyframes dicey-customiser-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dicey-customiser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dicey-customiser-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.dicey-customiser-close {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink-soft);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.dicey-customiser-close svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.dicey-customiser-operation {
+  min-height: 64px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 900;
+  font-size: 1.55rem;
+  color: var(--app-ink);
+  transition: color 0.2s ease;
+}
+.dicey-customiser-operation.illegal {
+  color: var(--dicey-bad);
+}
+.dicey-customiser-die {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  background: var(--app-accent-soft);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customiser-die:active {
+  transform: scale(0.93);
+}
+.dicey-customiser-plus {
+  color: var(--app-ink-soft);
+}
+.dicey-customiser-operation.illegal .dicey-customiser-plus {
+  color: var(--dicey-bad);
+}
+.dicey-customiser-empty {
+  opacity: 0.75;
+}
+.dicey-customiser-hint {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--app-ink-soft);
+  min-height: 1.3em;
+}
+.dicey-customiser-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.dicey-customiser-add {
+  appearance: none;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.2rem;
+  height: 56px;
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customiser-add:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--app-accent) 8%, var(--panel-solid));
+}
+.dicey-customiser-add:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.dicey-customiser-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dicey-customiser-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.dicey-customiser-clear,
+.dicey-customiser-done {
+  appearance: none;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1rem;
+  height: 50px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customiser-clear {
+  flex: 1;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--dicey-bad);
+}
+.dicey-customiser-clear svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+.dicey-customiser-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dicey-customiser-done {
+  flex: 1.4;
+  border: 1px solid transparent;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+}
+.dicey-customiser-done:hover {
+  filter: brightness(1.08);
+}
+.dicey-customiser-clear:active:not(:disabled),
+.dicey-customiser-done:active {
+  transform: scale(0.96);
+}
+.dicey-customiser button:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dicey-customiser {
+    animation: none;
+  }
+}

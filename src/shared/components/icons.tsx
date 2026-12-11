@@ -109,3 +109,59 @@ export function OpenAppIcon() {
     </svg>
   );
 }
+
+/** Die face: Dicey's card icon. */
+export function DiceIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15.8" cy="8.2" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="8.2" cy="15.8" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15.8" cy="15.8" r="1.35" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Erase key: delete the last digit typed. */
+export function EraseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 5H9L2 12l7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" />
+      <path d="m18 9-6 6m0-6 6 6" />
+    </svg>
+  );
+}
+
+/** Paper plane: send the answer. */
+export function SendIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 3 10.2 13.8" />
+      <path d="M21 3 14.5 21l-4.3-7.2L3 9.5 21 3z" />
+    </svg>
+  );
+}
+
+/** Checkered race flag: Dicey's timer-mode "Go!" mark. */
+export function RaceFlagIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 21V4" />
+      <path d="M5 4h14l-2.5 4L19 12H5" />
+      <path d="M5 4h4.7v4H5zM14.3 4H19l-1.2 2-1.3 2h-2.2zM9.7 8h4.6v4H9.7z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Twenty-sided die: Dicey's operation customiser button. */
+export function D20Icon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2.5 21 8v8l-9 5.5L3 16V8l9-5.5Z" />
+      <path d="M12 7.2 16.8 15H7.2L12 7.2Z" />
+      <path d="M12 2.5v4.7M3 8l4.2 7M21 8l-4.2 7M7.2 15 3 16M16.8 15 21 16M12 21.5 7.2 15M12 21.5l4.8-6.5" />
+    </svg>
+  );
+}

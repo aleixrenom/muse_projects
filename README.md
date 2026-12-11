@@ -24,8 +24,8 @@ Live at https://museprojects.vercel.app/
 - `src/home/` — the Workshop shelf: header, search, app cards, app modal.
   The catalogue of apps lives in `src/home/apps.tsx`.
 - `src/apps/<name>/` — each mini-app's components and styles.
-  The first app is Divvy (`src/apps/divvy/`), which randomly divides
-  players into teams.
+  Divvy (`src/apps/divvy/`) randomly divides players into teams;
+  Dicey Sums (`src/apps/dicey/`) practises quick d20 + d10 addition.
 - `src/shared/` — the design system every page shares:
   - `theme/` — the six Workshop themes (Daybreak, Midnight, Blossom,
     Paper, Starship, Cozy Wood), `ThemeProvider`/`useTheme`, and the
@@ -45,8 +45,9 @@ Live at https://museprojects.vercel.app/
    `<ThemeProvider>`, with `<AppHeader appName="…" />` at the top.
 2. Add the new HTML file to the `input` map in `vite.config.ts`.
 3. Add a catalogue entry in `src/home/apps.tsx` so it appears on the shelf.
-4. Work on a development branch and iterate against its Vercel preview;
-   open a pull request when it is ready for review.
+4. Work on a fresh feature branch and iterate against its Vercel
+   preview; open a pull request from that same branch when it is ready
+   for review.
 
 ## Development
 
@@ -60,8 +61,9 @@ npm run preview    # serve the production build locally
 
 ## Workflow
 
-- Iterate on a development branch: push small commits freely and test
-  against the branch's Vercel preview deployment. No pull request per tweak.
+- One fresh feature branch per change: push small commits freely and
+  test against that branch's stable Vercel preview URL. No pull request
+  per tweak, and no permanent preview branch.
 - When a change is ready, open one pull request for Aleix to review.
   Merging to `main` deploys to production.
 - GitHub access is limited to this single repository.

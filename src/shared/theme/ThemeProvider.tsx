@@ -45,6 +45,8 @@ export interface ThemeContextValue {
   setTheme: (themeId: ThemeId) => void;
   /** Opens the right-hand theme drawer. */
   openThemeDrawer: () => void;
+  /** Whether the theme drawer is currently open. */
+  isThemeDrawerOpen: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -150,8 +152,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<ThemeContextValue>(
-    () => ({ themeId, setTheme, openThemeDrawer }),
-    [themeId, setTheme, openThemeDrawer],
+    () => ({
+      themeId,
+      setTheme,
+      openThemeDrawer,
+      isThemeDrawerOpen: drawerOpen,
+    }),
+    [themeId, setTheme, openThemeDrawer, drawerOpen],
   );
 
   return (
