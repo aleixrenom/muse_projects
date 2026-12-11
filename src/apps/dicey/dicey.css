@@ -735,3 +735,20 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Studio family: Dicey ---------- */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-blob {
+  display: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-key {
+  border-radius: 14px;
+  box-shadow: none;
+  font-weight: 650;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-customise-button {
+  border-radius: 12px;
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-customiser {
+  border-radius: 16px;
+}

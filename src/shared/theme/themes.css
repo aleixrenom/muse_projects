@@ -176,3 +176,63 @@
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
+
+/* ---------- Studio family: the very default design language ----------
+ * Solid neutral surfaces, system type, modest corners, hairline
+ * borders, one blue accent, no blobs, no blur, no gradients. Component
+ * styling for the family lives at the foot of each CSS file, scoped to
+ * these two theme ids. */
+:root[data-workshop-theme="studio-light"],
+:root[data-workshop-theme="studio-dark"] {
+  --radius: 12px; --panel-radius: 10px; --blur: 0px;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-app: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --blob-opacity: 0;
+}
+
+:root[data-workshop-theme="studio-light"] {
+  color-scheme: light;
+  --ink: #18181b; --ink-soft: #5f5f66;
+  --glass: #ffffff; --glass-strong: #ffffff;
+  --drawer-background: #ffffff;
+  --stroke: #e4e4e7; --stroke-soft: #e4e4e7;
+  --field: #ffffff;
+  --accent: #2563eb; --accent-2: #2563eb; --accent-soft: rgba(37, 99, 235, 0.08);
+  --blob-a: transparent; --blob-b: transparent; --blob-c: transparent;
+  --overlay-backdrop: rgba(24, 24, 27, 0.4);
+  --bg-1: #f4f4f5; --bg-2: #f4f4f5; --bg-3: #f4f4f5;
+  --shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+  --shadow-lift: 0 4px 12px rgba(24, 24, 27, 0.10);
+
+  --bg: #f4f4f5; --app-ink: #18181b; --app-ink-soft: #5f5f66;
+  --panel: #ffffff; --panel-solid: #ffffff;
+  --panel-border: #e4e4e7; --well: #f4f4f5;
+  --app-accent: #2563eb; --accent-ink: #ffffff; --app-accent-soft: rgba(37, 99, 235, 0.08);
+  --app-blob-a: transparent; --app-blob-b: transparent; --app-blob-c: transparent;
+  --app-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+:root[data-workshop-theme="studio-dark"] {
+  color-scheme: dark;
+  --ink: #f4f4f5; --ink-soft: #a1a1aa;
+  --glass: #1c1c1f; --glass-strong: #1c1c1f;
+  --drawer-background: #17171a;
+  --stroke: #2e2e33; --stroke-soft: #2e2e33;
+  --field: #1c1c1f;
+  --accent: #60a5fa; --accent-2: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.14);
+  --blob-a: transparent; --blob-b: transparent; --blob-c: transparent;
+  --overlay-backdrop: rgba(0, 0, 0, 0.6);
+  --bg-1: #111113; --bg-2: #111113; --bg-3: #111113;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  --bg: #111113; --app-ink: #f4f4f5; --app-ink-soft: #a1a1aa;
+  --panel: #1c1c1f; --panel-solid: #1c1c1f;
+  --panel-border: #2e2e33; --well: rgba(255, 255, 255, 0.06);
+  --app-accent: #2563eb; --accent-ink: #ffffff; --app-accent-soft: rgba(96, 165, 250, 0.14);
+  --app-blob-a: transparent; --app-blob-b: transparent; --app-blob-c: transparent;
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+}

@@ -598,3 +598,22 @@ body {
     justify-content: space-between;
   }
 }
+
+/* ---------- Studio family: Cycle ---------- */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-blob {
+  display: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-card {
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-legend-pill,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-button,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-stepper {
+  border-radius: 10px;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-stepper button {
+  border-radius: 8px;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-button-primary {
+  box-shadow: none;
+}

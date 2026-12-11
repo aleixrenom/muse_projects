@@ -201,20 +201,35 @@ button {
 .ws-theme-close:active {
   transform: scale(0.88) rotate(90deg);
 }
+/* Thin family subheader: a whisper of a label, so three families add
+   barely any height to the drawer. */
+.ws-theme-family {
+  margin: 1.05rem 0 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+.ws-theme-family:first-of-type {
+  margin-top: 1.15rem;
+}
 .ws-theme-list {
   list-style: none;
-  margin: 1.4rem 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 .ws-theme-pill {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  padding: 0.55rem 1rem 0.55rem 0.6rem;
   min-height: 2.75rem;
   border-radius: 999px;
   cursor: pointer;
@@ -236,8 +251,8 @@ button {
   transform: scale(0.97);
 }
 .ws-theme-sphere {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   flex: none;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4),
@@ -318,4 +333,55 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- Studio family: shared chrome ----------
+ * The default design language: modest corners instead of pills and
+ * circles, solid surfaces, no blur, quiet motion. */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-icon-button {
+  border-radius: 10px;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-app-bar {
+  background: var(--panel-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-app-name {
+  font-weight: 650;
+  letter-spacing: 0;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (min-width: 700px) {
+  :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-drawer {
+    border-radius: 16px;
+  }
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-drawer-head h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-pill {
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-pill:hover {
+  transform: none;
+  border-color: var(--accent);
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-sphere {
+  border-radius: 8px;
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-check {
+  border-radius: 6px;
+  background: var(--accent);
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-pill {
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: none;
 }

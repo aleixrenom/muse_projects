@@ -30,9 +30,12 @@ Live at https://museprojects.vercel.app/
   seasons, estimating today's phase from the latest period's first
   day (stored only in the device's `localStorage`).
 - `src/shared/` — the design system every page shares:
-  - `theme/` — the six Workshop themes (Daybreak, Midnight, Blossom,
-    Paper, Starship, Cozy Wood), `ThemeProvider`/`useTheme`, and the
-    theme tokens in `themes.css`. The chosen theme persists
+  - `theme/` — the Workshop themes in three families: Studio (Light,
+    Dark — the very default design language), Glass (Daybreak,
+    Midnight, Blossom), and Character (Paper, Starship, Cozy Wood).
+    A family is a design language; themes inside it are palettes.
+    `ThemeProvider`/`useTheme` and the theme tokens live in
+    `themes.css`. The chosen theme persists
     workshop-wide in `localStorage`; until one is picked, the site
     follows the system light/dark setting.
   - `components/` — `AppHeader` (thin bar: back arrow, app name, theme

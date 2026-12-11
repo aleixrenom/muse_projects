@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { WORKSHOP_THEMES, type ThemeId } from "../theme/themes";
+import { THEME_FAMILIES, WORKSHOP_THEMES, type ThemeId } from "../theme/themes";
 import { CheckIcon, CloseIcon } from "./icons";
 import { IconButton } from "./IconButton";
 
@@ -16,8 +16,9 @@ export interface ThemeDrawerProps {
 }
 
 /**
- * The right-hand theme drawer: a vertical list of pill buttons, each with
- * a coloured sphere on the left and the theme name on the right.
+ * The right-hand theme drawer: pill buttons grouped under thin family
+ * subheaders (Studio, Glass, Character), each pill with a coloured
+ * sphere on the left and the theme name on the right.
  *
  * Deliberately has no description under the header and no footer text;
  * the "Themes" header and the close button sit on the same line.
@@ -85,34 +86,41 @@ export function ThemeDrawer({
             <CloseIcon />
           </IconButton>
         </div>
-        <ul className="ws-theme-list" role="list">
-          {WORKSHOP_THEMES.map((theme) => {
-            const isActive = theme.id === activeThemeId;
-            return (
-              <li key={theme.id}>
-                <button
-                  type="button"
-                  className="ws-theme-pill"
-                  aria-pressed={isActive}
-                  onClick={() => onSelectTheme(theme.id)}
-                >
-                  <span
-                    className="ws-theme-sphere"
-                    aria-hidden="true"
-                    style={{
-                      background: theme.sphereBackground,
-                      ...theme.sphereStyle,
-                    }}
-                  />
-                  <span className="ws-theme-name">{theme.name}</span>
-                  <span className="ws-theme-check" aria-hidden="true">
-                    <CheckIcon />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {THEME_FAMILIES.map((family) => (
+          <section key={family.id} aria-label={`${family.name} themes`}>
+            <h3 className="ws-theme-family">{family.name}</h3>
+            <ul className="ws-theme-list" role="list">
+              {WORKSHOP_THEMES.filter((theme) => theme.family === family.id).map(
+                (theme) => {
+                  const isActive = theme.id === activeThemeId;
+                  return (
+                    <li key={theme.id}>
+                      <button
+                        type="button"
+                        className="ws-theme-pill"
+                        aria-pressed={isActive}
+                        onClick={() => onSelectTheme(theme.id)}
+                      >
+                        <span
+                          className="ws-theme-sphere"
+                          aria-hidden="true"
+                          style={{
+                            background: theme.sphereBackground,
+                            ...theme.sphereStyle,
+                          }}
+                        />
+                        <span className="ws-theme-name">{theme.name}</span>
+                        <span className="ws-theme-check" aria-hidden="true">
+                          <CheckIcon />
+                        </span>
+                      </button>
+                    </li>
+                  );
+                },
+              )}
+            </ul>
+          </section>
+        ))}
       </aside>
     </>
   );

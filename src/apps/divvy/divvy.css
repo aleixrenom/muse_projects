@@ -397,3 +397,30 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay.open, .modal-overlay.open .modal { animation: none !important; }
 }
+
+/* ---------- Studio family: Divvy ---------- */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .blob {
+  display: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .team {
+  border-radius: 10px;
+  border-style: solid;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .team-name {
+  font-weight: 650;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .step-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .shuffle-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .add-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .reset-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .modal-btn {
+  border-radius: 10px;
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .modal {
+  border-radius: 16px;
+}
