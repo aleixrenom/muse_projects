@@ -128,8 +128,8 @@ export function DiceIcon() {
 export function EraseIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 5.5a1.5 1.5 0 0 0-1.5-1.5H9L3 12l6 8h10.5A1.5 1.5 0 0 0 21 18.5v-13Z" />
-      <path d="m17 9.5-5 5M12 9.5l5 5" />
+      <path d="M20 5H9L2 12l7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" />
+      <path d="m18 9-6 6m0-6 6 6" />
     </svg>
   );
 }

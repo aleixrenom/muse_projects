@@ -107,9 +107,16 @@ body {
   75% { transform: translateX(-3px); }
 }
 
+/* Positioning context for the verdict mark: exactly the equation's
+   box, so the tick/cross centres on the operation itself rather than
+   on the whole sum area (which includes the feedback line below). */
+.dicey-operation {
+  position: relative;
+}
+
 .dicey-equation {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 4px;
   font-weight: 900;
@@ -124,22 +131,8 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .dicey-operand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   min-width: 1.35em;
-}
-.dicey-die-tag {
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--app-accent);
-  background: var(--app-accent-soft);
-  border: 1px solid var(--panel-border);
-  padding: 2px 7px;
-  border-radius: 999px;
-  margin-top: 6px;
+  text-align: center;
 }
 .dicey-operator {
   padding: 0 2px;
@@ -148,10 +141,8 @@ body {
 .dicey-answer-slot {
   min-width: 1.5em;
   padding: 0 6px;
-  border-bottom: 4px solid var(--app-accent);
-  border-radius: 4px;
   color: var(--app-accent);
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease;
 }
 .dicey-answer-slot.empty {
   color: var(--app-ink-soft);
@@ -159,11 +150,9 @@ body {
 }
 .dicey-sum.correct .dicey-answer-slot {
   color: var(--dicey-good);
-  border-color: var(--dicey-good);
 }
 .dicey-sum.wrong .dicey-answer-slot {
   color: var(--dicey-bad);
-  border-color: var(--dicey-bad);
 }
 .dicey-answer-slot.nudge {
   animation: dicey-nudge 0.3s ease;

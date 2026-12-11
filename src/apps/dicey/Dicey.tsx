@@ -198,32 +198,30 @@ export function Dicey() {
           className={`dicey-sum${verdict === null ? "" : ` ${verdict}`}`}
           aria-label={`What is ${sum.d20} plus ${sum.d10}?`}
         >
-          {/* Keyed by round so the entrance animation replays per sum,
-              without the sum area remounting after a wrong verdict. */}
-          <div key={sumRound} className="dicey-equation" aria-hidden="true">
-            <span className="dicey-operand">
-              <span>{sum.d20}</span>
-              <span className="dicey-die-tag">d20</span>
-            </span>
-            <span className="dicey-operator">+</span>
-            <span className="dicey-operand">
-              <span>{sum.d10}</span>
-              <span className="dicey-die-tag">d10</span>
-            </span>
-            <span className="dicey-operator">=</span>
-            <span
-              key={emptySendCount}
-              className={
-                "dicey-answer-slot" +
-                (answer === "" ? " empty" : "") +
-                (emptySendCount > 0 ? " nudge" : "")
-              }
-            >
-              {answer === "" ? "?" : answer}
-            </span>
-          </div>
+          {/* The operation wrapper is what the verdict mark centres on,
+              so the tick/cross lands right on top of the equation. */}
+          <div className="dicey-operation">
+            {/* Keyed by round so the entrance animation replays per sum,
+                without the sum area remounting after a wrong verdict. */}
+            <div key={sumRound} className="dicey-equation" aria-hidden="true">
+              <span className="dicey-operand">{sum.d20}</span>
+              <span className="dicey-operator">+</span>
+              <span className="dicey-operand">{sum.d10}</span>
+              <span className="dicey-operator">=</span>
+              <span
+                key={emptySendCount}
+                className={
+                  "dicey-answer-slot" +
+                  (answer === "" ? " empty" : "") +
+                  (emptySendCount > 0 ? " nudge" : "")
+                }
+              >
+                {answer === "" ? "?" : answer}
+              </span>
+            </div>
 
-          {verdict !== null && <VerdictMark verdict={verdict} />}
+            {verdict !== null && <VerdictMark verdict={verdict} />}
+          </div>
 
           <p
             className={`dicey-feedback${verdict === null ? "" : ` ${verdict}`}`}
