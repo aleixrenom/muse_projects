@@ -74,38 +74,41 @@ body {
   z-index: 1;
   flex: 1;
   width: 100%;
-  max-width: 430px;
+  /* Deliberately compact, with empty space around the whole app —
+     especially the keypad below — so every number stays within easy
+     one-handed thumb reach on mobile. */
+  max-width: 370px;
   margin: 0 auto;
-  padding: 18px 18px calc(26px + env(safe-area-inset-bottom, 0px));
+  padding: 18px 24px calc(26px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 /* ---------- Stats ---------- */
 .dicey-stats {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
 }
 .dicey-stat {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 14px;
+  padding: 5px 11px;
   border-radius: 999px;
   background: var(--panel-solid);
   border: 1px solid var(--panel-border);
   box-shadow: var(--shadow-sm);
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   color: var(--app-ink-soft);
 }
 .dicey-stat-icon {
   display: inline-flex;
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
 }
 .dicey-stat-icon svg {
   width: 100%;
@@ -119,7 +122,7 @@ body {
 }
 .dicey-stat-number {
   color: var(--app-ink);
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   min-width: 1ch;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -136,9 +139,9 @@ body {
   position: relative;
   background: color-mix(in srgb, var(--panel-solid) 92%, transparent);
   border: 1px solid var(--panel-border);
-  border-radius: calc(var(--panel-radius) + 14px);
+  border-radius: calc(var(--panel-radius) + 10px);
   box-shadow: var(--app-shadow);
-  padding: 30px 18px 26px;
+  padding: 20px 14px 18px;
   text-align: center;
   overflow: hidden;
   transition: background 0.25s ease, border-color 0.25s ease;
@@ -165,9 +168,9 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   font-weight: 900;
-  font-size: clamp(2.9rem, 13.5vw, 4.2rem);
+  font-size: clamp(2.3rem, 11vw, 3.3rem);
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   user-select: none;
@@ -184,16 +187,16 @@ body {
   min-width: 1.35em;
 }
 .dicey-die-tag {
-  font-size: 0.68rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--app-accent);
   background: var(--app-accent-soft);
   border: 1px solid var(--panel-border);
-  padding: 3px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .dicey-operator {
   padding: 0 2px;
@@ -202,7 +205,7 @@ body {
 .dicey-answer-slot {
   min-width: 1.5em;
   padding: 0 6px;
-  border-bottom: 5px solid var(--app-accent);
+  border-bottom: 4px solid var(--app-accent);
   border-radius: 4px;
   color: var(--app-accent);
   transition: color 0.2s ease, border-color 0.2s ease;
@@ -238,8 +241,8 @@ body {
   pointer-events: none;
 }
 .dicey-verdict svg {
-  width: 92px;
-  height: 92px;
+  width: 72px;
+  height: 72px;
   display: block;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
 }
@@ -273,9 +276,9 @@ body {
 
 .dicey-feedback {
   min-height: 1.4em;
-  margin: 14px 0 0;
+  margin: 10px 0 0;
   font-weight: 800;
-  font-size: 0.98rem;
+  font-size: 0.9rem;
 }
 .dicey-feedback.correct {
   color: var(--dicey-good);
@@ -288,7 +291,10 @@ body {
 .dicey-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 10px;
+  /* Narrower than the sum card, centred, for one-handed reach. */
+  width: min(100%, 290px);
+  margin-inline: auto;
 }
 .dicey-key {
   appearance: none;
@@ -297,9 +303,9 @@ body {
   color: var(--app-ink);
   font: inherit;
   font-weight: 900;
-  font-size: 1.7rem;
-  height: 66px;
-  min-height: 66px;
+  font-size: 1.45rem;
+  height: 54px;
+  min-height: 54px;
   border-radius: var(--panel-radius);
   cursor: pointer;
   display: inline-flex;
@@ -325,8 +331,8 @@ body {
   outline-offset: 2px;
 }
 .dicey-key svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: block;
 }
 .dicey-key.erase {
@@ -344,11 +350,11 @@ body {
 
 @media (min-width: 560px) {
   .dicey-key {
-    height: 72px;
-    min-height: 72px;
+    height: 58px;
+    min-height: 58px;
   }
   .dicey-main {
-    gap: 22px;
+    gap: 16px;
   }
 }
 
