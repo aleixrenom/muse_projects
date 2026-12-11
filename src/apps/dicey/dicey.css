@@ -86,6 +86,60 @@ body {
   gap: 14px;
 }
 
+/* ---------- Recent history ---------- */
+/* Three reserved lines above the operation. Entries sit in age slots:
+   newest (age-0) closest to the operation, older entries higher and
+   fainter, age-3 fully faded while it drifts away. Moving between
+   slots is transitioned, so the list feels like it floats upwards. */
+.dicey-history {
+  position: relative;
+  height: 84px;
+  margin-bottom: 6px;
+  pointer-events: none;
+  user-select: none;
+}
+.dicey-history-entry {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.65s ease;
+  animation: dicey-history-in 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dicey-history-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 0.75; }
+}
+.dicey-history-entry.correct {
+  color: var(--dicey-good);
+}
+.dicey-history-entry.wrong {
+  color: var(--dicey-bad);
+}
+.dicey-history-entry.age-0 {
+  transform: translateY(0);
+  opacity: 0.75;
+}
+.dicey-history-entry.age-1 {
+  transform: translateY(-28px);
+  opacity: 0.48;
+}
+.dicey-history-entry.age-2 {
+  transform: translateY(-56px);
+  opacity: 0.25;
+}
+.dicey-history-entry.age-3 {
+  transform: translateY(-84px);
+  opacity: 0;
+}
+
 /* ---------- Floating sum ---------- */
 /* No box around the operation: it floats above the keypad. The section
    is only an invisible layout container for the equation, the verdict
@@ -298,6 +352,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .dicey-sum.wrong,
+  .dicey-history-entry,
   .dicey-equation,
   .dicey-answer-slot.nudge,
   .dicey-verdict-ring,
@@ -306,5 +361,8 @@ body {
   }
   .dicey-verdict-mark {
     stroke-dashoffset: 0;
+  }
+  .dicey-history-entry {
+    transition: none;
   }
 }

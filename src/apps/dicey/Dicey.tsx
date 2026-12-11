@@ -25,12 +25,28 @@ interface DiceySum {
 /** The verdict shown after sending an answer, or `null` while typing. */
 type Verdict = "correct" | "wrong" | null;
 
+/** One sent answer in the recent-history list above the operation. */
+interface HistoryEntry {
+  /** Stable identity, so entries drift up instead of remounting. */
+  id: number;
+  /** Static text of the operation as sent, e.g. "14 + 7 = 20". */
+  text: string;
+  /** Green for correct, red for wrong. */
+  verdict: Exclude<Verdict, null>;
+}
+
 /** How long the correct verdict stays on screen before the next sum. */
 const CORRECT_VERDICT_MS = 1000;
 /** How long the wrong verdict stays before the answer clears for a retry. */
 const WRONG_VERDICT_MS = 750;
 /** The largest possible answer is 20 + 10, so two digits always suffice. */
 const MAX_ANSWER_DIGITS = 2;
+/**
+ * History entries kept in state, newest first. Three are visible; the
+ * fourth is kept only while it fades out above them, so entries
+ * disappear by drifting away rather than vanishing.
+ */
+const HISTORY_ENTRIES_KEPT = 4;
 
 /** Keypad rows, top to bottom, as laid out on a calculator. */
 const KEYPAD_ROWS: string[][] = [
@@ -66,9 +82,12 @@ function rollSum(previous: DiceySum | null): DiceySum {
  * A d20 roll plus a d10 roll floats above a round-button keypad; type
  * the result and send it. Correct answers flash a green tick and move
  * on to the next sum; wrong answers shake with a red cross, clear, and
- * let you retry the same sum. No counters are shown — the streak is
- * tracked only so the feedback line can call it out. Physical
- * keyboards work too: digits, Backspace and Enter.
+ * let you retry the same sum. Every send floats up immediately into a
+ * faded history of the last three operations above the current one —
+ * green if correct, red if wrong, showing the answer as typed, so a
+ * retried operation can appear several times. No counters are shown —
+ * the streak is tracked only so the feedback line can call it out.
+ * Physical keyboards work too: digits, Backspace and Enter.
  *
  * Keys act on pointer-down, not click, so every tap responds the moment
  * a finger lands — the preview this was ported from felt laggy on
@@ -86,6 +105,9 @@ export function Dicey() {
   const [sumRound, setSumRound] = useState(0);
   // Bumped when Send is pressed with no answer, to replay the nudge.
   const [emptySendCount, setEmptySendCount] = useState(0);
+  // Recent history, newest first; session-only, starts empty on reload.
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const nextHistoryIdRef = useRef(0);
   const verdictTimerRef = useRef<number | null>(null);
 
   const isLocked = verdict !== null;
@@ -135,7 +157,20 @@ export function Dicey() {
       setEmptySendCount((count) => count + 1);
       return;
     }
-    if (Number.parseInt(answer, 10) === sum.d20 + sum.d10) {
+    const sentAnswer = Number.parseInt(answer, 10);
+    const sentVerdict: Exclude<Verdict, null> =
+      sentAnswer === sum.d20 + sum.d10 ? "correct" : "wrong";
+    // Float the operation up into the history right away, alongside the
+    // tick/cross, showing the answer exactly as sent.
+    const historyEntry: HistoryEntry = {
+      id: nextHistoryIdRef.current++,
+      text: `${sum.d20} + ${sum.d10} = ${sentAnswer}`,
+      verdict: sentVerdict,
+    };
+    setHistory((previous) =>
+      [historyEntry, ...previous].slice(0, HISTORY_ENTRIES_KEPT),
+    );
+    if (sentVerdict === "correct") {
       setVerdict("correct");
       setStreakCount((count) => count + 1);
       playCorrectSound();
@@ -198,6 +233,8 @@ export function Dicey() {
           className={`dicey-sum${verdict === null ? "" : ` ${verdict}`}`}
           aria-label={`What is ${sum.d20} plus ${sum.d10}?`}
         >
+          <RecentHistory history={history} />
+
           {/* The operation wrapper is what the verdict mark centres on,
               so the tick/cross lands right on top of the equation. */}
           <div className="dicey-operation">
@@ -256,6 +293,31 @@ export function Dicey() {
           </KeypadKey>
         </div>
       </main>
+    </div>
+  );
+}
+
+/**
+ * The faded recent-history list floating above the current operation.
+ *
+ * Entries are absolutely positioned by age — newest closest to the
+ * operation, older ones higher and fainter — and CSS transitions on
+ * transform and opacity make them drift upwards as new entries arrive.
+ * The container always reserves three lines, so the operation and
+ * keypad never jump as the history fills. Decorative for screen
+ * readers: the feedback line already announces each verdict.
+ */
+function RecentHistory({ history }: { history: HistoryEntry[] }) {
+  return (
+    <div className="dicey-history" aria-hidden="true">
+      {history.map((entry, age) => (
+        <div
+          key={entry.id}
+          className={`dicey-history-entry ${entry.verdict} age-${age}`}
+        >
+          {entry.text}
+        </div>
+      ))}
     </div>
   );
 }
