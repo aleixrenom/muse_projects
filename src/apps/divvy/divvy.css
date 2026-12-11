@@ -1,0 +1,399 @@
+/*
+ * Divvy styles: controls, teams box, bench, pills and the reset dialog.
+ * Theme tokens live in src/shared/theme/themes.css (the --app-* family
+ * preserves Divvy's original palette); the header bar, theme drawer and
+ * pill base style are shared components in src/shared/components/shared.css.
+ */
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-app);
+  background: var(--bg);
+  color: var(--app-ink);
+  overflow-x: hidden;
+}
+/* Fill the screen height so the teams box can grow into leftover space;
+   the page still scrolls normally when content is taller. */
+.divvy-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* Soft colour wash behind the glass, echoing the Workshop homepage. */
+.blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+.blob-a { width: 340px; height: 340px; background: var(--app-blob-a); top: -110px; left: -90px; }
+.blob-b { width: 300px; height: 300px; background: var(--app-blob-b); top: 32%; right: -120px; }
+.blob-c { width: 280px; height: 280px; background: var(--app-blob-c); bottom: -110px; left: 18%; }
+
+main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* Fill the viewport height so the teams box can grow into the
+     leftover space; the page still scrolls when content is taller. */
+  flex: 1 0 auto;
+}
+
+/* ---------- Controls row: stepper + shuffle ---------- */
+.controls {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 6px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.step-btn {
+  width: 44px; height: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--well);
+  color: var(--app-ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+}
+.step-btn svg { width: 20px; height: 20px; }
+.step-btn:hover:not(:disabled) { background: var(--app-accent-soft); }
+.step-btn:active:not(:disabled) { transform: scale(0.9); }
+.step-btn:disabled { opacity: 0.32; cursor: default; }
+.step-count {
+  min-width: 86px;
+  text-align: center;
+  line-height: 1.05;
+  user-select: none;
+}
+.step-count .num {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.step-count .lbl {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ink-soft);
+}
+.shuffle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  border-radius: 999px;
+  padding: 0 26px;
+  min-height: 56px;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+  touch-action: manipulation;
+}
+.shuffle-btn svg { width: 21px; height: 21px; }
+.shuffle-btn:hover:not(:disabled) { filter: brightness(1.07); }
+.shuffle-btn:active:not(:disabled) { transform: scale(0.95); }
+.shuffle-btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--app-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Teams box ---------- */
+.teams {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  min-height: 300px;
+  /* Middle-ground full-height: grow to fill whatever vertical space
+     is left on screen, with team sections sharing that height
+     evenly. Rows never shrink below their content (1fr tracks keep
+     an automatic content minimum), so with lots of players the box
+     simply gets taller and the page scrolls as before. */
+  flex: 1 0 auto;
+  grid-auto-rows: 1fr;
+}
+.team {
+  --tc: #6c5ce7;
+  border-radius: 20px;
+  padding: 12px 12px 14px;
+  background: color-mix(in srgb, var(--tc) 10%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--tc) 38%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 118px;
+}
+.team-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.team-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--tc);
+  flex: none;
+}
+.team-name {
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--tc) 78%, var(--app-ink));
+  cursor: pointer;
+  padding: 4px 9px;
+  margin: -4px 0 -4px -9px;
+  border-radius: 999px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.team-name:hover { background: color-mix(in srgb, var(--tc) 14%, transparent); }
+.team-name:active { transform: scale(0.97); }
+.team-name:focus-visible { outline: 3px solid var(--app-accent); outline-offset: 1px; }
+.team-name.editing {
+  cursor: text;
+  background: var(--panel-solid);
+  box-shadow: inset 0 0 0 1.5px var(--app-accent);
+  overflow: visible;
+  white-space: normal;
+}
+.team-name input {
+  font: inherit;
+  font-weight: 900;
+  /* 16px minimum: stops iOS auto-zoom on focus (see pill input). */
+  font-size: 16px;
+  color: var(--app-ink);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 9em;
+  max-width: 46vw;
+  min-height: 28px;
+  padding: 0 4px;
+}
+.team-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--app-ink-soft);
+  background: var(--well);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-variant-numeric: tabular-nums;
+}
+.team-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: flex-start;
+}
+.team-empty {
+  color: var(--app-ink-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 2px 2px 0;
+}
+
+/* ---------- Bench (teamless players) ---------- */
+/* The bench box and the round reset button sit in one row: the box
+   shrinks just enough to make room, and the button stays aligned
+   with the first row of pills when the bench grows taller. */
+.bench-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.bench {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.reset-btn {
+  flex: none;
+  width: 46px; height: 46px;
+  min-height: 46px;
+  margin-top: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--app-ink-soft);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
+}
+.reset-btn svg { width: 20px; height: 20px; }
+.reset-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.reset-btn:active { transform: scale(0.9); }
+.reset-btn:focus-visible { outline: 3px solid var(--app-accent); outline-offset: 2px; }
+.add-btn {
+  flex: none;
+  width: 46px; height: 46px;
+  min-height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, filter 0.15s ease;
+  touch-action: manipulation;
+}
+.add-btn svg { width: 22px; height: 22px; }
+.add-btn:hover { filter: brightness(1.07); }
+.add-btn:active { transform: scale(0.9); }
+.bench-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 46px;
+  flex: 1;
+}
+.bench-hint {
+  color: var(--app-ink-soft);
+  font-weight: 700;
+  font-size: 0.92rem;
+  align-self: center;
+  padding-left: 2px;
+}
+
+/* ---------- Player pills (base style: shared .ws-pill) ---------- */
+.pill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill-editing {
+  cursor: text;
+  padding: 5px 8px;
+  background: var(--panel-solid);
+  border-color: var(--app-accent);
+}
+
+.pill-editing input {
+  font: inherit;
+  font-weight: 800;
+  /* 16px minimum: anything smaller makes iOS auto-zoom on focus,
+     which fires a resize that used to kill the edit (see render()). */
+  font-size: 16px;
+  color: var(--app-ink);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 9.5em;
+  min-height: 30px;
+  padding: 0 6px;
+}
+
+/* ---------- Reset confirmation ---------- */
+/* Closed, the dialog is display:none — fully out of the layout —
+   and opening it plays a short fade/pop-in instead of a
+   transition, which a display toggle can't animate. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 24, 0.42);
+  z-index: 60;
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: grid; animation: overlay-in 0.22s ease; }
+@keyframes overlay-in { from { opacity: 0; } }
+.modal {
+  width: min(340px, 100%);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--app-shadow);
+  padding: 22px 20px 18px;
+}
+.modal-overlay.open .modal { animation: modal-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes modal-in { from { opacity: 0; transform: scale(0.94); } }
+.modal-title { font-weight: 900; font-size: 1.15rem; margin: 0 0 6px; }
+.modal-text { color: var(--app-ink-soft); font-weight: 700; font-size: 0.95rem; margin: 0 0 18px; line-height: 1.45; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.modal-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0 20px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+  touch-action: manipulation;
+}
+.modal-btn:active { transform: scale(0.95); }
+.modal-btn:focus-visible { outline: 3px solid var(--app-accent); outline-offset: 2px; }
+.modal-btn.cancel { background: var(--well); color: var(--app-ink); }
+.modal-btn.cancel:hover { background: var(--app-accent-soft); }
+.modal-btn.confirm { background: var(--danger); color: var(--danger-ink); }
+.modal-btn.confirm:hover { filter: brightness(1.08); }
+
+@media (max-width: 520px) {
+  main { padding: 14px 12px 24px; }
+  .teams { min-height: 260px; padding: 10px; gap: 10px; }
+  .shuffle-btn { padding: 0 20px; }
+  .step-count { min-width: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay.open, .modal-overlay.open .modal { animation: none !important; }
+}
