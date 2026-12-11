@@ -6,14 +6,16 @@ A public website holding the smaller apps Node makes for Aleix.
 
 - `index.html` — the hub page: lists every mini-app.
 - `styles.css` — hub styling (plain CSS, no build step).
-- `apps/` — one folder per mini-app, e.g. `apps/pomodoro/`. Each app is a
-  self-contained static page (HTML/CSS/JS) so it works on both Muse static
-  hosting and Vercel.
+- `apps/` — one folder per mini-app. Each app is a self-contained
+  static page (HTML/CSS/JS) so it works on both Muse static hosting and
+  Vercel. The first app is `apps/divvy/` — Divvy, which randomly divides
+  players into teams.
 
 ## Adding an app
 
 1. Create `apps/<name>/index.html` (plus its own CSS/JS if needed).
-2. Add a card for it to the `<ul class="app-grid">` in `index.html`.
+2. Add a card for it to the grid in `index.html` and an entry in the
+   `APPS` data in `script.js`.
 3. Open a pull request for review.
 
 ## Hosting

@@ -1,43 +1,20 @@
       (function () {
         var root = document.documentElement;
 
-        /* ---------- Preview sheet data ---------- */
+        /* ---------- App sheet data ---------- */
         var APPS = {
-          pomodoro: {
-            title: "Pomodoro Timer",
-            tagline: "Focus, in sprints.",
-            desc: "Focus in quiet 25-minute sprints, with gentle breaks in between to reset. Made for deep work without the pressure — start a sprint, let the timer hold your place, and rest when it tells you to.",
-            tint: "tint-mint",
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6" /><path d="M12 2.5V6" /><circle cx="12" cy="13.5" r="7.5" /><path d="M12 9.8v3.9l2.6 1.8" /></svg>',
-            points: [
-              "Big, calm timer with soft start, pause and reset controls",
-              "Adjustable focus and break lengths",
-              "A gentle chime when a sprint ends — no jarring alarms"
-            ]
-          },
-          converter: {
-            title: "Unit Converter",
-            tagline: "Every unit, one tap away.",
-            desc: "Flip between units without the mental maths — length, weight, temperature and more. Type once and see the answer in every unit at the same time.",
+          divvy: {
+            title: "Divvy",
+            tagline: "Split players into teams, in one tap.",
+            desc: "Add your players, pick how many teams you want, and hit Shuffle — Divvy deals everyone into even, random teams. Rename players and teams with a tap, and everything is remembered for next time.",
             tint: "tint-sky",
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13" /><path d="M14 3.8L17.2 7 14 10.2" /><path d="M20 17H7" /><path d="M10 13.8L6.8 17l3.2 3.2" /></svg>',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>',
             points: [
-              "Length, weight, temperature, volume and more in one place",
-              "Type a value and every unit updates at once",
-              "One tap to swap direction or copy a result"
-            ]
-          },
-          notes: {
-            title: "Notes — Quick Capture",
-            tagline: "Jot it down, find it fast.",
-            desc: "A calm place to jot things down in the moment and find them again later. No folders, no setup — just open it and type, then search by a single word when you need it back.",
-            tint: "tint-violet",
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H14l4 4v13h-11.5z" /><path d="M14 3.5v4h4" /><path d="M9.3 12.2h5.4" /><path d="M9.3 15.8h5.4" /></svg>',
-            points: [
-              "Open it and type — no folders or setup in the way",
-              "Search finds any note from a single word",
-              "Notes are the first thing this shelf will need storage for"
-            ]
+              "Add players to the bench and shuffle them into even, random teams",
+              "Pick the team count — from 2 up to one fewer than your players",
+              "Rename players and teams with a tap; your setup is saved between visits"
+            ],
+            href: "apps/divvy/"
           }
         };
 
@@ -60,6 +37,7 @@
           document.getElementById("sheetTagline").textContent = app.tagline;
           document.getElementById("sheetDesc").textContent = app.desc || "";
           document.getElementById("sheetCtaLabel").textContent = "Open " + app.title;
+          document.getElementById("sheetCta").setAttribute("href", app.href);
           var icon = document.getElementById("sheetIcon");
           icon.className = "icon " + app.tint;
           icon.innerHTML = app.icon;
@@ -162,7 +140,6 @@
         var form = document.getElementById("searchForm");
         var clearBtn = document.getElementById("clearSearch");
         var cards = Array.prototype.slice.call(document.querySelectorAll(".card[data-search]"));
-        var slot = document.querySelector(".card.slot");
         var emptyState = document.getElementById("emptyState");
 
         function applyFilter() {
@@ -174,7 +151,6 @@
             card.classList.toggle("filtered-out", !match);
             if (match) visible++;
           });
-          if (slot) slot.classList.toggle("filtered-out", q.length > 0);
           emptyState.classList.toggle("show", visible === 0);
         }
         input.addEventListener("input", applyFilter);
