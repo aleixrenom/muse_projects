@@ -6,24 +6,24 @@ import { ShuffleIcon } from "../shared/components/icons";
  *
  * Adding an app to the homepage is one entry here (plus the app itself —
  * see "Adding an app" in the README). The card shows only the icon and
- * short name; tapping it opens a sheet with the longer details.
+ * short name; tapping it opens a modal with the longer details.
  */
 export interface WorkshopApp {
   /** Stable id, also used as the React key. */
   id: string;
   /** Short name shown on the compact card. */
   shortName: string;
-  /** Longer name shown in the sheet. */
+  /** Longer name shown in the modal. */
   title: string;
-  /** One-line summary under the sheet title. */
+  /** One-line summary under the modal title. */
   tagline: string;
-  /** Fuller description in the sheet. */
+  /** Fuller description in the modal. */
   description: string;
-  /** Bullet points in the sheet. */
+  /** Bullet points in the modal. */
   points: string[];
   /** Icon tint class from home.css (tint-sky, tint-mint, tint-violet). */
   tintClass: string;
-  /** Card/sheet icon. */
+  /** Card/modal icon. */
   icon: ReactNode;
   /** Words the homepage search matches against. */
   searchTerms: string;

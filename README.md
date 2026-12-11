@@ -21,7 +21,7 @@ Live at https://museprojects.vercel.app/
 - `apps/<name>/index.html` — one entry point per mini-app, served at
   `/apps/<name>/`. Direct links and refreshes work because each app is a
   real page, not a client-side route.
-- `src/home/` — the Workshop shelf: header, search, app cards, app sheet.
+- `src/home/` — the Workshop shelf: header, search, app cards, app modal.
   The catalogue of apps lives in `src/home/apps.tsx`.
 - `src/apps/<name>/` — each mini-app's components and styles.
   The first app is Divvy (`src/apps/divvy/`), which randomly divides

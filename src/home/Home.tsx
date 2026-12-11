@@ -16,7 +16,7 @@ import "./home.css";
 /**
  * The Workshop homepage: a bold centred header, a search pill, and compact
  * app cards (icon + short name, two per row on mobile). Tapping a card
- * opens a sheet with the longer name, description and an Open button.
+ * opens a centred modal with the longer name, description and an Open button.
  * The palette button in the top-right corner opens the theme drawer.
  *
  * Deliberately no description under the header, no taglines and no footer.
@@ -74,7 +74,7 @@ export function Home() {
         )}
       </div>
 
-      <AppSheet app={openApp} onClose={() => setOpenApp(null)} />
+      <AppModal app={openApp} onClose={() => setOpenApp(null)} />
     </>
   );
 }
@@ -206,20 +206,21 @@ function AppCard({ app, index, onOpen }: AppCardProps) {
   );
 }
 
-/** Props for {@link AppSheet}. */
-interface AppSheetProps {
-  /** The app to describe, or `null` when the sheet is closed. */
+/** Props for {@link AppModal}. */
+interface AppModalProps {
+  /** The app to describe, or `null` when the modal is closed. */
   app: WorkshopApp | null;
   onClose: () => void;
 }
 
 /**
- * The bottom sheet describing one app: longer name, tagline, description,
+ * The centred modal describing one app: longer name, tagline, description,
  * bullet points and a prominent Open button linking to the app itself.
- * Slides up on open and back down on close; Escape and the backdrop close it.
+ * Fades and scales in on open, and back out on close; Escape and the
+ * backdrop close it.
  */
-function AppSheet({ app, onClose }: AppSheetProps) {
-  // Keep the last app rendered while the sheet slides away.
+function AppModal({ app, onClose }: AppModalProps) {
+  // Keep the last app rendered while the modal fades away.
   const [renderedApp, setRenderedApp] = useState<WorkshopApp | null>(app);
   const [shown, setShown] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -265,24 +266,23 @@ function AppSheet({ app, onClose }: AppSheetProps) {
         aria-hidden="true"
       />
       <div
-        className={`sheet${shown ? " show" : ""}`}
+        className={`app-modal${shown ? " show" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="sheetTitle"
+        aria-labelledby="appModalTitle"
       >
-        <div className="grab" aria-hidden="true" />
-        <div className="sheet-top">
+        <div className="app-modal-top">
           <div className={`icon ${renderedApp.tintClass}`} aria-hidden="true">
             {renderedApp.icon}
           </div>
           <div>
-            <h3 id="sheetTitle">{renderedApp.title}</h3>
+            <h3 id="appModalTitle">{renderedApp.title}</h3>
             <p className="tagline">{renderedApp.tagline}</p>
           </div>
           <IconButton
             ref={closeButtonRef}
-            label="Close preview"
-            className="sheet-close"
+            label="Close details"
+            className="app-modal-close"
             onClick={onClose}
           >
             <CloseIcon />
@@ -294,7 +294,7 @@ function AppSheet({ app, onClose }: AppSheetProps) {
             <li key={point}>{point}</li>
           ))}
         </ul>
-        <a className="sheet-cta" href={renderedApp.href}>
+        <a className="app-modal-cta" href={renderedApp.href}>
           <span>Open {renderedApp.title}</span>
           <OpenAppIcon />
         </a>

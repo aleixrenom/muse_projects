@@ -2,8 +2,9 @@
  * Shared component styles: icon buttons, the app header bar, the theme
  * drawer and pills. Colours come from the theme tokens in themes.css.
  *
- * Backdrop blur is kept on large surfaces (drawer, header bar) and left
- * off small elements, where it costs mobile repaint time for little gain.
+ * Backdrop blur is kept on the header bar and left off small elements,
+ * where it costs mobile repaint time for little gain. The theme drawer
+ * is fully opaque (--drawer-background), so it needs no blur at all.
  */
 
 * {
@@ -137,7 +138,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 55;
-  background: var(--sheet-backdrop);
+  background: var(--overlay-backdrop);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   opacity: 0;
@@ -155,11 +156,9 @@ button {
   right: 0;
   bottom: 0;
   width: min(324px, 88vw);
-  background: var(--glass-strong);
+  background: var(--drawer-background);
   color: var(--ink);
   font-family: var(--font-body);
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
   border-left: 1px solid var(--stroke);
   box-shadow: -22px 0 55px -18px rgba(20, 35, 55, 0.4);
   padding: calc(1.4rem + env(safe-area-inset-top, 0px)) 1.25rem
