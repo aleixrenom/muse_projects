@@ -109,3 +109,46 @@ export function OpenAppIcon() {
     </svg>
   );
 }
+
+/** Die face: Dicey's card icon. */
+export function DiceIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15.8" cy="8.2" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="8.2" cy="15.8" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15.8" cy="15.8" r="1.35" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Erase key: delete the last digit typed. */
+export function EraseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 5.5a1.5 1.5 0 0 0-1.5-1.5H9L3 12l6 8h10.5A1.5 1.5 0 0 0 21 18.5v-13Z" />
+      <path d="m17 9.5-5 5M12 9.5l5 5" />
+    </svg>
+  );
+}
+
+/** Paper plane: send the answer. */
+export function SendIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 3 10.2 13.8" />
+      <path d="M21 3 14.5 21l-4.3-7.2L3 9.5 21 3z" />
+    </svg>
+  );
+}
+
+/** Lightning bolt: Dicey's streak counter. */
+export function BoltIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2z" />
+    </svg>
+  );
+}

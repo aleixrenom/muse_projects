@@ -1,0 +1,349 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { AppHeader } from "../../shared/components/AppHeader";
+import {
+  BoltIcon,
+  CheckIcon,
+  EraseIcon,
+  SendIcon,
+} from "../../shared/components/icons";
+import { useTheme } from "../../shared/theme/ThemeProvider";
+import {
+  playCorrectSound,
+  playKeyTapSound,
+  playWrongSound,
+} from "./diceySounds";
+import "./dicey.css";
+
+/** One sum to solve: a d20 roll plus a d10 roll. */
+interface DiceySum {
+  d20: number;
+  d10: number;
+}
+
+/** The verdict shown after sending an answer, or `null` while typing. */
+type Verdict = "correct" | "wrong" | null;
+
+/** How long the correct verdict stays on screen before the next sum. */
+const CORRECT_VERDICT_MS = 1000;
+/** How long the wrong verdict stays before the answer clears for a retry. */
+const WRONG_VERDICT_MS = 750;
+/** The largest possible answer is 20 + 10, so two digits always suffice. */
+const MAX_ANSWER_DIGITS = 2;
+
+/** Keypad rows, top to bottom, as laid out on a calculator. */
+const KEYPAD_ROWS: string[][] = [
+  ["7", "8", "9"],
+  ["4", "5", "6"],
+  ["1", "2", "3"],
+];
+
+/** A random integer from `min` to `max`, both inclusive. */
+function randomInteger(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/** Rolls a fresh sum, avoiding an exact repeat of the previous one. */
+function rollSum(previous: DiceySum | null): DiceySum {
+  let next = { d20: randomInteger(1, 20), d10: randomInteger(1, 10) };
+  let attempts = 0;
+  while (
+    previous !== null &&
+    next.d20 === previous.d20 &&
+    next.d10 === previous.d10 &&
+    attempts < 12
+  ) {
+    next = { d20: randomInteger(1, 20), d10: randomInteger(1, 10) };
+    attempts++;
+  }
+  return next;
+}
+
+/**
+ * Dicey Sums: practise quick addition for TTRPG dice rolls.
+ *
+ * A d20 roll plus a d10 roll is shown above a calculator-style keypad;
+ * type the result and send it. Correct answers flash a green tick and
+ * move on to the next sum; wrong answers shake with a red cross, clear,
+ * and let you retry the same sum. Solved and streak counters sit above
+ * the sum. Physical keyboards work too: digits, Backspace and Enter.
+ *
+ * Keys act on pointer-down, not click, so every tap responds the moment
+ * a finger lands — the preview this was ported from felt laggy on
+ * mobile largely because feedback waited for pointer release, layered
+ * backdrop blur over every key, and set up audio on the tap itself.
+ */
+export function Dicey() {
+  const { isThemeDrawerOpen } = useTheme();
+  const [sum, setSum] = useState<DiceySum>(() => rollSum(null));
+  const [answer, setAnswer] = useState("");
+  const [verdict, setVerdict] = useState<Verdict>(null);
+  const [solvedCount, setSolvedCount] = useState(0);
+  const [streakCount, setStreakCount] = useState(0);
+  // Bumped per sum so the card's entrance animation replays each round.
+  const [sumRound, setSumRound] = useState(0);
+  // Bumped when Send is pressed with no answer, to replay the nudge.
+  const [emptySendCount, setEmptySendCount] = useState(0);
+  const verdictTimerRef = useRef<number | null>(null);
+
+  const isLocked = verdict !== null;
+
+  // Never leave a verdict timer running after the page goes away.
+  useEffect(() => {
+    return () => {
+      if (verdictTimerRef.current !== null) {
+        window.clearTimeout(verdictTimerRef.current);
+      }
+    };
+  }, []);
+
+  /** Appends a digit to the answer, replacing a lone leading zero. */
+  const pressDigit = (digit: string) => {
+    if (isLocked || answer.length >= MAX_ANSWER_DIGITS) return;
+    setAnswer(answer === "0" ? digit : answer + digit);
+    playKeyTapSound();
+  };
+
+  /** Deletes the last digit typed. */
+  const eraseDigit = () => {
+    if (isLocked || answer === "") return;
+    setAnswer(answer.slice(0, -1));
+    playKeyTapSound();
+  };
+
+  /** Moves on to a fresh sum after a correct answer. */
+  const startNextSum = () => {
+    setSum((previous) => rollSum(previous));
+    setAnswer("");
+    setVerdict(null);
+    setEmptySendCount(0);
+    setSumRound((round) => round + 1);
+  };
+
+  /** Clears a wrong answer so the same sum can be retried. */
+  const clearAnswerForRetry = () => {
+    setAnswer("");
+    setVerdict(null);
+  };
+
+  /** Checks the typed answer against the sum. */
+  const sendAnswer = () => {
+    if (isLocked) return;
+    if (answer === "") {
+      setEmptySendCount((count) => count + 1);
+      return;
+    }
+    if (Number.parseInt(answer, 10) === sum.d20 + sum.d10) {
+      setVerdict("correct");
+      setSolvedCount((count) => count + 1);
+      setStreakCount((count) => count + 1);
+      playCorrectSound();
+      verdictTimerRef.current = window.setTimeout(
+        startNextSum,
+        CORRECT_VERDICT_MS,
+      );
+    } else {
+      setVerdict("wrong");
+      setStreakCount(0);
+      playWrongSound();
+      verdictTimerRef.current = window.setTimeout(
+        clearAnswerForRetry,
+        WRONG_VERDICT_MS,
+      );
+    }
+  };
+
+  // Physical keyboard support. Re-registered on every render so the
+  // handler always sees the current sum and answer; ignored while the
+  // theme drawer is open, where keys belong to the drawer.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isThemeDrawerOpen) return;
+      if (event.key >= "0" && event.key <= "9") {
+        pressDigit(event.key);
+      } else if (event.key === "Backspace") {
+        event.preventDefault();
+        eraseDigit();
+      } else if (event.key === "Enter") {
+        // Enter on a focused button already activates it natively;
+        // handling it here too would send the answer twice.
+        const target = event.target;
+        if (target instanceof HTMLElement && target.closest("button")) return;
+        sendAnswer();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  });
+
+  const feedbackText =
+    verdict === "correct"
+      ? streakCount >= 3
+        ? `Correct — ${streakCount} in a row!`
+        : "Correct!"
+      : verdict === "wrong"
+        ? "Not quite — try again."
+        : "";
+
+  return (
+    <div className="dicey-page">
+      <div className="dicey-blob dicey-blob-a" aria-hidden="true" />
+      <div className="dicey-blob dicey-blob-b" aria-hidden="true" />
+      <div className="dicey-blob dicey-blob-c" aria-hidden="true" />
+      <AppHeader appName="Dicey Sums" />
+
+      <main className="dicey-main">
+        <div className="dicey-stats" aria-hidden="true">
+          <span className="dicey-stat">
+            <span className="dicey-stat-icon dicey-stat-icon-solved">
+              <CheckIcon />
+            </span>
+            Solved
+            <b key={solvedCount} className="dicey-stat-number">
+              {solvedCount}
+            </b>
+          </span>
+          <span className="dicey-stat">
+            <span className="dicey-stat-icon dicey-stat-icon-streak">
+              <BoltIcon />
+            </span>
+            Streak
+            <b key={streakCount} className="dicey-stat-number">
+              {streakCount}
+            </b>
+          </span>
+        </div>
+
+        <section
+          className={`dicey-sum-card${verdict === null ? "" : ` ${verdict}`}`}
+          aria-label={`What is ${sum.d20} plus ${sum.d10}?`}
+        >
+          {/* Keyed by round so the entrance animation replays per sum,
+              without the card itself remounting after a wrong verdict. */}
+          <div key={sumRound} className="dicey-equation" aria-hidden="true">
+            <span className="dicey-operand">
+              <span>{sum.d20}</span>
+              <span className="dicey-die-tag">d20</span>
+            </span>
+            <span className="dicey-operator">+</span>
+            <span className="dicey-operand">
+              <span>{sum.d10}</span>
+              <span className="dicey-die-tag">d10</span>
+            </span>
+            <span className="dicey-operator">=</span>
+            <span
+              key={emptySendCount}
+              className={
+                "dicey-answer-slot" +
+                (answer === "" ? " empty" : "") +
+                (emptySendCount > 0 ? " nudge" : "")
+              }
+            >
+              {answer === "" ? "?" : answer}
+            </span>
+          </div>
+
+          {verdict !== null && <VerdictMark verdict={verdict} />}
+
+          <p
+            className={`dicey-feedback${verdict === null ? "" : ` ${verdict}`}`}
+            aria-live="polite"
+          >
+            {feedbackText}
+          </p>
+        </section>
+
+        <div className="dicey-keypad" role="group" aria-label="Number keypad">
+          {KEYPAD_ROWS.flat().map((digit) => (
+            <KeypadKey
+              key={digit}
+              label={digit}
+              onPress={() => pressDigit(digit)}
+            >
+              {digit}
+            </KeypadKey>
+          ))}
+          <KeypadKey
+            label="Erase last digit"
+            className="erase"
+            onPress={eraseDigit}
+          >
+            <EraseIcon />
+          </KeypadKey>
+          <KeypadKey label="0" onPress={() => pressDigit("0")}>
+            0
+          </KeypadKey>
+          <KeypadKey label="Send answer" className="send" onPress={sendAnswer}>
+            <SendIcon />
+          </KeypadKey>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** Props for {@link VerdictMark}. */
+interface VerdictMarkProps {
+  /** Which verdict to draw: a green tick or a red cross. */
+  verdict: Exclude<Verdict, null>;
+}
+
+/** The big animated tick or cross that pops over the sum card. */
+function VerdictMark({ verdict }: VerdictMarkProps) {
+  const markPath =
+    verdict === "correct"
+      ? "M30 52 L45 66 L72 36"
+      : "M34 34 L66 66 M66 34 L34 66";
+  return (
+    <div className={`dicey-verdict ${verdict}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <circle className="dicey-verdict-ring" cx="50" cy="50" r="46" />
+        <path className="dicey-verdict-mark" d={markPath} />
+      </svg>
+    </div>
+  );
+}
+
+/** Props for {@link KeypadKey}. */
+interface KeypadKeyProps {
+  /** Accessible label; digit keys use the digit itself. */
+  label: string;
+  /** Extra class for the erase and send keys. */
+  className?: string;
+  /** What the key does when pressed. */
+  onPress: () => void;
+  /** Visible key face: a digit or an icon. */
+  children: ReactNode;
+}
+
+/**
+ * One keypad key. Acts on pointer-down so taps feel immediate, and on
+ * click only when it came from the keyboard (`detail === 0`), so a
+ * pointer press never fires twice.
+ */
+function KeypadKey({ label, className, onPress, children }: KeypadKeyProps) {
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    onPress();
+  };
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.detail === 0) onPress();
+  };
+  return (
+    <button
+      type="button"
+      className={`dicey-key${className === undefined ? "" : ` ${className}`}`}
+      aria-label={label}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
+    >
+      {children}
+    </button>
+  );
+}

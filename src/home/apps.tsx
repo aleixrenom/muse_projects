@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ShuffleIcon } from "../shared/components/icons";
+import { DiceIcon, ShuffleIcon } from "../shared/components/icons";
 
 /**
  * The mini-apps on the Workshop shelf.
@@ -49,5 +49,22 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     icon: <ShuffleIcon />,
     searchTerms: "divvy teams players shuffle random groups",
     href: "apps/divvy/",
+  },
+  {
+    id: "dicey",
+    shortName: "Dicey",
+    title: "Dicey Sums",
+    tagline: "Practise d20 + d10 addition, fast.",
+    description:
+      "A d20 roll plus a d10 roll appears above a big keypad — type the total and send it before the moment passes. Correct answers flash a tick and deal the next sum; wrong ones shake, clear, and let you retry.",
+    points: [
+      "Random d20 + d10 sums, answered on a calculator-style keypad",
+      "Solved and streak counters, with satisfying tick and cross verdicts",
+      "Soft sounds, and physical keyboard support: digits, Backspace, Enter",
+    ],
+    tintClass: "tint-violet",
+    icon: <DiceIcon />,
+    searchTerms: "dicey sums dice addition maths math ttrpg d20 d10 practice",
+    href: "apps/dicey/",
   },
 ];
