@@ -397,9 +397,11 @@ h1 .grad {
   border-radius: 12px;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  text-align: left;
-  align-items: flex-start;
-  justify-content: flex-start;
+  /* Card contents stay centred even in Studio; left-aligned read as
+     iffy against the two-per-row grid. */
+  text-align: center;
+  align-items: center;
+  justify-content: center;
   min-height: 112px;
   padding: 1rem;
 }
