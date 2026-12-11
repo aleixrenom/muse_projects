@@ -143,3 +143,14 @@ export function SendIcon() {
     </svg>
   );
 }
+
+/** Checkered race flag: Dicey's timer-mode "Go!" mark. */
+export function RaceFlagIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 21V4" />
+      <path d="M5 4h14l-2.5 4L19 12H5" />
+      <path d="M5 4h4.7v4H5zM14.3 4H19l-1.2 2-1.3 2h-2.2zM9.7 8h4.6v4H9.7z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

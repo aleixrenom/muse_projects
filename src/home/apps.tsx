@@ -61,6 +61,7 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
       "Random d20 + d10 sums, answered on a calculator-style keypad",
       "Satisfying tick and cross verdicts, with a callout when a streak builds",
       "The last three operations drift up above the current one, green or red",
+      "Click the operation for timer mode: the underline is a 3-second bar",
       "Soft sounds, and physical keyboard support: digits, Backspace, Enter",
     ],
     tintClass: "tint-violet",

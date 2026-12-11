@@ -7,7 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
-import { EraseIcon, SendIcon } from "../../shared/components/icons";
+import {
+  EraseIcon,
+  RaceFlagIcon,
+  SendIcon,
+} from "../../shared/components/icons";
 import { useTheme } from "../../shared/theme/ThemeProvider";
 import {
   playCorrectSound,
@@ -47,6 +51,13 @@ const MAX_ANSWER_DIGITS = 2;
  * disappear by drifting away rather than vanishing.
  */
 const HISTORY_ENTRIES_KEPT = 4;
+/**
+ * Seconds allowed per attempt in timer mode. Fixed for now; a future
+ * option may let the user change it.
+ */
+const TIMER_MS = 3000;
+/** How long the race-flag "Go!" mark stays up when timer mode starts. */
+const GO_MARK_MS = 700;
 
 /** Keypad rows, top to bottom, as laid out on a calculator. */
 const KEYPAD_ROWS: string[][] = [
@@ -87,6 +98,14 @@ function rollSum(previous: DiceySum | null): DiceySum {
  * green if correct, red if wrong, showing the answer as typed, so a
  * retried operation can appear several times. No counters are shown —
  * the streak is tracked only so the feedback line can call it out.
+ *
+ * The operation is underlined, and the underline is secretly a timer
+ * bar: clicking the operation starts timer mode with a race-flag
+ * "Go!" mark and gives {@link TIMER_MS} per attempt, the bar shrinking
+ * as time runs out. Sending an answer resets it for the next attempt,
+ * starting only once that attempt is playable; running out counts as
+ * a wrong answer, history entry and all. Clicking the operation again
+ * stops timer mode immediately, leaving the typed answer untouched.
  * Physical keyboards work too: digits, Backspace and Enter.
  *
  * Keys act on pointer-down, not click, so every tap responds the moment
@@ -109,6 +128,22 @@ export function Dicey() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const nextHistoryIdRef = useRef(0);
   const verdictTimerRef = useRef<number | null>(null);
+  // Timer mode: on/off, the "Go!" mark, and a counter bumped whenever a
+  // timed attempt begins (restarts the bar animation and the timeout).
+  const [timerMode, setTimerMode] = useState(false);
+  const [showGoMark, setShowGoMark] = useState(false);
+  const [timerAttempt, setTimerAttempt] = useState(0);
+  const goTimerRef = useRef<number | null>(null);
+  // Latest values for the timer timeout, which must not restart just
+  // because the user typed a digit.
+  const sumRef = useRef(sum);
+  const answerRef = useRef(answer);
+  const timerModeRef = useRef(timerMode);
+  useEffect(() => {
+    sumRef.current = sum;
+    answerRef.current = answer;
+    timerModeRef.current = timerMode;
+  });
 
   const isLocked = verdict !== null;
 
@@ -117,6 +152,9 @@ export function Dicey() {
     return () => {
       if (verdictTimerRef.current !== null) {
         window.clearTimeout(verdictTimerRef.current);
+      }
+      if (goTimerRef.current !== null) {
+        window.clearTimeout(goTimerRef.current);
       }
     };
   }, []);
@@ -142,12 +180,56 @@ export function Dicey() {
     setVerdict(null);
     setEmptySendCount(0);
     setSumRound((round) => round + 1);
+    // The reset timer starts now, with the full time to answer.
+    if (timerModeRef.current) {
+      setTimerAttempt((attempt) => attempt + 1);
+    }
   };
 
   /** Clears a wrong answer so the same sum can be retried. */
   const clearAnswerForRetry = () => {
     setAnswer("");
     setVerdict(null);
+    // The reset timer restarts for the retry, timeouts included.
+    if (timerModeRef.current) {
+      setTimerAttempt((attempt) => attempt + 1);
+    }
+  };
+
+  /** Floats one operation up into the recent history. */
+  const recordHistory = (
+    text: string,
+    entryVerdict: Exclude<Verdict, null>,
+  ) => {
+    const historyEntry: HistoryEntry = {
+      id: nextHistoryIdRef.current++,
+      text,
+      verdict: entryVerdict,
+    };
+    setHistory((previous) =>
+      [historyEntry, ...previous].slice(0, HISTORY_ENTRIES_KEPT),
+    );
+  };
+
+  /** Applies a correct/wrong verdict: mark, streak, sound, next step. */
+  const applyVerdict = (sentVerdict: Exclude<Verdict, null>) => {
+    setShowGoMark(false);
+    setVerdict(sentVerdict);
+    if (sentVerdict === "correct") {
+      setStreakCount((count) => count + 1);
+      playCorrectSound();
+      verdictTimerRef.current = window.setTimeout(
+        startNextSum,
+        CORRECT_VERDICT_MS,
+      );
+    } else {
+      setStreakCount(0);
+      playWrongSound();
+      verdictTimerRef.current = window.setTimeout(
+        clearAnswerForRetry,
+        WRONG_VERDICT_MS,
+      );
+    }
   };
 
   /** Checks the typed answer against the sum. */
@@ -162,30 +244,57 @@ export function Dicey() {
       sentAnswer === sum.d20 + sum.d10 ? "correct" : "wrong";
     // Float the operation up into the history right away, alongside the
     // tick/cross, showing the answer exactly as sent.
-    const historyEntry: HistoryEntry = {
-      id: nextHistoryIdRef.current++,
-      text: `${sum.d20} + ${sum.d10} = ${sentAnswer}`,
-      verdict: sentVerdict,
-    };
-    setHistory((previous) =>
-      [historyEntry, ...previous].slice(0, HISTORY_ENTRIES_KEPT),
+    recordHistory(`${sum.d20} + ${sum.d10} = ${sentAnswer}`, sentVerdict);
+    applyVerdict(sentVerdict);
+  };
+
+  /** Time ran out: counts as a wrong answer, digits and all. */
+  const handleTimerTimeout = () => {
+    const currentSum = sumRef.current;
+    const typedAnswer = answerRef.current;
+    recordHistory(
+      `${currentSum.d20} + ${currentSum.d10} = ${typedAnswer === "" ? "?" : typedAnswer}`,
+      "wrong",
     );
-    if (sentVerdict === "correct") {
-      setVerdict("correct");
-      setStreakCount((count) => count + 1);
-      playCorrectSound();
-      verdictTimerRef.current = window.setTimeout(
-        startNextSum,
-        CORRECT_VERDICT_MS,
-      );
-    } else {
-      setVerdict("wrong");
-      setStreakCount(0);
-      playWrongSound();
-      verdictTimerRef.current = window.setTimeout(
-        clearAnswerForRetry,
-        WRONG_VERDICT_MS,
-      );
+    applyVerdict("wrong");
+  };
+
+  // The countdown itself. Runs only while timer mode is on and an
+  // attempt is playable; sending an answer clears it via the verdict.
+  useEffect(() => {
+    if (!timerMode || verdict !== null) return;
+    const timeoutId = window.setTimeout(handleTimerTimeout, TIMER_MS);
+    return () => window.clearTimeout(timeoutId);
+    // handleTimerTimeout reads refs, so typing must not restart this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timerMode, verdict, timerAttempt]);
+
+  /**
+   * Clicking the operation toggles timer mode. Starting shows the
+   * race-flag "Go!" mark and begins the countdown immediately (or once
+   * the current verdict clears); stopping is instant and quiet, and
+   * leaves the typed answer exactly as written.
+   */
+  const toggleTimerMode = () => {
+    if (timerMode) {
+      setTimerMode(false);
+      setShowGoMark(false);
+      if (goTimerRef.current !== null) {
+        window.clearTimeout(goTimerRef.current);
+      }
+      return;
+    }
+    setTimerMode(true);
+    setShowGoMark(true);
+    if (goTimerRef.current !== null) {
+      window.clearTimeout(goTimerRef.current);
+    }
+    goTimerRef.current = window.setTimeout(
+      () => setShowGoMark(false),
+      GO_MARK_MS,
+    );
+    if (verdict === null) {
+      setTimerAttempt((attempt) => attempt + 1);
     }
   };
 
@@ -235,30 +344,57 @@ export function Dicey() {
         >
           <RecentHistory history={history} />
 
-          {/* The operation wrapper is what the verdict mark centres on,
-              so the tick/cross lands right on top of the equation. */}
-          <div className="dicey-operation">
-            {/* Keyed by round so the entrance animation replays per sum,
-                without the sum area remounting after a wrong verdict. */}
-            <div key={sumRound} className="dicey-equation" aria-hidden="true">
-              <span className="dicey-operand">{sum.d20}</span>
-              <span className="dicey-operator">+</span>
-              <span className="dicey-operand">{sum.d10}</span>
-              <span className="dicey-operator">=</span>
-              <span
-                key={emptySendCount}
-                className={
-                  "dicey-answer-slot" +
-                  (answer === "" ? " empty" : "") +
-                  (emptySendCount > 0 ? " nudge" : "")
-                }
-              >
-                {answer === "" ? "?" : answer}
+          {/* Clicking anywhere on the operation toggles timer mode.
+              The stage is what the verdict and "Go!" marks centre on,
+              so they land right on top of the equation. */}
+          <button
+            type="button"
+            className="dicey-operation"
+            aria-pressed={timerMode}
+            aria-label={
+              timerMode
+                ? "Stop timer mode"
+                : "Start timer mode: three seconds per answer"
+            }
+            onClick={toggleTimerMode}
+          >
+            <span className="dicey-operation-stage">
+              {/* Keyed by round so the entrance animation replays per sum,
+                  without the sum area remounting after a wrong verdict. */}
+              <span key={sumRound} className="dicey-equation" aria-hidden="true">
+                <span className="dicey-operand">{sum.d20}</span>
+                <span className="dicey-operator">+</span>
+                <span className="dicey-operand">{sum.d10}</span>
+                <span className="dicey-operator">=</span>
+                <span
+                  key={emptySendCount}
+                  className={
+                    "dicey-answer-slot" +
+                    (answer === "" ? " empty" : "") +
+                    (emptySendCount > 0 ? " nudge" : "")
+                  }
+                >
+                  {answer === "" ? "?" : answer}
+                </span>
               </span>
-            </div>
 
-            {verdict !== null && <VerdictMark verdict={verdict} />}
-          </div>
+              {verdict !== null && <VerdictMark verdict={verdict} />}
+              {showGoMark && verdict === null && <GoMark />}
+            </span>
+
+            {/* The underline that was a timer bar all along: full when
+                timer mode is off or a verdict is showing, shrinking
+                right-to-left while an attempt is being timed. */}
+            <span className="dicey-timer-bar" aria-hidden="true">
+              <span
+                key={timerAttempt}
+                className={
+                  "dicey-timer-bar-fill" +
+                  (timerMode && verdict === null ? " running" : "")
+                }
+              />
+            </span>
+          </button>
 
           <p
             className={`dicey-feedback${verdict === null ? "" : ` ${verdict}`}`}
@@ -319,6 +455,18 @@ function RecentHistory({ history }: { history: HistoryEntry[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** The race-flag "Go!" mark that pops over the operation at timer start. */
+function GoMark() {
+  return (
+    <span className="dicey-go" aria-hidden="true">
+      <span className="dicey-go-badge">
+        <RaceFlagIcon />
+        Go!
+      </span>
+    </span>
   );
 }
 
