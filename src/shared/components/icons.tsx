@@ -28,7 +28,7 @@ export function BackArrowIcon() {
   );
 }
 
-/** Cross: close a drawer, sheet or dialog. */
+/** Cross: close a drawer, modal or dialog. */
 export function CloseIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
