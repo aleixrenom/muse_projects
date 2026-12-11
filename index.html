@@ -38,36 +38,12 @@
       </form>
 
       <section class="grid" id="grid" aria-label="Mini-apps">
-        <article class="card" style="--i:0" data-app="pomodoro" data-search="pomodoro timer focus sprints breaks work rest" tabindex="0" role="button" aria-label="Pomodoro Timer — view details">
-          <div class="shine" aria-hidden="true"></div>
-          <div class="icon tint-mint" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6" /><path d="M12 2.5V6" /><circle cx="12" cy="13.5" r="7.5" /><path d="M12 9.8v3.9l2.6 1.8" /></svg>
-          </div>
-          <h3>Pomodoro</h3>
-        </article>
-
-        <article class="card" style="--i:1" data-app="converter" data-search="unit converter convert length weight temperature currency measure" tabindex="0" role="button" aria-label="Unit Converter — view details">
+        <article class="card" style="--i:0" data-app="divvy" data-search="divvy teams players shuffle random groups" tabindex="0" role="button" aria-label="Divvy — view details">
           <div class="shine" aria-hidden="true"></div>
           <div class="icon tint-sky" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13" /><path d="M14 3.8L17.2 7 14 10.2" /><path d="M20 17H7" /><path d="M10 13.8L6.8 17l3.2 3.2" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
           </div>
-          <h3>Converter</h3>
-        </article>
-
-        <article class="card" style="--i:2" data-app="notes" data-search="notes jot write capture ideas list remember" tabindex="0" role="button" aria-label="Notes — view details">
-          <div class="shine" aria-hidden="true"></div>
-          <div class="icon tint-violet" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H14l4 4v13h-11.5z" /><path d="M14 3.5v4h4" /><path d="M9.3 12.2h5.4" /><path d="M9.3 15.8h5.4" /></svg>
-          </div>
-          <h3>Notes</h3>
-        </article>
-
-        <article class="card slot" style="--i:3" aria-label="Empty slot for the next mini-app">
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-          </div>
-          <h3>Next app</h3>
-          <p class="hint">Coming soon</p>
+          <h3>Divvy</h3>
         </article>
       </section>
 
@@ -78,7 +54,7 @@
 
     </div>
 
-    <!-- Preview sheet -->
+    <!-- App sheet -->
     <div class="backdrop" id="backdrop"></div>
     <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
       <div class="grab" aria-hidden="true"></div>
@@ -94,14 +70,10 @@
       </div>
       <p class="long-desc" id="sheetDesc"></p>
       <ul id="sheetList"></ul>
-      <button class="sheet-cta" id="sheetCta" type="button" disabled>
+      <a class="sheet-cta" id="sheetCta" href="apps/divvy/">
         <span id="sheetCtaLabel">Open app</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M9.5 7H17v7.5" /></svg>
-      </button>
-      <p class="status">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16.5v.01" /></svg>
-        Design preview &mdash; this app isn&rsquo;t built yet, so the button is disabled for now.
-      </p>
+      </a>
     </div>
 
     <!-- Theme drawer -->
