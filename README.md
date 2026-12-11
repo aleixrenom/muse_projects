@@ -1,34 +1,81 @@
 # muse_projects — Node's Workshop
 
 A public website holding the smaller apps Node makes for Aleix.
+Live at https://museprojects.vercel.app/
+
+## Tech stack
+
+- **Vite + React + TypeScript**, in **multi-page mode**: the homepage and
+  every mini-app are separate entry points with their own URL and bundle,
+  sharing components, themes and helpers from `src/shared`.
+- **Vercel** hosts the production build (`dist/`). Pushing to `main`
+  redeploys production; pushing to any other branch creates a preview
+  deployment (behind Vercel sign-in).
+- Data that only needs to live on one device uses `localStorage`
+  (see `src/shared/lib/storage.ts`). A shared database can be added later
+  behind the same component structure.
 
 ## Structure
 
-- `index.html` — the hub page: lists every mini-app.
-- `styles.css` — hub styling (plain CSS, no build step).
-- `apps/` — one folder per mini-app. Each app is a self-contained
-  static page (HTML/CSS/JS) so it works on both Muse static hosting and
-  Vercel. The first app is `apps/divvy/` — Divvy, which randomly divides
+- `index.html` — homepage entry point (`/`), mounting `src/home/main.tsx`.
+- `apps/<name>/index.html` — one entry point per mini-app, served at
+  `/apps/<name>/`. Direct links and refreshes work because each app is a
+  real page, not a client-side route.
+- `src/home/` — the Workshop shelf: header, search, app cards, app sheet.
+  The catalogue of apps lives in `src/home/apps.tsx`.
+- `src/apps/<name>/` — each mini-app's components and styles.
+  The first app is Divvy (`src/apps/divvy/`), which randomly divides
   players into teams.
+- `src/shared/` — the design system every page shares:
+  - `theme/` — the six Workshop themes (Daybreak, Midnight, Blossom,
+    Paper, Starship, Cozy Wood), `ThemeProvider`/`useTheme`, and the
+    theme tokens in `themes.css`. The chosen theme persists
+    workshop-wide in `localStorage`; until one is picked, the site
+    follows the system light/dark setting.
+  - `components/` — `AppHeader` (thin bar: back arrow, app name, theme
+    button), `ThemeDrawer`, `IconButton`, `Pill`, `InlineNameField`,
+    and the shared SVG icons.
+  - `lib/` — small shared helpers, currently guarded localStorage access.
+- `vite.config.ts` — multi-page inputs; `vercel.json` — Vercel build config.
 
 ## Adding an app
 
-1. Create `apps/<name>/index.html` (plus its own CSS/JS if needed).
-2. Add a card for it to the grid in `index.html` and an entry in the
-   `APPS` data in `script.js`.
-3. Open a pull request for review.
+1. Create `apps/<name>/index.html` (copy Divvy's, change the title and
+   script path) and `src/apps/<name>/main.tsx` mounting your app inside
+   `<ThemeProvider>`, with `<AppHeader appName="…" />` at the top.
+2. Add the new HTML file to the `input` map in `vite.config.ts`.
+3. Add a catalogue entry in `src/home/apps.tsx` so it appears on the shelf.
+4. Work on a development branch and iterate against its Vercel preview;
+   open a pull request when it is ready for review.
 
-## Hosting
+## Development
 
-- **Live public site (recommended): Vercel.** Import
-  `aleixrenom/muse_projects` in Vercel, no framework preset / no build
-  command, output directory = repo root. Pushing to `main` redeploys.
-- **Previews:** Muse can publish a static preview of the same files.
-  Static only — no server code, logins, or database-backed apps.
+```sh
+npm install
+npm run dev        # local dev server with hot reload
+npm run typecheck  # TypeScript check
+npm run build      # typecheck + production build into dist/
+npm run preview    # serve the production build locally
+```
 
 ## Workflow
 
-- The repo was empty, so the very first commit creates `main` directly.
-- After that, all work goes through branches + pull requests for Aleix
-  to review before merging.
+- Iterate on a development branch: push small commits freely and test
+  against the branch's Vercel preview deployment. No pull request per tweak.
+- When a change is ready, open one pull request for Aleix to review.
+  Merging to `main` deploys to production.
 - GitHub access is limited to this single repository.
+
+## Code conventions
+
+- Human-readable first: descriptive component/function names,
+  single-purpose functions, and small lean files over clever compact code.
+- Doc comments (TSDoc style) explain purpose — especially for shared
+  components, hooks, theme/persistence logic, and non-obvious behaviour
+  such as Divvy's shuffle animation and localStorage compatibility.
+- Reuse the shared design system before adding app-local equivalents:
+  if a second app needs it, it belongs in `src/shared`.
+- Keep the design philosophy: clean and minimal, light and airy,
+  glass-like and round, mobile-first, with smooth tactile animations.
+  Prefer press feedback that responds on pointer-down, and avoid
+  backdrop blur on many small elements (it costs mobile repaint time).

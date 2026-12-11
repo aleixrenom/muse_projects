@@ -1,0 +1,169 @@
+/*
+ * Workshop theme tokens.
+ *
+ * One theme id on <html data-workshop-theme="..."> recolours the homepage,
+ * every mini-app and the shared components (header, theme drawer, pills).
+ *
+ * Two token families live side by side so each page keeps the exact look it
+ * had before the React migration:
+ *   - unprefixed tokens (--ink, --glass, --accent, --radius, ...) are the
+ *     homepage / shared-component palette;
+ *   - --app-* tokens are the mini-app palette Divvy was designed with.
+ * New apps should prefer the unprefixed tokens; --app-* exists to preserve
+ * Divvy's original colours.
+ */
+
+:root {
+  color-scheme: light dark;
+  --radius: 40px;
+  --panel-radius: 26px;
+  --blur: 18px;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-app: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --danger: #d64545;
+  --danger-ink: #ffffff;
+}
+
+/* ---------- Daybreak (also the default before a theme is applied) ---------- */
+:root,
+:root[data-workshop-theme="daybreak"] {
+  color-scheme: light;
+  --ink: #17222f; --ink-soft: #5b6d80;
+  --glass: rgba(255, 255, 255, 0.52); --glass-strong: rgba(255, 255, 255, 0.78);
+  --stroke: rgba(255, 255, 255, 0.65); --stroke-soft: rgba(23, 34, 47, 0.07);
+  --field: rgba(255, 255, 255, 0.6);
+  --accent: #2f7fd0; --accent-2: #7a5fd0; --accent-soft: rgba(47, 127, 208, 0.13);
+  --blob-a: #bcd9f5; --blob-b: #ddd2f7; --blob-c: #fbe3c8; --blob-opacity: 0.75;
+  --sheet-backdrop: rgba(30, 45, 66, 0.32);
+  --bg-1: #e9f2f9; --bg-2: #f3effa; --bg-3: #fdf2e6;
+  --shadow: 0 18px 40px -18px rgba(46, 68, 102, 0.28);
+  --shadow-lift: 0 30px 55px -20px rgba(46, 68, 102, 0.38);
+
+  --bg: #f4f5fa; --app-ink: #262640; --app-ink-soft: #6d6d8a;
+  --panel: rgba(255, 255, 255, 0.66); --panel-solid: #ffffff;
+  --panel-border: rgba(38, 38, 64, 0.08); --well: rgba(38, 38, 64, 0.045);
+  --app-accent: #6c5ce7; --accent-ink: #ffffff; --app-accent-soft: rgba(108, 92, 231, 0.12);
+  --app-blob-a: #c9c2ff; --app-blob-b: #ffd3e2; --app-blob-c: #bdeedd;
+  --app-shadow: 0 10px 30px rgba(60, 55, 120, 0.10), 0 2px 6px rgba(60, 55, 120, 0.06);
+  --shadow-sm: 0 3px 10px rgba(60, 55, 120, 0.10);
+}
+
+/* ---------- Midnight ---------- */
+:root[data-workshop-theme="midnight"] {
+  color-scheme: dark;
+  --ink: #edf3fa; --ink-soft: #9db0c4;
+  --glass: rgba(22, 33, 52, 0.52); --glass-strong: rgba(24, 36, 56, 0.86);
+  --stroke: rgba(255, 255, 255, 0.14); --stroke-soft: rgba(255, 255, 255, 0.08);
+  --field: rgba(255, 255, 255, 0.07);
+  --accent: #6db3f2; --accent-2: #b39df5; --accent-soft: rgba(109, 179, 242, 0.16);
+  --blob-a: #1d3d63; --blob-b: #33255e; --blob-c: #5e3d1e; --blob-opacity: 0.55;
+  --sheet-backdrop: rgba(2, 6, 12, 0.55);
+  --bg-1: #0b1320; --bg-2: #131a2e; --bg-3: #1c1428;
+
+  --bg: #131320; --app-ink: #eceaf6; --app-ink-soft: #a3a1bd;
+  --panel: rgba(255, 255, 255, 0.055); --panel-solid: #1e1e30;
+  --panel-border: rgba(255, 255, 255, 0.09); --well: rgba(255, 255, 255, 0.05);
+  --app-accent: #9d8fff; --accent-ink: #17142b; --app-accent-soft: rgba(157, 143, 255, 0.16);
+  --app-blob-a: #3d348b; --app-blob-b: #6d214f; --app-blob-c: #14524a;
+  --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Blossom ---------- */
+:root[data-workshop-theme="blossom"] {
+  color-scheme: light;
+  --ink: #2f1e2e; --ink-soft: #7a5f74;
+  --glass: rgba(255, 255, 255, 0.5); --glass-strong: rgba(255, 250, 253, 0.8);
+  --stroke: rgba(255, 255, 255, 0.62); --stroke-soft: rgba(47, 30, 46, 0.07);
+  --field: rgba(255, 255, 255, 0.56);
+  --accent: #d05fa8; --accent-2: #7a5fd0; --accent-soft: rgba(208, 95, 168, 0.13);
+  --blob-a: #ffd1e8; --blob-b: #e2d4ff; --blob-c: #ffe3c2; --blob-opacity: 0.8;
+  --sheet-backdrop: rgba(58, 30, 52, 0.3);
+  --bg-1: #fdf0f6; --bg-2: #f3eefc; --bg-3: #fff1e2;
+
+  --bg: #fdf1f5; --app-ink: #472b3d; --app-ink-soft: #9a7089;
+  --panel: rgba(255, 255, 255, 0.62); --panel-solid: #fffafc;
+  --panel-border: rgba(71, 43, 61, 0.09); --well: rgba(71, 43, 61, 0.05);
+  --app-accent: #d6336c; --accent-ink: #ffffff; --app-accent-soft: rgba(214, 51, 108, 0.12);
+  --app-blob-a: #ffc2d9; --app-blob-b: #ffd9a0; --app-blob-c: #c8ecd9;
+}
+
+/* ---------- Paper: D&D Player's Handbook parchment ---------- */
+:root[data-workshop-theme="paper"] {
+  color-scheme: light;
+  --radius: 14px; --panel-radius: 12px; --blur: 3px;
+  --font-body: "EB Garamond", Georgia, serif;
+  --font-display: "Cinzel", "EB Garamond", Georgia, serif;
+  --font-app: "EB Garamond", Georgia, "Times New Roman", serif;
+  --ink: #2e2116; --ink-soft: #7a6650;
+  --glass: rgba(253, 246, 224, 0.92); --glass-strong: rgba(253, 248, 232, 0.98);
+  --stroke: #cdb27e; --stroke-soft: rgba(62, 42, 18, 0.16);
+  --field: rgba(255, 252, 238, 0.75);
+  --accent: #8b1e1e; --accent-2: #9a7418; --accent-soft: rgba(139, 30, 30, 0.10);
+  --blob-a: #e6cf9a; --blob-b: #dcc08a; --blob-c: #e8b99a; --blob-opacity: 0.45;
+  --shadow: 0 12px 28px -12px rgba(92, 64, 28, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --shadow-lift: 0 20px 36px -14px rgba(92, 64, 28, 0.48);
+  --sheet-backdrop: rgba(52, 36, 16, 0.42);
+  --bg-1: #f1e4c3; --bg-2: #eadcb6; --bg-3: #f6edd1;
+
+  --bg: #ecdcb9; --app-ink: #3a2a18; --app-ink-soft: #7d6440;
+  --panel: rgba(250, 240, 214, 0.78); --panel-solid: #faf0d6;
+  --panel-border: rgba(90, 62, 25, 0.35); --well: rgba(90, 62, 25, 0.08);
+  --app-accent: #8c2f1b; --accent-ink: #f7ead0; --app-accent-soft: rgba(140, 47, 27, 0.13);
+  --app-blob-a: #e3c98f; --app-blob-b: #d9a05f; --app-blob-c: #b7c29a;
+}
+
+/* ---------- Starship: sci-fi spaceship ---------- */
+:root[data-workshop-theme="starship"] {
+  color-scheme: dark;
+  --radius: 10px; --panel-radius: 10px; --blur: 14px;
+  --font-body: "Rajdhani", "Outfit", system-ui, sans-serif;
+  --font-display: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  --font-app: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --ink: #e8f6ff; --ink-soft: #8fb8d6;
+  --glass: rgba(8, 22, 42, 0.68); --glass-strong: rgba(6, 16, 34, 0.94);
+  --stroke: rgba(0, 217, 255, 0.34); --stroke-soft: rgba(0, 217, 255, 0.14);
+  --field: rgba(0, 217, 255, 0.07);
+  --accent: #00d4ff; --accent-2: #7c6cff; --accent-soft: rgba(0, 212, 255, 0.15);
+  --blob-a: #0b3a6b; --blob-b: #24165e; --blob-c: #003d4d; --blob-opacity: 0.72;
+  --shadow: 0 0 0 1px rgba(0, 212, 255, 0.06), 0 18px 42px -14px rgba(0, 180, 255, 0.28);
+  --shadow-lift: 0 0 0 1px rgba(0, 212, 255, 0.14), 0 24px 52px -14px rgba(0, 200, 255, 0.42);
+  --sheet-backdrop: rgba(0, 3, 10, 0.68);
+  --bg-1: #020814; --bg-2: #061426; --bg-3: #0a1030;
+
+  --bg: #050a16; --app-ink: #d9f4ff; --app-ink-soft: #7fa8c4;
+  --panel: rgba(10, 26, 48, 0.68); --panel-solid: #0a1a30;
+  --panel-border: rgba(56, 189, 248, 0.28); --well: rgba(125, 211, 252, 0.08);
+  --app-accent: #22d3ee; --accent-ink: #03202b; --app-accent-soft: rgba(34, 211, 238, 0.16);
+  --app-blob-a: #0e3a5c; --app-blob-b: #123a6e; --app-blob-c: #0b4f4a;
+  --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Cozy Wood: medieval tavern ---------- */
+:root[data-workshop-theme="cozy-wood"] {
+  color-scheme: dark;
+  --radius: 20px; --panel-radius: 16px; --blur: 10px;
+  --font-body: "Alegreya", Georgia, serif;
+  --font-display: "Alegreya", Georgia, serif;
+  --font-app: "Alegreya", Georgia, serif;
+  --ink: #fdeecf; --ink-soft: #d9b48c;
+  --glass: rgba(84, 54, 28, 0.60); --glass-strong: rgba(48, 29, 14, 0.94);
+  --stroke: rgba(255, 186, 92, 0.32); --stroke-soft: rgba(255, 210, 150, 0.16);
+  --field: rgba(255, 220, 170, 0.09);
+  --accent: #eda33a; --accent-2: #c95d2e; --accent-soft: rgba(237, 163, 58, 0.17);
+  --blob-a: #8a4416; --blob-b: #6b3410; --blob-c: #a06a1e; --blob-opacity: 0.62;
+  --shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 210, 140, 0.14);
+  --shadow-lift: 0 26px 48px -14px rgba(0, 0, 0, 0.68), 0 0 32px -6px rgba(237, 163, 58, 0.28);
+  --sheet-backdrop: rgba(16, 7, 1, 0.62);
+  --bg-1: #1d1108; --bg-2: #2c1a0d; --bg-3: #3a2311;
+
+  --bg: #241407; --app-ink: #f3e3c3; --app-ink-soft: #c2a071;
+  --panel: rgba(74, 46, 20, 0.55); --panel-solid: #3a2412;
+  --panel-border: rgba(243, 227, 195, 0.14); --well: rgba(243, 227, 195, 0.07);
+  --app-accent: #eda33c; --accent-ink: #2a1608; --app-accent-soft: rgba(237, 163, 60, 0.16);
+  --app-blob-a: #6e3410; --app-blob-b: #7a4a12; --app-blob-c: #4a2c10;
+  --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+}

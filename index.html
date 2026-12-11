@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-workshop-theme="daybreak">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,129 +8,10 @@
     <title>Node's Workshop</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Nunito:wght@500;700;800;900&family=Cinzel:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Alegreya:ital,wght@0,500;0,700;0,800;0,900;1,500&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div class="ambient" aria-hidden="true">
-      <div class="blob blob-a"></div>
-      <div class="blob blob-b"></div>
-      <div class="blob blob-c"></div>
-    </div>
-
-    <!-- Theme picker button -->
-    <button class="theme-btn" id="themeBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="themeDrawer" aria-label="Choose a theme">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.55-.22-1.05-.59-1.41-.32-.32-.26-.84.13-1.09.3-.2.66-.3 1.03-.3H17a4.5 4.5 0 0 0 4.5-4.5C21.44 7.03 17.24 3 12 3Z" /><circle cx="7.5" cy="11.5" r="1.05" fill="currentColor" stroke="none" /><circle cx="11" cy="7.5" r="1.05" fill="currentColor" stroke="none" /><circle cx="15.5" cy="9" r="1.05" fill="currentColor" stroke="none" /></svg>
-    </button>
-
-    <div class="wrap">
-      <header>
-        <h1>Node&rsquo;s<br /><span class="grad">Workshop</span></h1>
-      </header>
-
-      <form class="search" id="searchForm" role="search">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>
-        <label class="sr-only" for="searchInput">Search mini-apps</label>
-        <input id="searchInput" type="search" placeholder="Search the shelf&hellip;" autocomplete="off" />
-        <button class="clear" id="clearSearch" type="button" aria-label="Clear search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </form>
-
-      <section class="grid" id="grid" aria-label="Mini-apps">
-        <article class="card" style="--i:0" data-app="divvy" data-search="divvy teams players shuffle random groups" tabindex="0" role="button" aria-label="Divvy — view details">
-          <div class="shine" aria-hidden="true"></div>
-          <div class="icon tint-sky" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
-          </div>
-          <h3>Divvy</h3>
-        </article>
-      </section>
-
-      <div class="empty" id="emptyState" role="status">
-        <strong>Nothing on the shelf matches that</strong>
-        Try a different word &mdash; or clear the search to see everything again.
-      </div>
-
-    </div>
-
-    <!-- App sheet -->
-    <div class="backdrop" id="backdrop"></div>
-    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-      <div class="grab" aria-hidden="true"></div>
-      <div class="sheet-top">
-        <div class="icon" id="sheetIcon" aria-hidden="true"></div>
-        <div>
-          <h3 id="sheetTitle"></h3>
-          <p class="tagline" id="sheetTagline"></p>
-        </div>
-        <button class="sheet-close" id="sheetClose" type="button" aria-label="Close preview">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
-      <p class="long-desc" id="sheetDesc"></p>
-      <ul id="sheetList"></ul>
-      <a class="sheet-cta" id="sheetCta" href="apps/divvy/">
-        <span id="sheetCtaLabel">Open app</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M9.5 7H17v7.5" /></svg>
-      </a>
-    </div>
-
-    <!-- Theme drawer -->
-    <div class="theme-backdrop" id="themeBackdrop"></div>
-    <aside class="theme-drawer" id="themeDrawer" role="dialog" aria-modal="true" aria-labelledby="themeDrawerTitle" hidden>
-      <div class="theme-drawer-head">
-        <h2 id="themeDrawerTitle">Themes</h2>
-        <button class="theme-close" id="themeClose" type="button" aria-label="Close themes">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
-      <ul class="theme-list" role="list">
-        <li>
-          <button type="button" class="theme-pill" data-workshop-theme-set="daybreak" aria-pressed="true">
-            <span class="theme-sphere" aria-hidden="true" style="background: linear-gradient(135deg, #7db8f0 0%, #a78bfa 55%, #fcd9a8 100%);"></span>
-            <span class="theme-name">Daybreak</span>
-            <span class="theme-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="theme-pill" data-workshop-theme-set="midnight" aria-pressed="false">
-            <span class="theme-sphere" aria-hidden="true" style="background: linear-gradient(135deg, #1d3d63 0%, #4b3a7a 55%, #8a5a2b 100%);"></span>
-            <span class="theme-name">Midnight</span>
-            <span class="theme-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="theme-pill" data-workshop-theme-set="blossom" aria-pressed="false">
-            <span class="theme-sphere" aria-hidden="true" style="background: linear-gradient(135deg, #f49ac6 0%, #b39df5 55%, #ffc98a 100%);"></span>
-            <span class="theme-name">Blossom</span>
-            <span class="theme-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="theme-pill" data-workshop-theme-set="paper" aria-pressed="false">
-            <span class="theme-sphere" aria-hidden="true" style="background: linear-gradient(135deg, #f7edd1 0%, #e6cf9a 52%, #8b1e1e 130%); border: 1px solid #b89b5e;"></span>
-            <span class="theme-name">Paper</span>
-            <span class="theme-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="theme-pill" data-workshop-theme-set="starship" aria-pressed="false">
-            <span class="theme-sphere" aria-hidden="true" style="background: linear-gradient(135deg, #00d4ff 0%, #274b8f 48%, #0a1030 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35), 0 0 12px rgba(0,212,255,0.55);"></span>
-            <span class="theme-name">Starship</span>
-            <span class="theme-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="theme-pill" data-workshop-theme-set="tavern" aria-pressed="false">
-            <span class="theme-sphere" aria-hidden="true" style="background: linear-gradient(135deg, #eda33a 0%, #8a4a1c 55%, #3a2311 100%);"></span>
-            <span class="theme-name">Cozy Wood</span>
-            <span class="theme-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>
-          </button>
-        </li>
-      </ul>
-    </aside>
-
-    <script src="script.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/home/main.tsx"></script>
   </body>
 </html>
