@@ -1,0 +1,600 @@
+/*
+ * Cycle styles: the season wheel, phase cards and setup form.
+ *
+ * Season colours are app-local (winter slate, spring peach, summer
+ * ember, autumn sage — echoing the infographic) and tuned per theme
+ * family below; surfaces and text come from the shared theme tokens.
+ * No backdrop-filter on the many small elements: solid, near-solid
+ * surfaces keep taps feeling immediate on mobile.
+ */
+
+body {
+  margin: 0;
+  font-family: var(--font-app);
+  background: var(--bg);
+  color: var(--app-ink);
+  overflow-x: hidden;
+}
+
+.cycle-page {
+  --cycle-winter: #46606b;
+  --cycle-spring: #eda27c;
+  --cycle-summer: #d95d28;
+  --cycle-autumn: #9aa48f;
+  --cycle-estrogen: #d95d28;
+  --cycle-progesterone: #46606b;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-workshop-theme="midnight"] .cycle-page,
+:root[data-workshop-theme="starship"] .cycle-page {
+  --cycle-winter: #7fa3b3;
+  --cycle-spring: #f2b28c;
+  --cycle-summer: #ff8a4d;
+  --cycle-autumn: #b3bfa6;
+  --cycle-estrogen: #ff8a4d;
+  --cycle-progesterone: #7fa3b3;
+}
+
+:root[data-workshop-theme="paper"] .cycle-page {
+  --cycle-winter: #3f5a52;
+  --cycle-spring: #c98a5a;
+  --cycle-summer: #a63d1f;
+  --cycle-autumn: #7d8461;
+  --cycle-estrogen: #a63d1f;
+  --cycle-progesterone: #3f5a52;
+}
+
+:root[data-workshop-theme="cozy-wood"] .cycle-page {
+  --cycle-winter: #8fb0a5;
+  --cycle-spring: #e8a07a;
+  --cycle-summer: #e8763a;
+  --cycle-autumn: #b8bd8f;
+  --cycle-estrogen: #e8763a;
+  --cycle-progesterone: #8fb0a5;
+}
+
+/* Soft colour wash behind the cards, echoing the Workshop homepage. */
+.cycle-blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+.cycle-blob-a {
+  width: 340px; height: 340px;
+  background: var(--app-blob-b);
+  top: -110px; right: -90px;
+}
+.cycle-blob-b {
+  width: 300px; height: 300px;
+  background: var(--app-blob-a);
+  top: 36%; left: -130px;
+}
+.cycle-blob-c {
+  width: 280px; height: 280px;
+  background: var(--app-blob-c);
+  bottom: -110px; right: 12%;
+}
+
+.cycle-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px 20px calc(34px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+.cycle-intro {
+  margin: 0;
+  text-align: center;
+  color: var(--app-ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+/* ---------- The wheel ---------- */
+
+.cycle-wheel-wrap {
+  position: relative;
+  width: min(100%, 380px);
+  margin: 0 auto;
+}
+
+.cycle-wheel {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cycle-wheel-track {
+  fill: none;
+  stroke: var(--well);
+}
+
+.cycle-arc {
+  fill: none;
+  stroke-linecap: round;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+  outline: none;
+}
+.cycle-arc:hover,
+.cycle-arc:focus-visible {
+  opacity: 0.85;
+}
+.cycle-arc.is-selected {
+  opacity: 1;
+}
+.cycle-arc-winter { stroke: var(--cycle-winter); }
+.cycle-arc-spring { stroke: var(--cycle-spring); }
+.cycle-arc-summer { stroke: var(--cycle-summer); }
+.cycle-arc-autumn { stroke: var(--cycle-autumn); }
+
+.cycle-ovulation-dot {
+  fill: var(--panel-solid);
+  stroke: var(--cycle-summer);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.cycle-today-dot {
+  fill: var(--app-ink);
+  pointer-events: none;
+}
+
+.cycle-day-marker {
+  fill: var(--panel-solid);
+  stroke: var(--app-ink);
+  stroke-width: 2.5;
+  pointer-events: none;
+  transition: cx 0.35s ease, cy 0.35s ease;
+}
+.cycle-day-marker-core {
+  fill: var(--app-ink);
+  pointer-events: none;
+  transition: cx 0.35s ease, cy 0.35s ease;
+}
+
+.cycle-wheel-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 24%;
+  box-sizing: border-box;
+}
+
+.cycle-centre-icon {
+  width: 30px;
+  height: 30px;
+}
+.cycle-centre-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.cycle-season-winter { color: var(--cycle-winter); }
+.cycle-season-spring { color: var(--cycle-spring); }
+.cycle-season-summer { color: var(--cycle-summer); }
+.cycle-season-autumn { color: var(--cycle-autumn); }
+
+.cycle-centre-day {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.cycle-centre-season {
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+
+.cycle-centre-detail {
+  color: var(--app-ink-soft);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* ---------- Legend and day scrubber ---------- */
+
+.cycle-legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cycle-legend-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 10px 4px 8px;
+  border-radius: var(--panel-radius);
+  border: 1.5px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--app-ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.cycle-legend-pill svg {
+  width: 20px;
+  height: 20px;
+}
+.cycle-legend-pill small {
+  color: var(--app-ink-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+}
+.cycle-legend-pill:active {
+  transform: scale(0.96);
+}
+.cycle-legend-pill.is-active {
+  border-color: currentColor;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow-sm);
+}
+.cycle-legend-pill.is-active small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.cycle-scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.cycle-scrub label {
+  color: var(--app-ink-soft);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.cycle-scrub input[type="range"] {
+  width: 100%;
+  accent-color: var(--app-accent);
+  height: 32px;
+  cursor: pointer;
+}
+.cycle-back-today {
+  align-self: center;
+}
+
+/* ---------- Cards ---------- */
+
+.cycle-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: var(--app-shadow);
+  padding: 22px 22px 20px;
+  box-sizing: border-box;
+}
+
+.cycle-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.cycle-phase-card {
+  color: var(--app-ink);
+  border-top: 6px solid var(--cycle-phase-accent, var(--panel-border));
+}
+.cycle-phase-card.cycle-season-winter { --cycle-phase-accent: var(--cycle-winter); }
+.cycle-phase-card.cycle-season-spring { --cycle-phase-accent: var(--cycle-spring); }
+.cycle-phase-card.cycle-season-summer { --cycle-phase-accent: var(--cycle-summer); }
+.cycle-phase-card.cycle-season-autumn { --cycle-phase-accent: var(--cycle-autumn); }
+.cycle-card h3 {
+  margin: 16px 0 6px;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ink-soft);
+}
+.cycle-card p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+.cycle-card ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  line-height: 1.55;
+}
+.cycle-card li + li {
+  margin-top: 4px;
+}
+
+.cycle-phase-detail {
+  color: var(--app-ink-soft);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.cycle-watch-out {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--panel-radius);
+  background: var(--well);
+}
+
+/* ---------- Hormone chart ---------- */
+
+.cycle-chart {
+  margin: 0;
+}
+.cycle-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cycle-chart figcaption {
+  margin-top: 8px;
+  color: var(--app-ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cycle-chart-axis {
+  stroke: var(--panel-border);
+  stroke-width: 1.5;
+}
+.cycle-curve {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.cycle-curve-estrogen { stroke: var(--cycle-estrogen); }
+.cycle-curve-progesterone {
+  stroke: var(--cycle-progesterone);
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+.cycle-chart-marker {
+  stroke: var(--app-ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+.cycle-chart-dot {
+  stroke: var(--panel-solid);
+  stroke-width: 1.8;
+}
+.cycle-chart-dot-estrogen { fill: var(--cycle-estrogen); }
+.cycle-chart-dot-progesterone { fill: var(--cycle-progesterone); }
+.cycle-chart-label {
+  font-family: var(--font-app);
+  font-size: 11px;
+  font-weight: 800;
+}
+.cycle-chart-label-estrogen { fill: var(--cycle-estrogen); }
+.cycle-chart-label-progesterone { fill: var(--cycle-progesterone); }
+.cycle-chart-tick {
+  font-family: var(--font-app);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--app-ink-soft);
+}
+
+/* ---------- Settings form and summary ---------- */
+
+.cycle-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cycle-date-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+}
+.cycle-date-row input[type="date"] {
+  font-family: inherit;
+  font-size: 16px; /* 16px stops iOS auto-zoom on focus */
+  font-weight: 700;
+  color: var(--app-ink);
+  background: var(--field, var(--well));
+  border: 1.5px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  padding: 12px 14px;
+  color-scheme: inherit;
+}
+
+.cycle-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cycle-stepper-label {
+  font-weight: 800;
+}
+
+.cycle-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--well);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 4px;
+}
+.cycle-stepper button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s ease, opacity 0.2s ease;
+}
+.cycle-stepper button svg {
+  width: 16px;
+  height: 16px;
+}
+.cycle-stepper button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.cycle-stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.cycle-stepper-value {
+  min-width: 76px;
+  text-align: center;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.cycle-stepper-value small {
+  color: var(--app-ink-soft);
+  font-weight: 700;
+}
+
+.cycle-privacy {
+  color: var(--app-ink-soft);
+  font-size: 0.9rem;
+}
+
+.cycle-form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cycle-form-actions .cycle-button {
+  flex: 1;
+}
+
+.cycle-button {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 13px 20px;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.2s ease;
+  white-space: nowrap;
+}
+.cycle-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.cycle-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cycle-button-primary {
+  border: none;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-sm);
+}
+.cycle-button-quiet {
+  border: 1.5px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+}
+.cycle-button-danger {
+  border: none;
+  background: var(--danger);
+  color: var(--danger-ink);
+}
+
+.cycle-summary p {
+  margin-bottom: 12px;
+}
+.cycle-stale {
+  color: var(--app-ink-soft);
+  font-size: 0.94rem;
+}
+
+.cycle-reset-link {
+  display: block;
+  margin: 14px auto 0;
+  background: none;
+  border: none;
+  color: var(--app-ink-soft);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.cycle-reset-confirm {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--panel-radius);
+  background: var(--well);
+  text-align: center;
+}
+
+/* ---------- Caveats ---------- */
+
+.cycle-caveats {
+  padding: 0 6px;
+  color: var(--app-ink-soft);
+}
+.cycle-caveats h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--app-ink);
+}
+.cycle-caveats ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  line-height: 1.55;
+  font-size: 0.94rem;
+}
+.cycle-caveats li + li {
+  margin-top: 5px;
+}
+.cycle-credit {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+@media (max-width: 420px) {
+  .cycle-legend-pill {
+    font-size: 0.82rem;
+  }
+  .cycle-legend-pill small {
+    font-size: 0.6rem;
+  }
+  .cycle-stepper-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .cycle-stepper {
+    justify-content: space-between;
+  }
+}

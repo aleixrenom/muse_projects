@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DiceIcon, ShuffleIcon } from "../shared/components/icons";
+import { CycleIcon, DiceIcon, ShuffleIcon } from "../shared/components/icons";
 
 /**
  * The mini-apps on the Workshop shelf.
@@ -21,7 +21,7 @@ export interface WorkshopApp {
   description: string;
   /** Bullet points in the modal. */
   points: string[];
-  /** Icon tint class from home.css (tint-sky, tint-mint, tint-violet). */
+  /** Icon tint class from home.css (tint-sky, tint-mint, tint-violet, tint-rose). */
   tintClass: string;
   /** Card/modal icon. */
   icon: ReactNode;
@@ -69,5 +69,24 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     icon: <DiceIcon />,
     searchTerms: "dicey sums dice addition maths math ttrpg d20 d10 practice",
     href: "apps/dicey/",
+  },
+  {
+    id: "cycle",
+    shortName: "Cycle",
+    title: "Cycle",
+    tagline: "The menstrual cycle as four seasons.",
+    description:
+      "A partner's map of the cycle, in plain English. Enter the first day of her latest period once, and the wheel estimates where she is today — Winter, Spring, Summer or Autumn — with what that season tends to feel like and the best way to show up for it.",
+    points: [
+      "A live season wheel: Winter (period), Spring (follicular), Summer (fertile window), Autumn (luteal)",
+      "Tap a season or scrub through the days to explore the whole map",
+      "Plain-English hormone rhythm, with estrogen and progesterone curves",
+      "Best-approach guidance for each season — biology, not blame",
+      "Dates stay on this device only: no account, no server",
+    ],
+    tintClass: "tint-rose",
+    icon: <CycleIcon />,
+    searchTerms: "cycle period menstrual seasons partner hormones ovulation fertile luteal follicular",
+    href: "apps/cycle/",
   },
 ];
