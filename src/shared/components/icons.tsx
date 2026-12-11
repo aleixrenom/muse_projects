@@ -154,3 +154,14 @@ export function RaceFlagIcon() {
     </svg>
   );
 }
+
+/** Twenty-sided die: Dicey's operation customiser button. */
+export function D20Icon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2.5 21 8v8l-9 5.5L3 16V8l9-5.5Z" />
+      <path d="M12 7.2 16.8 15H7.2L12 7.2Z" />
+      <path d="M12 2.5v4.7M3 8l4.2 7M21 8l-4.2 7M7.2 15 3 16M16.8 15 21 16M12 21.5 7.2 15M12 21.5l4.8-6.5" />
+    </svg>
+  );
+}

@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -8,6 +9,7 @@ import {
 } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
 import {
+  D20Icon,
   EraseIcon,
   RaceFlagIcon,
   SendIcon,
@@ -18,13 +20,17 @@ import {
   playKeyTapSound,
   playWrongSound,
 } from "./diceySounds";
+import { OperationCustomiser } from "./OperationCustomiser";
+import {
+  isLegalOperation,
+  loadOperationDice,
+  maxAnswerDigitsFor,
+  rollOperation,
+  saveOperationDice,
+  timerSecondsFor,
+  type DieFaces,
+} from "./operationDice";
 import "./dicey.css";
-
-/** One sum to solve: a d20 roll plus a d10 roll. */
-interface DiceySum {
-  d20: number;
-  d10: number;
-}
 
 /** The verdict shown after sending an answer, or `null` while typing. */
 type Verdict = "correct" | "wrong" | null;
@@ -43,19 +49,13 @@ interface HistoryEntry {
 const CORRECT_VERDICT_MS = 1000;
 /** How long the wrong verdict stays before the answer clears for a retry. */
 const WRONG_VERDICT_MS = 750;
-/** The largest possible answer is 20 + 10, so two digits always suffice. */
-const MAX_ANSWER_DIGITS = 2;
 /**
  * History entries kept in state, newest first. Three are visible; the
  * fourth is kept only while it fades out above them, so entries
  * disappear by drifting away rather than vanishing.
  */
 const HISTORY_ENTRIES_KEPT = 4;
-/**
- * Seconds allowed per attempt in timer mode. Fixed for now; a future
- * option may let the user change it.
- */
-const TIMER_MS = 3000;
+/** Timer seconds per attempt come from the dice: count + 1. */
 /** How long the race-flag "Go!" mark stays up when timer mode starts. */
 const GO_MARK_MS = 700;
 
@@ -66,32 +66,13 @@ const KEYPAD_ROWS: string[][] = [
   ["1", "2", "3"],
 ];
 
-/** A random integer from `min` to `max`, both inclusive. */
-function randomInteger(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-/** Rolls a fresh sum, avoiding an exact repeat of the previous one. */
-function rollSum(previous: DiceySum | null): DiceySum {
-  let next = { d20: randomInteger(1, 20), d10: randomInteger(1, 10) };
-  let attempts = 0;
-  while (
-    previous !== null &&
-    next.d20 === previous.d20 &&
-    next.d10 === previous.d10 &&
-    attempts < 12
-  ) {
-    next = { d20: randomInteger(1, 20), d10: randomInteger(1, 10) };
-    attempts++;
-  }
-  return next;
-}
-
 /**
  * Dicey Sums: practise quick addition for TTRPG dice rolls.
  *
- * A d20 roll plus a d10 roll floats above a round-button keypad; type
- * the result and send it. Correct answers flash a green tick and move
+ * An operation of two to five dice (d20 + d10 by default, customisable
+ * from the round d20 button in the bottom-right corner and remembered
+ * across reloads) floats above a round-button keypad; type the result
+ * and send it. Correct answers flash a green tick and move
  * on to the next sum; wrong answers shake with a red cross, clear, and
  * let you retry the same sum. Every send floats up immediately into a
  * faded history of the last three operations above the current one —
@@ -101,7 +82,8 @@ function rollSum(previous: DiceySum | null): DiceySum {
  *
  * The operation is underlined, and the underline is secretly a timer
  * bar: clicking the operation starts timer mode with a race-flag
- * "Go!" mark and gives {@link TIMER_MS} per attempt, the bar shrinking
+ * "Go!" mark and gives one second more than the dice count per
+ * attempt (three for d20 + d10), the bar shrinking
  * as time runs out. Sending an answer resets it for the next attempt,
  * starting only once that attempt is playable; running out counts as
  * a wrong answer, history entry and all. Clicking the operation again
@@ -115,7 +97,11 @@ function rollSum(previous: DiceySum | null): DiceySum {
  */
 export function Dicey() {
   const { isThemeDrawerOpen } = useTheme();
-  const [sum, setSum] = useState<DiceySum>(() => rollSum(null));
+  const [operationDice, setOperationDice] =
+    useState<DieFaces[]>(loadOperationDice);
+  const [rolls, setRolls] = useState<number[]>(() =>
+    rollOperation(loadOperationDice()),
+  );
   const [answer, setAnswer] = useState("");
   const [verdict, setVerdict] = useState<Verdict>(null);
   // Consecutive correct answers, for the feedback line only.
@@ -134,16 +120,21 @@ export function Dicey() {
   const [showGoMark, setShowGoMark] = useState(false);
   const [timerAttempt, setTimerAttempt] = useState(0);
   const goTimerRef = useRef<number | null>(null);
+  const [customiserOpen, setCustomiserOpen] = useState(false);
+  const customiserButtonRef = useRef<HTMLButtonElement | null>(null);
   // Latest values for the timer timeout, which must not restart just
   // because the user typed a digit.
-  const sumRef = useRef(sum);
+  const rollsRef = useRef(rolls);
   const answerRef = useRef(answer);
   const timerModeRef = useRef(timerMode);
   useEffect(() => {
-    sumRef.current = sum;
+    rollsRef.current = rolls;
     answerRef.current = answer;
     timerModeRef.current = timerMode;
   });
+
+  const total = rolls.reduce((sum, roll) => sum + roll, 0);
+  const timerSeconds = timerSecondsFor(operationDice);
 
   const isLocked = verdict !== null;
 
@@ -161,7 +152,9 @@ export function Dicey() {
 
   /** Appends a digit to the answer, replacing a lone leading zero. */
   const pressDigit = (digit: string) => {
-    if (isLocked || answer.length >= MAX_ANSWER_DIGITS) return;
+    if (isLocked || answer.length >= maxAnswerDigitsFor(operationDice)) {
+      return;
+    }
     setAnswer(answer === "0" ? digit : answer + digit);
     playKeyTapSound();
   };
@@ -175,7 +168,7 @@ export function Dicey() {
 
   /** Moves on to a fresh sum after a correct answer. */
   const startNextSum = () => {
-    setSum((previous) => rollSum(previous));
+    setRolls((previous) => rollOperation(operationDice, previous));
     setAnswer("");
     setVerdict(null);
     setEmptySendCount(0);
@@ -241,19 +234,19 @@ export function Dicey() {
     }
     const sentAnswer = Number.parseInt(answer, 10);
     const sentVerdict: Exclude<Verdict, null> =
-      sentAnswer === sum.d20 + sum.d10 ? "correct" : "wrong";
+      sentAnswer === total ? "correct" : "wrong";
     // Float the operation up into the history right away, alongside the
     // tick/cross, showing the answer exactly as sent.
-    recordHistory(`${sum.d20} + ${sum.d10} = ${sentAnswer}`, sentVerdict);
+    recordHistory(`${rolls.join(" + ")} = ${sentAnswer}`, sentVerdict);
     applyVerdict(sentVerdict);
   };
 
   /** Time ran out: counts as a wrong answer, digits and all. */
   const handleTimerTimeout = () => {
-    const currentSum = sumRef.current;
+    const currentRolls = rollsRef.current;
     const typedAnswer = answerRef.current;
     recordHistory(
-      `${currentSum.d20} + ${currentSum.d10} = ${typedAnswer === "" ? "?" : typedAnswer}`,
+      `${currentRolls.join(" + ")} = ${typedAnswer === "" ? "?" : typedAnswer}`,
       "wrong",
     );
     applyVerdict("wrong");
@@ -263,11 +256,14 @@ export function Dicey() {
   // attempt is playable; sending an answer clears it via the verdict.
   useEffect(() => {
     if (!timerMode || verdict !== null) return;
-    const timeoutId = window.setTimeout(handleTimerTimeout, TIMER_MS);
+    const timeoutId = window.setTimeout(
+      handleTimerTimeout,
+      timerSeconds * 1000,
+    );
     return () => window.clearTimeout(timeoutId);
     // handleTimerTimeout reads refs, so typing must not restart this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timerMode, verdict, timerAttempt]);
+  }, [timerMode, verdict, timerAttempt, timerSeconds]);
 
   /**
    * Clicking the operation toggles timer mode. Starting shows the
@@ -298,12 +294,47 @@ export function Dicey() {
     }
   };
 
+  /**
+   * Opens the operation customiser. Timer mode stops entirely, as
+   * agreed; the typed answer, history and streak are left alone.
+   */
+  const openCustomiser = () => {
+    setTimerMode(false);
+    setShowGoMark(false);
+    if (goTimerRef.current !== null) {
+      window.clearTimeout(goTimerRef.current);
+    }
+    setCustomiserOpen(true);
+  };
+
+  /**
+   * Closes the customiser, applying the draft only if it is legal and
+   * actually different: then a fresh operation is rolled with the new
+   * dice and remembered. An illegal draft changes nothing. History and
+   * streak survive either way.
+   */
+  const closeCustomiser = (draftDice: DieFaces[]) => {
+    setCustomiserOpen(false);
+    customiserButtonRef.current?.focus();
+    const isDifferent =
+      draftDice.length !== operationDice.length ||
+      draftDice.some((faces, index) => faces !== operationDice[index]);
+    if (!isLegalOperation(draftDice) || !isDifferent) return;
+    setOperationDice(draftDice);
+    saveOperationDice(draftDice);
+    setRolls(rollOperation(draftDice));
+    setAnswer("");
+    setVerdict(null);
+    setEmptySendCount(0);
+    setSumRound((round) => round + 1);
+  };
+
   // Physical keyboard support. Re-registered on every render so the
   // handler always sees the current sum and answer; ignored while the
   // theme drawer is open, where keys belong to the drawer.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isThemeDrawerOpen) return;
+      if (isThemeDrawerOpen || customiserOpen) return;
       if (event.key >= "0" && event.key <= "9") {
         pressDigit(event.key);
       } else if (event.key === "Backspace") {
@@ -340,7 +371,7 @@ export function Dicey() {
       <main className="dicey-main">
         <section
           className={`dicey-sum${verdict === null ? "" : ` ${verdict}`}`}
-          aria-label={`What is ${sum.d20} plus ${sum.d10}?`}
+          aria-label={`What is ${rolls.join(" plus ")}?`}
         >
           <RecentHistory history={history} />
 
@@ -354,17 +385,24 @@ export function Dicey() {
             aria-label={
               timerMode
                 ? "Stop timer mode"
-                : "Start timer mode: three seconds per answer"
+                : `Start timer mode: ${timerSeconds} seconds per answer`
             }
             onClick={toggleTimerMode}
           >
             <span className="dicey-operation-stage">
               {/* Keyed by round so the entrance animation replays per sum,
                   without the sum area remounting after a wrong verdict. */}
-              <span key={sumRound} className="dicey-equation" aria-hidden="true">
-                <span className="dicey-operand">{sum.d20}</span>
-                <span className="dicey-operator">+</span>
-                <span className="dicey-operand">{sum.d10}</span>
+              <span
+                key={sumRound}
+                className={`dicey-equation dice-count-${operationDice.length}`}
+                aria-hidden="true"
+              >
+                {rolls.map((roll, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && <span className="dicey-operator">+</span>}
+                    <span className="dicey-operand">{roll}</span>
+                  </Fragment>
+                ))}
                 <span className="dicey-operator">=</span>
                 <span
                   key={emptySendCount}
@@ -392,6 +430,7 @@ export function Dicey() {
                   "dicey-timer-bar-fill" +
                   (timerMode && verdict === null ? " running" : "")
                 }
+                style={{ animationDuration: `${timerSeconds}s` }}
               />
             </span>
           </button>
@@ -429,6 +468,24 @@ export function Dicey() {
           </KeypadKey>
         </div>
       </main>
+
+      <button
+        type="button"
+        ref={customiserButtonRef}
+        className="dicey-customise-button"
+        aria-label="Customise operation"
+        disabled={isLocked}
+        onClick={openCustomiser}
+      >
+        <D20Icon />
+      </button>
+
+      {customiserOpen && (
+        <OperationCustomiser
+          currentDice={operationDice}
+          onClose={closeCustomiser}
+        />
+      )}
     </div>
   );
 }
@@ -449,7 +506,10 @@ function RecentHistory({ history }: { history: HistoryEntry[] }) {
       {history.map((entry, age) => (
         <div
           key={entry.id}
-          className={`dicey-history-entry ${entry.verdict} age-${age}`}
+          className={
+            `dicey-history-entry ${entry.verdict} age-${age}` +
+            (entry.text.length > 20 ? " long" : "")
+          }
         >
           {entry.text}
         </div>

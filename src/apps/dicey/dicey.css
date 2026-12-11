@@ -459,3 +459,272 @@ body {
     transition: none;
   }
 }
+
+/* ---------- Operation sizes ---------- */
+/* More dice, smaller numbers, so five dice still fit the column. */
+.dicey-equation.dice-count-3 {
+  font-size: clamp(2rem, 9.5vw, 2.7rem);
+}
+.dicey-equation.dice-count-4 {
+  font-size: clamp(1.7rem, 8vw, 2.2rem);
+}
+.dicey-equation.dice-count-5 {
+  font-size: clamp(1.45rem, 6.8vw, 1.85rem);
+}
+.dicey-equation.dice-count-4 .dicey-operand,
+.dicey-equation.dice-count-5 .dicey-operand {
+  min-width: 1.2em;
+}
+
+/* Long history entries (many dice) shrink to stay on one line. */
+.dicey-history-entry {
+  white-space: nowrap;
+}
+.dicey-history-entry.long.age-0 {
+  font-size: 1.15rem;
+}
+.dicey-history-entry.long.age-1 {
+  font-size: 0.95rem;
+}
+.dicey-history-entry.long.age-2 {
+  font-size: 0.8rem;
+}
+.dicey-history-entry.long.age-3 {
+  font-size: 0.65rem;
+}
+
+/* ---------- Customise button ---------- */
+.dicey-customise-button {
+  position: fixed;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-accent);
+  box-shadow: var(--app-shadow);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customise-button svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.dicey-customise-button:active {
+  transform: scale(0.93);
+}
+.dicey-customise-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dicey-customise-button:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Customiser modal ---------- */
+.dicey-customiser-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.dicey-customiser {
+  width: 100%;
+  max-width: 360px;
+  background: var(--drawer-background);
+  color: var(--app-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) + 10px);
+  box-shadow: var(--app-shadow);
+  padding: 20px;
+  animation: dicey-customiser-in 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+@keyframes dicey-customiser-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dicey-customiser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dicey-customiser-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.dicey-customiser-close {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink-soft);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.dicey-customiser-close svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.dicey-customiser-operation {
+  min-height: 64px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 900;
+  font-size: 1.55rem;
+  color: var(--app-ink);
+  transition: color 0.2s ease;
+}
+.dicey-customiser-operation.illegal {
+  color: var(--dicey-bad);
+}
+.dicey-customiser-die {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  background: var(--app-accent-soft);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customiser-die:active {
+  transform: scale(0.93);
+}
+.dicey-customiser-plus {
+  color: var(--app-ink-soft);
+}
+.dicey-customiser-operation.illegal .dicey-customiser-plus {
+  color: var(--dicey-bad);
+}
+.dicey-customiser-empty {
+  opacity: 0.75;
+}
+.dicey-customiser-hint {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--app-ink-soft);
+  min-height: 1.3em;
+}
+.dicey-customiser-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.dicey-customiser-add {
+  appearance: none;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.2rem;
+  height: 56px;
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customiser-add:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--app-accent) 8%, var(--panel-solid));
+}
+.dicey-customiser-add:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.dicey-customiser-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dicey-customiser-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.dicey-customiser-clear,
+.dicey-customiser-done {
+  appearance: none;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1rem;
+  height: 50px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicey-customiser-clear {
+  flex: 1;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--dicey-bad);
+}
+.dicey-customiser-clear svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+.dicey-customiser-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dicey-customiser-done {
+  flex: 1.4;
+  border: 1px solid transparent;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+}
+.dicey-customiser-done:hover {
+  filter: brightness(1.08);
+}
+.dicey-customiser-clear:active:not(:disabled),
+.dicey-customiser-done:active {
+  transform: scale(0.96);
+}
+.dicey-customiser button:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dicey-customiser {
+    animation: none;
+  }
+}
