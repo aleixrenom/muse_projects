@@ -143,12 +143,3 @@ export function SendIcon() {
     </svg>
   );
 }
-
-/** Lightning bolt: Dicey's streak counter. */
-export function BoltIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2z" />
-    </svg>
-  );
-}

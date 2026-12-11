@@ -1,10 +1,10 @@
 /*
- * Dicey Sums styles: stats pills, the sum card and the keypad.
+ * Dicey Sums styles: the floating sum and the round-button keypad.
  *
  * Colours come from the --app-* theme tokens in themes.css, with
  * app-local --dicey-good / --dicey-bad verdict colours per theme below.
  * Deliberately no backdrop-filter anywhere here: the preview this was
- * ported from blurred the header, card, stats and all twelve keys, and
+ * ported from blurred the header, sum card, stats and all twelve keys,
  * that repaint cost was a prime suspect in its mobile lag. Surfaces are
  * solid or near-solid instead, and keys respond on pointer-down.
  */
@@ -86,73 +86,16 @@ body {
   gap: 14px;
 }
 
-/* ---------- Stats ---------- */
-.dicey-stats {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-}
-.dicey-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--panel-solid);
-  border: 1px solid var(--panel-border);
-  box-shadow: var(--shadow-sm);
-  font-weight: 800;
-  font-size: 0.78rem;
-  color: var(--app-ink-soft);
-}
-.dicey-stat-icon {
-  display: inline-flex;
-  width: 13px;
-  height: 13px;
-}
-.dicey-stat-icon svg {
-  width: 100%;
-  height: 100%;
-}
-.dicey-stat-icon-solved {
-  color: var(--dicey-good);
-}
-.dicey-stat-icon-streak {
-  color: var(--app-accent);
-}
-.dicey-stat-number {
-  color: var(--app-ink);
-  font-size: 0.88rem;
-  min-width: 1ch;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  animation: dicey-pop 0.35s ease;
-}
-@keyframes dicey-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.45); }
-  100% { transform: scale(1); }
-}
-
-/* ---------- Sum card ---------- */
-.dicey-sum-card {
+/* ---------- Floating sum ---------- */
+/* No box around the operation: it floats above the keypad. The section
+   is only an invisible layout container for the equation, the verdict
+   mark and the feedback line. */
+.dicey-sum {
   position: relative;
-  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);
-  border: 1px solid var(--panel-border);
-  border-radius: calc(var(--panel-radius) + 10px);
-  box-shadow: var(--app-shadow);
-  padding: 20px 14px 18px;
   text-align: center;
-  overflow: hidden;
-  transition: background 0.25s ease, border-color 0.25s ease;
+  padding: 6px 0 0;
 }
-.dicey-sum-card.correct {
-  background: color-mix(in srgb, var(--dicey-good) 14%, var(--panel-solid));
-  border-color: var(--dicey-good);
-}
-.dicey-sum-card.wrong {
-  background: color-mix(in srgb, var(--dicey-bad) 12%, var(--panel-solid));
-  border-color: var(--dicey-bad);
+.dicey-sum.wrong {
   animation: dicey-shake 0.45s ease;
 }
 @keyframes dicey-shake {
@@ -214,11 +157,11 @@ body {
   color: var(--app-ink-soft);
   opacity: 0.55;
 }
-.dicey-sum-card.correct .dicey-answer-slot {
+.dicey-sum.correct .dicey-answer-slot {
   color: var(--dicey-good);
   border-color: var(--dicey-good);
 }
-.dicey-sum-card.wrong .dicey-answer-slot {
+.dicey-sum.wrong .dicey-answer-slot {
   color: var(--dicey-bad);
   border-color: var(--dicey-bad);
 }
@@ -290,11 +233,11 @@ body {
 /* ---------- Keypad ---------- */
 .dicey-keypad {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  /* Narrower than the sum card, centred, for one-handed reach. */
-  width: min(100%, 290px);
-  margin-inline: auto;
+  /* Round buttons on a fixed grid: much narrower than pill keys, so
+     the whole keypad sits within easy one-handed thumb reach. */
+  grid-template-columns: repeat(3, 64px);
+  justify-content: center;
+  gap: 12px;
 }
 .dicey-key {
   appearance: none;
@@ -304,9 +247,11 @@ body {
   font: inherit;
   font-weight: 900;
   font-size: 1.45rem;
-  height: 54px;
-  min-height: 54px;
-  border-radius: var(--panel-radius);
+  width: 64px;
+  height: 64px;
+  min-height: 64px;
+  padding: 0;
+  border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -349,9 +294,13 @@ body {
 }
 
 @media (min-width: 560px) {
+  .dicey-keypad {
+    grid-template-columns: repeat(3, 68px);
+  }
   .dicey-key {
-    height: 58px;
-    min-height: 58px;
+    width: 68px;
+    height: 68px;
+    min-height: 68px;
   }
   .dicey-main {
     gap: 16px;
@@ -359,9 +308,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dicey-sum-card.wrong,
+  .dicey-sum.wrong,
   .dicey-equation,
-  .dicey-stat-number,
   .dicey-answer-slot.nudge,
   .dicey-verdict-ring,
   .dicey-verdict-mark {

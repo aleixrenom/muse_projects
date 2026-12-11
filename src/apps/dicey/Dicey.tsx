@@ -7,12 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
-import {
-  BoltIcon,
-  CheckIcon,
-  EraseIcon,
-  SendIcon,
-} from "../../shared/components/icons";
+import { EraseIcon, SendIcon } from "../../shared/components/icons";
 import { useTheme } from "../../shared/theme/ThemeProvider";
 import {
   playCorrectSound,
@@ -68,11 +63,12 @@ function rollSum(previous: DiceySum | null): DiceySum {
 /**
  * Dicey Sums: practise quick addition for TTRPG dice rolls.
  *
- * A d20 roll plus a d10 roll is shown above a calculator-style keypad;
- * type the result and send it. Correct answers flash a green tick and
- * move on to the next sum; wrong answers shake with a red cross, clear,
- * and let you retry the same sum. Solved and streak counters sit above
- * the sum. Physical keyboards work too: digits, Backspace and Enter.
+ * A d20 roll plus a d10 roll floats above a round-button keypad; type
+ * the result and send it. Correct answers flash a green tick and move
+ * on to the next sum; wrong answers shake with a red cross, clear, and
+ * let you retry the same sum. No counters are shown — the streak is
+ * tracked only so the feedback line can call it out. Physical
+ * keyboards work too: digits, Backspace and Enter.
  *
  * Keys act on pointer-down, not click, so every tap responds the moment
  * a finger lands — the preview this was ported from felt laggy on
@@ -84,9 +80,9 @@ export function Dicey() {
   const [sum, setSum] = useState<DiceySum>(() => rollSum(null));
   const [answer, setAnswer] = useState("");
   const [verdict, setVerdict] = useState<Verdict>(null);
-  const [solvedCount, setSolvedCount] = useState(0);
+  // Consecutive correct answers, for the feedback line only.
   const [streakCount, setStreakCount] = useState(0);
-  // Bumped per sum so the card's entrance animation replays each round.
+  // Bumped per sum so the equation's entrance animation replays each round.
   const [sumRound, setSumRound] = useState(0);
   // Bumped when Send is pressed with no answer, to replay the nudge.
   const [emptySendCount, setEmptySendCount] = useState(0);
@@ -141,7 +137,6 @@ export function Dicey() {
     }
     if (Number.parseInt(answer, 10) === sum.d20 + sum.d10) {
       setVerdict("correct");
-      setSolvedCount((count) => count + 1);
       setStreakCount((count) => count + 1);
       playCorrectSound();
       verdictTimerRef.current = window.setTimeout(
@@ -199,33 +194,12 @@ export function Dicey() {
       <AppHeader appName="Dicey Sums" />
 
       <main className="dicey-main">
-        <div className="dicey-stats" aria-hidden="true">
-          <span className="dicey-stat">
-            <span className="dicey-stat-icon dicey-stat-icon-solved">
-              <CheckIcon />
-            </span>
-            Solved
-            <b key={solvedCount} className="dicey-stat-number">
-              {solvedCount}
-            </b>
-          </span>
-          <span className="dicey-stat">
-            <span className="dicey-stat-icon dicey-stat-icon-streak">
-              <BoltIcon />
-            </span>
-            Streak
-            <b key={streakCount} className="dicey-stat-number">
-              {streakCount}
-            </b>
-          </span>
-        </div>
-
         <section
-          className={`dicey-sum-card${verdict === null ? "" : ` ${verdict}`}`}
+          className={`dicey-sum${verdict === null ? "" : ` ${verdict}`}`}
           aria-label={`What is ${sum.d20} plus ${sum.d10}?`}
         >
           {/* Keyed by round so the entrance animation replays per sum,
-              without the card itself remounting after a wrong verdict. */}
+              without the sum area remounting after a wrong verdict. */}
           <div key={sumRound} className="dicey-equation" aria-hidden="true">
             <span className="dicey-operand">
               <span>{sum.d20}</span>
@@ -294,7 +268,7 @@ interface VerdictMarkProps {
   verdict: Exclude<Verdict, null>;
 }
 
-/** The big animated tick or cross that pops over the sum card. */
+/** The big animated tick or cross that pops over the sum. */
 function VerdictMark({ verdict }: VerdictMarkProps) {
   const markPath =
     verdict === "correct"

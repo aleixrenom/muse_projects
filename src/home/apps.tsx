@@ -59,7 +59,7 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
       "A d20 roll plus a d10 roll appears above a big keypad — type the total and send it before the moment passes. Correct answers flash a tick and deal the next sum; wrong ones shake, clear, and let you retry.",
     points: [
       "Random d20 + d10 sums, answered on a calculator-style keypad",
-      "Solved and streak counters, with satisfying tick and cross verdicts",
+      "Satisfying tick and cross verdicts, with a callout when a streak builds",
       "Soft sounds, and physical keyboard support: digits, Backspace, Enter",
     ],
     tintClass: "tint-violet",
