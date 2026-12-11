@@ -496,23 +496,30 @@ body {
 /* ---------- Customise button ---------- */
 .dicey-customise-button {
   position: fixed;
-  right: calc(18px + env(safe-area-inset-right, 0px));
+  left: calc(18px + env(safe-area-inset-left, 0px));
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 4;
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 1px solid var(--panel-border);
-  background: var(--panel-solid);
-  color: var(--app-accent);
-  box-shadow: var(--app-shadow);
+  /* Lighter and more secondary than the keypad keys: translucent fill,
+     softened border, muted icon, no drop shadow. */
+  border: 1px solid color-mix(in srgb, var(--panel-border) 55%, transparent);
+  background: color-mix(in srgb, var(--panel-solid) 50%, transparent);
+  color: var(--app-ink-soft);
+  box-shadow: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.1s ease, opacity 0.15s ease;
+  transition: transform 0.1s ease, opacity 0.15s ease, color 0.15s ease,
+    background 0.15s ease;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+.dicey-customise-button:hover:not(:disabled) {
+  color: var(--app-accent);
+  background: color-mix(in srgb, var(--panel-solid) 75%, transparent);
 }
 .dicey-customise-button svg {
   width: 30px;

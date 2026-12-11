@@ -70,7 +70,7 @@ const KEYPAD_ROWS: string[][] = [
  * Dicey Sums: practise quick addition for TTRPG dice rolls.
  *
  * An operation of two to five dice (d20 + d10 by default, customisable
- * from the round d20 button in the bottom-right corner and remembered
+ * from the round d20 button in the bottom-left corner and remembered
  * across reloads) floats above a round-button keypad; type the result
  * and send it. Correct answers flash a green tick and move
  * on to the next sum; wrong answers shake with a red cross, clear, and
