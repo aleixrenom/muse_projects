@@ -54,13 +54,13 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     id: "dicey",
     shortName: "Dicey",
     title: "Dicey Sums",
-    tagline: "Practise d20 + d10 addition, fast.",
+    tagline: "Quick math practice for dice rolls.",
     description:
-      "Dice sums above a round keypad — type the total, send it, and chase the next one. Wrong answers shake and let you retry.",
+      "Look at the operation, enter the answer, and press send. Perfect for brief empty moments when you want to keep your mind active.",
     points: [
-      "Customise the operation from 2 to 5 dice",
-      "Timer mode hides in the underline; recent sums drift above",
-      "Soft sounds and physical keyboard support",
+      "Click the operation itself to start timer mode!",
+      "Click it again to stop it.",
+      "Customise your operation by clicking the dice button in the corner.",
     ],
     tintClass: "tint-violet",
     icon: <DiceIcon />,
@@ -73,11 +73,10 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     title: "Cycle",
     tagline: "The menstrual cycle as four seasons.",
     description:
-      "Enter her latest period's first day once; the wheel estimates today's season and what it tends to feel like.",
+      "Learn about your partner's monthly cycle. Based on an infographic from Harry Kloser-Pitcher's \"She's not crazy\" series.",
     points: [
-      "Four seasons: Winter, Spring, Summer, Autumn",
-      "Tap or scrub the wheel; hormone curves included",
-      "Best-approach guidance — dates stay on this device",
+      "Add the date of the last period to sync the cycle.",
+      "Scroll through the wheel to learn more.",
     ],
     tintClass: "tint-rose",
     icon: <CycleIcon />,
