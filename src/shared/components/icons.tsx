@@ -165,3 +165,16 @@ export function D20Icon() {
     </svg>
   );
 }
+
+/** Four-season wheel: Cycle's card icon. */
+export function CycleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 3.2a8.8 8.8 0 0 1 7.6 4.4" />
+      <path d="M20.8 12a8.8 8.8 0 0 1-4.4 7.6" opacity="0.72" />
+      <path d="M12 20.8a8.8 8.8 0 0 1-7.6-4.4" opacity="0.48" />
+      <path d="M3.2 12a8.8 8.8 0 0 1 4.4-7.6" opacity="0.28" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

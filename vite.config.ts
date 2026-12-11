@@ -13,6 +13,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, "index.html"),
         divvy: resolve(import.meta.dirname, "apps/divvy/index.html"),
         dicey: resolve(import.meta.dirname, "apps/dicey/index.html"),
+        cycle: resolve(import.meta.dirname, "apps/cycle/index.html"),
       },
     },
   },

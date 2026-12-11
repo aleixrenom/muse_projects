@@ -135,6 +135,7 @@ h1 .grad {
 .tint-mint   { background: rgba(46, 184, 124, 0.16); color: #1d9e66; }
 .tint-sky    { background: rgba(47, 127, 208, 0.15); color: #2f7fd0; }
 .tint-violet { background: rgba(122, 95, 208, 0.16); color: #7a5fd0; }
+.tint-rose   { background: rgba(217, 93, 40, 0.14); color: #c24e1f; }
 :root[data-workshop-theme="midnight"] .tint-mint,
 :root[data-workshop-theme="starship"] .tint-mint,
 :root[data-workshop-theme="cozy-wood"] .tint-mint { color: #6ee7a8; }
@@ -144,12 +145,16 @@ h1 .grad {
 :root[data-workshop-theme="midnight"] .tint-violet,
 :root[data-workshop-theme="starship"] .tint-violet,
 :root[data-workshop-theme="cozy-wood"] .tint-violet { color: #c4b5fd; }
+:root[data-workshop-theme="midnight"] .tint-rose,
+:root[data-workshop-theme="starship"] .tint-rose,
+:root[data-workshop-theme="cozy-wood"] .tint-rose { color: #ff9d6b; }
 :root[data-workshop-theme="cozy-wood"] .tint-mint { color: #a8d88a; background: rgba(168,216,138,0.16); }
 :root[data-workshop-theme="cozy-wood"] .tint-sky { color: #f2c879; background: rgba(242,200,121,0.16); }
 :root[data-workshop-theme="cozy-wood"] .tint-violet { color: #e8a07a; background: rgba(232,160,122,0.16); }
 :root[data-workshop-theme="paper"] .tint-mint { color: #2f6b2f; background: rgba(90,110,50,0.14); }
 :root[data-workshop-theme="paper"] .tint-sky { color: #8b1e1e; background: rgba(139,30,30,0.10); }
 :root[data-workshop-theme="paper"] .tint-violet { color: #5b3a8a; background: rgba(91,58,138,0.12); }
+:root[data-workshop-theme="paper"] .tint-rose { color: #a63d1f; background: rgba(166,61,31,0.10); }
 :root[data-workshop-theme="starship"] .tint-mint { background: rgba(0,212,255,0.10); }
 :root[data-workshop-theme="starship"] .tint-sky { background: rgba(0,212,255,0.12); }
 :root[data-workshop-theme="starship"] .tint-violet { background: rgba(124,108,255,0.16); }

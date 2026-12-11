@@ -25,7 +25,10 @@ Live at https://museprojects.vercel.app/
   The catalogue of apps lives in `src/home/apps.tsx`.
 - `src/apps/<name>/` — each mini-app's components and styles.
   Divvy (`src/apps/divvy/`) randomly divides players into teams;
-  Dicey Sums (`src/apps/dicey/`) practises quick d20 + d10 addition.
+  Dicey Sums (`src/apps/dicey/`) practises quick d20 + d10 addition;
+  Cycle (`src/apps/cycle/`) teaches the menstrual cycle as four
+  seasons, estimating today's phase from the latest period's first
+  day (stored only in the device's `localStorage`).
 - `src/shared/` — the design system every page shares:
   - `theme/` — the six Workshop themes (Daybreak, Midnight, Blossom,
     Paper, Starship, Cozy Wood), `ThemeProvider`/`useTheme`, and the

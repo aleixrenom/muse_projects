@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DiceIcon, ShuffleIcon } from "../shared/components/icons";
+import { CycleIcon, DiceIcon, ShuffleIcon } from "../shared/components/icons";
 
 /**
  * The mini-apps on the Workshop shelf.
@@ -21,7 +21,7 @@ export interface WorkshopApp {
   description: string;
   /** Bullet points in the modal. */
   points: string[];
-  /** Icon tint class from home.css (tint-sky, tint-mint, tint-violet). */
+  /** Icon tint class from home.css (tint-sky, tint-mint, tint-violet, tint-rose). */
   tintClass: string;
   /** Card/modal icon. */
   icon: ReactNode;
@@ -54,20 +54,33 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     id: "dicey",
     shortName: "Dicey",
     title: "Dicey Sums",
-    tagline: "Practise d20 + d10 addition, fast.",
+    tagline: "Quick math practice for dice rolls.",
     description:
-      "A d20 roll plus a d10 roll appears above a big keypad — type the total and send it before the moment passes. Correct answers flash a tick and deal the next sum; wrong ones shake, clear, and let you retry.",
+      "Look at the operation, enter the answer, and press send. Perfect for brief empty moments when you want to keep your mind active.",
     points: [
-      "Random d20 + d10 sums, answered on a calculator-style keypad",
-      "Satisfying tick and cross verdicts, with a callout when a streak builds",
-      "The last three operations drift up above the current one, green or red",
-      "Click the operation for timer mode: the underline is secretly the timer bar",
-      "Customise the operation from 2 to 5 dice with the d20 button",
-      "Soft sounds, and physical keyboard support: digits, Backspace, Enter",
+      "Click the operation itself to start timer mode!",
+      "Click it again to stop it.",
+      "Customise your operation by clicking the dice button in the corner.",
     ],
     tintClass: "tint-violet",
     icon: <DiceIcon />,
     searchTerms: "dicey sums dice addition maths math ttrpg d20 d10 practice",
     href: "apps/dicey/",
+  },
+  {
+    id: "cycle",
+    shortName: "Cycle",
+    title: "Cycle",
+    tagline: "The menstrual cycle as four seasons.",
+    description:
+      "Learn about your partner's monthly cycle. Based on an infographic from Harry Kloser-Pitcher's \"She's not crazy\" series.",
+    points: [
+      "Add the date of the last period to sync the cycle.",
+      "Scroll through the wheel to learn more.",
+    ],
+    tintClass: "tint-rose",
+    icon: <CycleIcon />,
+    searchTerms: "cycle period menstrual seasons partner hormones ovulation fertile luteal follicular",
+    href: "apps/cycle/",
   },
 ];
