@@ -617,3 +617,24 @@ body {
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .cycle-button-primary {
   box-shadow: none;
 }
+
+/* ---------- Paper, homebrewery edition: Cycle ---------- */
+:root[data-workshop-theme="paper"] body {
+  background: var(--paper-page);
+  background-attachment: fixed;
+}
+:root[data-workshop-theme="paper"] .cycle-blob {
+  display: none;
+}
+:root[data-workshop-theme="paper"] .cycle-card {
+  background: #fdf1dc;
+  border-top: 3px solid #d9b26a;
+  border-bottom: 3px solid #d9b26a;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(88, 54, 20, 0.18);
+}
+:root[data-workshop-theme="paper"] .cycle-legend-pill,
+:root[data-workshop-theme="paper"] .cycle-button,
+:root[data-workshop-theme="paper"] .cycle-stepper {
+  border-radius: 4px;
+}

@@ -752,3 +752,38 @@ body {
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-customiser {
   border-radius: 16px;
 }
+
+/* ---------- Paper, homebrewery edition: Dicey ---------- */
+:root[data-workshop-theme="paper"] body {
+  background: var(--paper-page);
+  background-attachment: fixed;
+}
+:root[data-workshop-theme="paper"] .dicey-blob {
+  display: none;
+}
+:root[data-workshop-theme="paper"] .dicey-equation {
+  font-family: var(--font-display);
+  color: #58180d;
+}
+:root[data-workshop-theme="paper"] .dicey-key {
+  background: #fdf1dc;
+  border: 1px solid #c9ad6a;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(88, 54, 20, 0.22);
+  font-family: var(--font-body);
+}
+:root[data-workshop-theme="paper"] .dicey-key.send {
+  background: #7a1f1f;
+  border-color: #58180d;
+}
+:root[data-workshop-theme="paper"] .dicey-customise-button {
+  background: #fdf1dc;
+  border-color: #c9ad6a;
+  box-shadow: none;
+}
+:root[data-workshop-theme="paper"] .dicey-customiser {
+  background: #fdf1dc;
+  border-top: 4px solid #d9b26a;
+  border-bottom: 4px solid #d9b26a;
+  border-radius: 2px;
+}

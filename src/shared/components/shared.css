@@ -385,3 +385,56 @@ button {
   font-weight: 600;
   box-shadow: none;
 }
+
+/* ---------- Paper, homebrewery edition: shared chrome ---------- */
+:root[data-workshop-theme="paper"] .ws-app-bar {
+  background: var(--paper-page);
+  background-attachment: fixed;
+  border-bottom: 3px double #c9ad6a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="paper"] .ws-app-name {
+  color: #58180d;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="paper"] .ws-icon-button {
+  background: #fdf6e3;
+  border-color: #c9ad6a;
+  border-radius: 6px;
+  color: #58180d;
+}
+:root[data-workshop-theme="paper"] .ws-theme-drawer {
+  background: var(--paper-page);
+  background-attachment: fixed;
+  border-left: 3px double #c9ad6a;
+}
+@media (min-width: 700px) {
+  :root[data-workshop-theme="paper"] .ws-theme-drawer {
+    border: 3px double #c9ad6a;
+    border-radius: 4px;
+  }
+}
+:root[data-workshop-theme="paper"] .ws-theme-drawer-head h2 {
+  color: #58180d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-workshop-theme="paper"] .ws-theme-family {
+  font-family: var(--font-display);
+  color: #7a1f1f;
+  border-bottom: 1px solid rgba(201, 173, 106, 0.7);
+  padding-bottom: 0.3rem;
+}
+:root[data-workshop-theme="paper"] .ws-theme-pill {
+  background: #fdf1dc;
+  border: 1px solid rgba(140, 104, 52, 0.5);
+  border-radius: 4px;
+  font-family: var(--font-body);
+}
+:root[data-workshop-theme="paper"] .ws-pill {
+  border-radius: 4px;
+  box-shadow: none;
+  font-weight: 700;
+}

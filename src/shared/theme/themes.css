@@ -95,30 +95,46 @@
   --app-blob-a: #ffc2d9; --app-blob-b: #ffd9a0; --app-blob-c: #c8ecd9;
 }
 
-/* ---------- Paper: D&D Player's Handbook parchment ---------- */
+/* ---------- Paper: D&D homebrewery page ----------
+ * Colours after the Player's Handbook / Homebrewery: cream page
+ * (#EEE5CE), stat-block tan (#FDF1DC), heading oxblood (#58180D),
+ * gold rules. --paper-page is the full page background (grain,
+ * stains, vignette) shared by every page's body. */
 :root[data-workshop-theme="paper"] {
   color-scheme: light;
-  --radius: 14px; --panel-radius: 12px; --blur: 3px;
+  --radius: 6px; --panel-radius: 4px; --blur: 0px;
   --font-body: "EB Garamond", Georgia, serif;
   --font-display: "Cinzel", "EB Garamond", Georgia, serif;
   --font-app: "EB Garamond", Georgia, "Times New Roman", serif;
-  --ink: #2e2116; --ink-soft: #7a6650;
-  --glass: rgba(253, 246, 224, 0.92); --glass-strong: rgba(253, 248, 232, 0.98);
-  --drawer-background: #fdf8e8;
-  --stroke: #cdb27e; --stroke-soft: rgba(62, 42, 18, 0.16);
-  --field: rgba(255, 252, 238, 0.75);
-  --accent: #8b1e1e; --accent-2: #9a7418; --accent-soft: rgba(139, 30, 30, 0.10);
-  --blob-a: #e6cf9a; --blob-b: #dcc08a; --blob-c: #e8b99a; --blob-opacity: 0.45;
-  --shadow: 0 12px 28px -12px rgba(92, 64, 28, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  --shadow-lift: 0 20px 36px -14px rgba(92, 64, 28, 0.48);
-  --overlay-backdrop: rgba(52, 36, 16, 0.42);
-  --bg-1: #f1e4c3; --bg-2: #eadcb6; --bg-3: #f6edd1;
+  --ink: #2b2118; --ink-soft: #6b5844;
+  --glass: #fdf1dc; --glass-strong: #fdf6e3;
+  --drawer-background: #f7ecd2;
+  --stroke: #c9ad6a; --stroke-soft: rgba(88, 24, 13, 0.22);
+  --field: #fdf6e3;
+  --accent: #58180d; --accent-2: #9a7418; --accent-soft: rgba(88, 24, 13, 0.09);
+  --blob-a: transparent; --blob-b: transparent; --blob-c: transparent;
+  --blob-opacity: 0;
+  --shadow: 0 2px 6px rgba(88, 54, 20, 0.18);
+  --shadow-lift: 0 6px 14px rgba(88, 54, 20, 0.24);
+  --overlay-backdrop: rgba(52, 36, 16, 0.45);
+  --bg-1: #eee5ce; --bg-2: #eee5ce; --bg-3: #eee5ce;
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  --paper-page:
+    var(--paper-grain),
+    radial-gradient(ellipse 55% 38% at 12% 8%, rgba(196, 154, 92, 0.20), transparent 70%),
+    radial-gradient(ellipse 45% 32% at 88% 22%, rgba(180, 130, 70, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 78% 92%, rgba(196, 154, 92, 0.18), transparent 70%),
+    radial-gradient(ellipse 40% 28% at 20% 85%, rgba(170, 120, 64, 0.12), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(120, 84, 40, 0.16) 100%),
+    linear-gradient(160deg, #f2e9d2 0%, #eee5ce 52%, #e9dcbc 100%);
 
-  --bg: #ecdcb9; --app-ink: #3a2a18; --app-ink-soft: #7d6440;
-  --panel: rgba(250, 240, 214, 0.78); --panel-solid: #faf0d6;
-  --panel-border: rgba(90, 62, 25, 0.35); --well: rgba(90, 62, 25, 0.08);
-  --app-accent: #8c2f1b; --accent-ink: #f7ead0; --app-accent-soft: rgba(140, 47, 27, 0.13);
-  --app-blob-a: #e3c98f; --app-blob-b: #d9a05f; --app-blob-c: #b7c29a;
+  --bg: #eee5ce; --app-ink: #2b2118; --app-ink-soft: #6b5844;
+  --panel: #fdf1dc; --panel-solid: #fdf1dc;
+  --panel-border: rgba(140, 104, 52, 0.45); --well: rgba(140, 104, 52, 0.10);
+  --app-accent: #7a1f1f; --accent-ink: #fdf6e3; --app-accent-soft: rgba(122, 31, 31, 0.10);
+  --app-blob-a: transparent; --app-blob-b: transparent; --app-blob-c: transparent;
+  --app-shadow: 0 2px 6px rgba(88, 54, 20, 0.18);
+  --shadow-sm: 0 1px 3px rgba(88, 54, 20, 0.20);
 }
 
 /* ---------- Starship: sci-fi spaceship ---------- */

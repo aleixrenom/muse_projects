@@ -424,3 +424,45 @@ main {
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .modal {
   border-radius: 16px;
 }
+
+/* ---------- Paper, homebrewery edition: Divvy ---------- */
+:root[data-workshop-theme="paper"] body {
+  background: var(--paper-page);
+  background-attachment: fixed;
+}
+:root[data-workshop-theme="paper"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="paper"] .panel {
+  background: #fdf1dc;
+  border: none;
+  border-top: 3px solid #d9b26a;
+  border-bottom: 3px solid #d9b26a;
+  border-radius: 2px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="paper"] .team {
+  border-radius: 2px;
+  border-style: solid;
+}
+:root[data-workshop-theme="paper"] .team-name {
+  font-family: var(--font-display);
+  color: #58180d;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="paper"] .step-btn,
+:root[data-workshop-theme="paper"] .shuffle-btn,
+:root[data-workshop-theme="paper"] .add-btn,
+:root[data-workshop-theme="paper"] .reset-btn,
+:root[data-workshop-theme="paper"] .modal-btn {
+  border-radius: 4px;
+  box-shadow: none;
+}
+:root[data-workshop-theme="paper"] .modal {
+  background: #fdf1dc;
+  border-top: 4px solid #d9b26a;
+  border-bottom: 4px solid #d9b26a;
+  border-radius: 2px;
+}
