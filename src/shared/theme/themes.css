@@ -140,7 +140,7 @@
 /* ---------- Starship: sci-fi spaceship ---------- */
 :root[data-workshop-theme="starship"] {
   color-scheme: dark;
-  --radius: 10px; --panel-radius: 10px; --blur: 14px;
+  --radius: 4px; --panel-radius: 4px; --blur: 0px;
   --font-body: "Rajdhani", "Outfit", system-ui, sans-serif;
   --font-display: "Orbitron", "Rajdhani", system-ui, sans-serif;
   --font-app: "Rajdhani", "Segoe UI", system-ui, sans-serif;
@@ -161,8 +161,23 @@
   --panel-border: rgba(56, 189, 248, 0.28); --well: rgba(125, 211, 252, 0.08);
   --app-accent: #22d3ee; --accent-ink: #03202b; --app-accent-soft: rgba(34, 211, 238, 0.16);
   --app-blob-a: #0e3a5c; --app-blob-b: #123a6e; --app-blob-c: #0b4f4a;
-  --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+  --app-shadow: 0 0 18px -4px rgba(0, 212, 255, 0.35);
+  --shadow-sm: 0 0 10px -2px rgba(0, 212, 255, 0.4);
+  /* Hologram page: starfield, faint grid, scanlines. All gradients,
+     no fixed attachment, no blur — cheap to paint while scrolling. */
+  --holo-scanlines: repeating-linear-gradient(0deg, rgba(125, 249, 255, 0.045) 0 1px, transparent 1px 4px);
+  --holo-page:
+    var(--holo-scanlines),
+    radial-gradient(1.5px 1.5px at 18% 22%, rgba(255,255,255,0.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,0.7) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 84% 38%, rgba(160,230,255,0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 64%, rgba(255,255,255,0.55) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 62% 82%, rgba(160,230,255,0.65) 50%, transparent 51%),
+    linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(0, 140, 255, 0.20), transparent 62%),
+    linear-gradient(165deg, #020814 0%, #061426 52%, #0a1030 100%);
+  --holo-page-size: auto, auto, auto, auto, auto, auto, 44px 44px, 44px 44px, auto, auto;
 }
 
 /* ---------- Wood: medieval tavern ----------

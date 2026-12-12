@@ -482,3 +482,31 @@ main {
   box-shadow: var(--app-shadow), inset 0 1px 0 rgba(255, 220, 160, 0.14),
     inset 0 -2px 0 rgba(0, 0, 0, 0.3);
 }
+
+/* ---------- Starship hologram: Divvy ---------- */
+:root[data-workshop-theme="starship"] body {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+}
+:root[data-workshop-theme="starship"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="starship"] .panel {
+  background-color: rgba(6, 24, 48, 0.55);
+  background-image: var(--holo-scanlines),
+    linear-gradient(180deg, rgba(0, 212, 255, 0.08), transparent 45%);
+  border: 1px solid rgba(0, 217, 255, 0.4);
+  border-radius: 4px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 24px rgba(0, 140, 255, 0.12),
+    0 0 18px -6px rgba(0, 212, 255, 0.45);
+}
+:root[data-workshop-theme="starship"] .team {
+  border-radius: 4px;
+}
+:root[data-workshop-theme="starship"] .team-name {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

@@ -459,3 +459,43 @@ button {
   background-color: #402814;
   background-image: var(--wood-grain);
 }
+
+/* ---------- Starship hologram: shared chrome ---------- */
+:root[data-workshop-theme="starship"] .ws-app-bar {
+  background: rgba(4, 14, 30, 0.92);
+  background-image: var(--holo-scanlines);
+  border-bottom: 1px solid rgba(0, 217, 255, 0.4);
+  box-shadow: 0 0 18px -6px rgba(0, 212, 255, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="starship"] .ws-app-name {
+  color: #d9f7ff;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.55);
+}
+:root[data-workshop-theme="starship"] .ws-icon-button {
+  border-radius: 4px;
+  background: rgba(0, 212, 255, 0.07);
+  border-color: rgba(0, 217, 255, 0.4);
+  color: #aee9ff;
+}
+:root[data-workshop-theme="starship"] .ws-theme-drawer {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+  border-left: 1px solid rgba(0, 217, 255, 0.4);
+}
+:root[data-workshop-theme="starship"] .ws-theme-family {
+  font-family: var(--font-display);
+  color: #7df9ff;
+}
+:root[data-workshop-theme="starship"] .ws-theme-pill {
+  background-color: rgba(6, 24, 48, 0.55);
+  background-image: var(--holo-scanlines);
+  border: 1px solid rgba(0, 217, 255, 0.35);
+  border-radius: 4px;
+}
+:root[data-workshop-theme="starship"] .ws-pill {
+  border-radius: 4px;
+  box-shadow: 0 0 10px -4px rgba(0, 212, 255, 0.5);
+}
