@@ -53,6 +53,28 @@ h1 .grad {
   -webkit-text-fill-color: transparent; color: transparent;
 }
 
+/* Glass + Character: "Workshop" as a smaller, letterspaced second line,
+ * tucked close under "Widget's" so the two read as one title. */
+:root:not([data-workshop-theme="studio-light"]):not([data-workshop-theme="studio-dark"]) h1 .grad {
+  display: inline-block;
+  font-size: 0.62em;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em; /* optically re-centre the letterspacing */
+  line-height: 0.8;
+  margin-top: -0.2em; /* nearly touching; may tuck under descenders */
+}
+
+/* Font metrics differ per family (Orbitron caps vs Outfit descenders),
+ * so the tuck is tuned per theme to land at the same visual distance. */
+:root:is([data-workshop-theme="daybreak"], [data-workshop-theme="midnight"], [data-workshop-theme="blossom"]) h1 .grad {
+  transform: translateY(-0.42em);
+  margin-bottom: -0.42em;
+}
+:root:is([data-workshop-theme="paper"], [data-workshop-theme="cozy-wood"]) h1 .grad {
+  transform: translateY(-0.36em);
+  margin-bottom: -0.36em;
+}
+
 /* ---------- Search ---------- */
 .search {
   margin-top: 1.8rem;
@@ -274,7 +296,8 @@ h1 .grad {
 :root[data-workshop-theme="starship"] h1 {
   font-size: clamp(2.35rem, 10vw, 5rem);
   letter-spacing: 0.08em;
-  line-height: 1.05;
+  line-height: 0.8;
+  margin-top: -0.2em; /* nearly touching; may tuck under descenders */
   text-transform: uppercase;
   color: #d9f7ff;
   text-shadow: 0 0 18px rgba(0, 212, 255, 0.45), 0 0 42px rgba(0, 140, 255, 0.3);

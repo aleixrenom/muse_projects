@@ -46,7 +46,7 @@ export function Home() {
       <div className="wrap">
         <header>
           <h1>
-            Node&rsquo;s
+            Widget&rsquo;s
             <br />
             <span className="grad">Workshop</span>
           </h1>
