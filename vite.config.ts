@@ -14,6 +14,7 @@ export default defineConfig({
         divvy: resolve(import.meta.dirname, "apps/divvy/index.html"),
         dicey: resolve(import.meta.dirname, "apps/dicey/index.html"),
         cycle: resolve(import.meta.dirname, "apps/cycle/index.html"),
+        grocer: resolve(import.meta.dirname, "apps/grocer/index.html"),
       },
     },
   },

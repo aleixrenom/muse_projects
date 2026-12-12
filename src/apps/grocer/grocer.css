@@ -1,0 +1,139 @@
+/*
+ * Grocer styles: a centred column with one card, built from the shared
+ * theme tokens so every family skins it. No backdrop-filter on small
+ * elements (mobile repaint cost); the card is near-solid.
+ */
+
+body {
+  margin: 0;
+  font-family: var(--font-app);
+  background: var(--bg);
+  color: var(--app-ink);
+  overflow-x: hidden;
+}
+
+/* Character families paint their page texture behind the app. */
+:root[data-workshop-theme="paper"] body {
+  background: var(--paper-page);
+  background-attachment: fixed;
+}
+
+:root[data-workshop-theme="cozy-wood"] body {
+  background: var(--wood-page);
+}
+
+:root[data-workshop-theme="starship"] body {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+}
+
+.grocer-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.grocer-main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px 20px calc(34px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+.grocer-intro {
+  margin: 0;
+  text-align: center;
+  color: var(--app-ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.grocer-card {
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--app-shadow);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grocer-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.grocer-note {
+  margin: 0;
+  color: var(--app-ink-soft);
+  line-height: 1.5;
+}
+
+.grocer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grocer-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.grocer-input {
+  font: inherit;
+  /* 16px stops iOS auto-zooming the page on focus. */
+  font-size: 16px;
+  padding: 12px 14px;
+  border-radius: calc(var(--panel-radius) * 0.6);
+  border: 1px solid var(--panel-border);
+  background: var(--well);
+  color: var(--app-ink);
+  outline: none;
+}
+
+.grocer-input:focus-visible {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-accent-soft);
+}
+
+.grocer-button {
+  font: inherit;
+  font-weight: 800;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.grocer-button:active {
+  transform: scale(0.98);
+}
+
+.grocer-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.grocer-button-secondary {
+  background: var(--well);
+  color: var(--app-ink);
+  border: 1px solid var(--panel-border);
+}
+
+.grocer-error {
+  margin: 0;
+  color: var(--danger);
+  line-height: 1.45;
+}
