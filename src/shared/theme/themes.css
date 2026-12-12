@@ -194,7 +194,7 @@
   --app-blob-a: #6e3410; --app-blob-b: #7a4a12; --app-blob-c: #4a2c10;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
-  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01171875 0.16015625' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
   --wood-page:
     var(--wood-grain),
     repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),
