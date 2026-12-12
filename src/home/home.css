@@ -53,6 +53,17 @@ h1 .grad {
   -webkit-text-fill-color: transparent; color: transparent;
 }
 
+/* Glass + Character: "Workshop" as a smaller, letterspaced second line.
+ * The enlarged line-height keeps the line box the same height as before,
+ * so the header block (and everything below it) does not move. */
+:root:not([data-workshop-theme="studio-light"]):not([data-workshop-theme="studio-dark"]) h1 .grad {
+  display: inline-block;
+  font-size: 0.58em;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em; /* optically re-centre the letterspacing */
+  line-height: 1.75;
+}
+
 /* ---------- Search ---------- */
 .search {
   margin-top: 1.8rem;
