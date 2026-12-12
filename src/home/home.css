@@ -257,7 +257,7 @@ h1 .grad {
 .theme-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .theme-btn:active { transform: scale(0.92); }
 .theme-btn svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
-/* ---------- Theme character: Paper / Starship / Cozy Wood ---------- */
+/* ---------- Theme character: Paper / Starship / Wood ---------- */
 .card h3, .app-modal h3 { font-family: var(--font-display); }
 .search input { font-family: var(--font-body); }
 
@@ -288,32 +288,63 @@ h1 .grad {
 :root[data-workshop-theme="starship"] .app-modal-cta { background: linear-gradient(120deg, #009ec2, #5a4de0); box-shadow: 0 0 24px -6px rgba(0,212,255,0.65); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.94rem; }
 :root[data-workshop-theme="starship"] .theme-btn svg { filter: drop-shadow(0 0 6px rgba(0,212,255,0.6)); }
 
-/* COZY WOOD — warm wood, hearth glow, carved signs */
+/* WOOD — tavern planks, hearth glow, carved plaques */
 :root[data-workshop-theme="cozy-wood"] body {
-  font-size: 1.08rem;
-  background:
-    radial-gradient(ellipse 65% 42% at 50% 108%, rgba(255,138,42,0.28), transparent 65%),
-    repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 118px),
-    repeating-linear-gradient(0deg, rgba(255,190,110,0.025) 0 3px, transparent 3px 9px),
-    linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+  background: var(--wood-page);
+  background-attachment: fixed;
 }
-:root[data-workshop-theme="cozy-wood"] .blob { filter: blur(58px); }
-:root[data-workshop-theme="cozy-wood"] .blob-c { background: #c96a1e; opacity: 0.5; }
-:root[data-workshop-theme="cozy-wood"] h1 { letter-spacing: -0.01em; line-height: 0.98; text-shadow: 0 3px 22px rgba(237,163,58,0.18); }
-:root[data-workshop-theme="cozy-wood"] h1 .grad { background: linear-gradient(92deg, #f2b04a, #e07a35); -webkit-background-clip: text; background-clip: text; }
+:root[data-workshop-theme="cozy-wood"] .ambient {
+  display: none;
+}
+:root[data-workshop-theme="cozy-wood"] h1 {
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  color: #fdeecf;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 3px 22px rgba(237, 163, 58, 0.22);
+}
+:root[data-workshop-theme="cozy-wood"] h1 .grad {
+  background: linear-gradient(92deg, #f2b04a, #e07a35);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
 :root[data-workshop-theme="cozy-wood"] .search,
 :root[data-workshop-theme="cozy-wood"] .card,
 :root[data-workshop-theme="cozy-wood"] .app-modal {
-  background-image: linear-gradient(180deg, rgba(255,196,110,0.09), rgba(0,0,0,0.14)), repeating-linear-gradient(90deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 72px);
-  border: 1px solid rgba(255,186,92,0.30);
+  background-color: #402814;
+  background-image: var(--wood-grain),
+    linear-gradient(180deg, rgba(255, 196, 110, 0.10), rgba(0, 0, 0, 0.20));
+  border: 1px solid rgba(255, 186, 92, 0.30);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-:root[data-workshop-theme="cozy-wood"] .card { box-shadow: var(--shadow), inset 0 0 0 1px rgba(0,0,0,0.18); }
-:root[data-workshop-theme="cozy-wood"] .card h3 { font-size: 1.18rem; font-weight: 800; }
-:root[data-workshop-theme="cozy-wood"] .card .hint { font-style: italic; }
-:root[data-workshop-theme="cozy-wood"] .icon { border-radius: 14px; border: 1px solid rgba(255,196,110,0.22); box-shadow: inset 0 1px 0 rgba(255,220,160,0.18), 0 6px 14px -6px rgba(0,0,0,0.6); }
-:root[data-workshop-theme="cozy-wood"] .card .shine { background: linear-gradient(115deg, transparent 30%, rgba(255,196,110,0.16) 48%, transparent 62%); }
-:root[data-workshop-theme="cozy-wood"] .app-modal-cta { background: linear-gradient(120deg, #c97a1e, #a84a1e); box-shadow: 0 14px 28px -10px rgba(0,0,0,0.65), 0 0 22px -6px rgba(237,163,58,0.45); }
-:root[data-workshop-theme="cozy-wood"] .theme-btn { background: rgba(52,32,16,0.9); }
+:root[data-workshop-theme="cozy-wood"] .card {
+  border-radius: 10px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 220, 160, 0.20),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-workshop-theme="cozy-wood"] .card h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+:root[data-workshop-theme="cozy-wood"] .icon {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 196, 110, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.18),
+    0 6px 14px -6px rgba(0, 0, 0, 0.6);
+}
+:root[data-workshop-theme="cozy-wood"] .card .shine {
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 196, 110, 0.16) 48%, transparent 62%);
+}
+:root[data-workshop-theme="cozy-wood"] .app-modal-cta {
+  background: linear-gradient(120deg, #c97a1e, #a84a1e);
+  box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.65),
+    0 0 22px -6px rgba(237, 163, 58, 0.45),
+    inset 0 1px 0 rgba(255, 220, 160, 0.35);
+}
+:root[data-workshop-theme="cozy-wood"] .theme-btn {
+  background: rgba(52, 32, 16, 0.92);
+}
 
 /* ---------- Studio family: homepage ----------
  * Very default: left-aligned modest header, solid cards with hairline

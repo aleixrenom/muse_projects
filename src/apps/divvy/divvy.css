@@ -465,3 +465,21 @@ main {
   border-radius: 2px;
   box-shadow: inset 0 4px 0 #d9b26a, inset 0 -4px 0 #d9b26a;
 }
+
+/* ---------- Wood: Divvy ---------- */
+:root[data-workshop-theme="cozy-wood"] body {
+  background: var(--wood-page);
+  background-attachment: fixed;
+}
+:root[data-workshop-theme="cozy-wood"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="cozy-wood"] .panel {
+  background-color: #3a2412;
+  background-image: var(--wood-grain),
+    linear-gradient(180deg, rgba(255, 196, 110, 0.07), rgba(0, 0, 0, 0.16));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--app-shadow), inset 0 1px 0 rgba(255, 220, 160, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}

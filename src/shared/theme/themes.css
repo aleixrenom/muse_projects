@@ -73,6 +73,13 @@
   --app-blob-a: #3d348b; --app-blob-b: #6d214f; --app-blob-c: #14524a;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
+  --wood-page:
+    var(--wood-grain),
+    repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(237, 163, 58, 0.20), transparent 62%),
+    radial-gradient(ellipse 120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(168deg, #3a2311 0%, #2c1a0d 48%, #1d1108 100%);
 }
 
 /* ---------- Blossom ---------- */
@@ -163,9 +170,19 @@
   --app-blob-a: #0e3a5c; --app-blob-b: #123a6e; --app-blob-c: #0b4f4a;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
+  --wood-page:
+    var(--wood-grain),
+    repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(237, 163, 58, 0.20), transparent 62%),
+    radial-gradient(ellipse 120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(168deg, #3a2311 0%, #2c1a0d 48%, #1d1108 100%);
 }
 
-/* ---------- Cozy Wood: medieval tavern ---------- */
+/* ---------- Wood: medieval tavern ----------
+ * --wood-page is the full plank background (stretched-noise grain,
+ * plank seams, hearth glow) shared by every page's body, like
+ * --paper-page. Procedural, so no image download. */
 :root[data-workshop-theme="cozy-wood"] {
   color-scheme: dark;
   --radius: 20px; --panel-radius: 16px; --blur: 10px;
@@ -173,7 +190,7 @@
   --font-display: "Alegreya", Georgia, serif;
   --font-app: "Alegreya", Georgia, serif;
   --ink: #fdeecf; --ink-soft: #d9b48c;
-  --glass: rgba(84, 54, 28, 0.60); --glass-strong: rgba(48, 29, 14, 0.94);
+  --glass: rgba(64, 40, 20, 0.92); --glass-strong: rgba(48, 29, 14, 0.97);
   --drawer-background: #301d0e;
   --stroke: rgba(255, 186, 92, 0.32); --stroke-soft: rgba(255, 210, 150, 0.16);
   --field: rgba(255, 220, 170, 0.09);
@@ -185,12 +202,19 @@
   --bg-1: #1d1108; --bg-2: #2c1a0d; --bg-3: #3a2311;
 
   --bg: #241407; --app-ink: #f3e3c3; --app-ink-soft: #c2a071;
-  --panel: rgba(74, 46, 20, 0.55); --panel-solid: #3a2412;
+  --panel: rgba(58, 36, 18, 0.94); --panel-solid: #3a2412;
   --panel-border: rgba(243, 227, 195, 0.14); --well: rgba(243, 227, 195, 0.07);
   --app-accent: #eda33c; --accent-ink: #2a1608; --app-accent-soft: rgba(237, 163, 60, 0.16);
   --app-blob-a: #6e3410; --app-blob-b: #7a4a12; --app-blob-c: #4a2c10;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
+  --wood-page:
+    var(--wood-grain),
+    repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(237, 163, 58, 0.20), transparent 62%),
+    radial-gradient(ellipse 120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(168deg, #3a2311 0%, #2c1a0d 48%, #1d1108 100%);
 }
 
 /* ---------- Studio family: the very default design language ----------

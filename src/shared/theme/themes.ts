@@ -122,7 +122,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
   },
   {
     id: "cozy-wood",
-    name: "Cozy Wood",
+    name: "Wood",
     family: "character",
     colorScheme: "dark",
     sphereBackground:
@@ -133,7 +133,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
 /**
  * Theme ids used by the pre-React pages, mapped to canonical ids.
  *
- * The vanilla homepage called Cozy Wood "tavern" while Divvy called it
+ * The vanilla homepage called Wood "tavern" while Divvy called it
  * "cozywood"; saved values in either spelling must keep working.
  */
 const LEGACY_THEME_IDS: Record<string, ThemeId> = {

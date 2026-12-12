@@ -32,7 +32,7 @@ Live at https://museprojects.vercel.app/
 - `src/shared/` — the design system every page shares:
   - `theme/` — the Workshop themes in three families: Studio (Light,
     Dark — the very default design language), Glass (Daybreak,
-    Midnight, Blossom), and Character (Paper, Starship, Cozy Wood).
+    Midnight, Blossom), and Character (Paper, Starship, Wood).
     A family is a design language; themes inside it are palettes.
     `ThemeProvider`/`useTheme` and the theme tokens live in
     `themes.css`. The chosen theme persists
