@@ -735,3 +735,107 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Studio family: Dicey ---------- */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-blob {
+  display: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-key {
+  border-radius: 14px;
+  box-shadow: none;
+  font-weight: 650;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-customise-button {
+  border-radius: 12px;
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .dicey-customiser {
+  border-radius: 16px;
+}
+
+/* ---------- Paper, homebrewery edition: Dicey ---------- */
+:root[data-workshop-theme="paper"] body {
+  background: var(--paper-page);
+  background-attachment: fixed;
+}
+:root[data-workshop-theme="paper"] .dicey-blob {
+  display: none;
+}
+:root[data-workshop-theme="paper"] .dicey-equation {
+  font-family: var(--font-display);
+  color: #58180d;
+}
+:root[data-workshop-theme="paper"] .dicey-key {
+  background: #fdf1dc;
+  border: 1px solid #c9ad6a;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(88, 54, 20, 0.22);
+  font-family: var(--font-body);
+}
+:root[data-workshop-theme="paper"] .dicey-key.send {
+  background: #7a1f1f;
+  border-color: #58180d;
+}
+:root[data-workshop-theme="paper"] .dicey-customise-button {
+  background: #fdf1dc;
+  border-color: #c9ad6a;
+  box-shadow: none;
+}
+:root[data-workshop-theme="paper"] .dicey-customiser {
+  background: #fdf1dc;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  box-shadow: inset 0 4px 0 #d9b26a, inset 0 -4px 0 #d9b26a;
+}
+
+/* ---------- Wood: Dicey ---------- */
+:root[data-workshop-theme="cozy-wood"] body {
+  background: var(--wood-page);
+}
+:root[data-workshop-theme="cozy-wood"] .dicey-blob {
+  display: none;
+}
+:root[data-workshop-theme="cozy-wood"] .dicey-key {
+  background-color: #4a2e16;
+  background-image: var(--wood-grain),
+    radial-gradient(circle at 35% 30%, rgba(255, 205, 140, 0.20), transparent 62%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.22),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.38), 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+:root[data-workshop-theme="cozy-wood"] .dicey-key.send {
+  background-color: #c97a1e;
+  background-image: var(--wood-grain),
+    linear-gradient(180deg, rgba(255, 220, 160, 0.25), rgba(0, 0, 0, 0.12));
+}
+
+/* ---------- Starship hologram: Dicey ---------- */
+:root[data-workshop-theme="starship"] body {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+}
+:root[data-workshop-theme="starship"] .dicey-blob {
+  display: none;
+}
+:root[data-workshop-theme="starship"] .dicey-equation {
+  font-family: var(--font-display);
+  color: #d9f7ff;
+  text-shadow: 0 0 16px rgba(0, 212, 255, 0.55);
+}
+:root[data-workshop-theme="starship"] .dicey-key {
+  background-color: rgba(6, 24, 48, 0.55);
+  background-image: var(--holo-scanlines);
+  border: 1px solid rgba(0, 217, 255, 0.45);
+  box-shadow: inset 0 0 16px rgba(0, 140, 255, 0.18),
+    0 0 14px -4px rgba(0, 212, 255, 0.5);
+  color: #d9f7ff;
+}
+:root[data-workshop-theme="starship"] .dicey-key.send {
+  background-color: rgba(0, 158, 194, 0.85);
+  box-shadow: 0 0 22px -4px rgba(0, 212, 255, 0.8);
+}
+:root[data-workshop-theme="starship"] .dicey-customiser {
+  background-color: rgba(4, 16, 36, 0.96);
+  background-image: var(--holo-scanlines);
+  border: 1px solid rgba(0, 217, 255, 0.45);
+  border-radius: 4px;
+}

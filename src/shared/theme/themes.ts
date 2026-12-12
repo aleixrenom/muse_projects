@@ -1,6 +1,12 @@
 /**
- * The Workshop's six themes: their ids, display names, colour schemes and
- * the coloured sphere shown in the theme drawer.
+ * The Workshop's themes, grouped into families.
+ *
+ * A family is a design language (surface treatment, shape, type voice,
+ * motion); themes inside it are palettes and moods. Within a family only
+ * the tokens change; between families the component styling changes too,
+ * via CSS scoped to that family's theme ids. Layout and structure stay
+ * shared across every family, so a new app is built once and every
+ * family skins it.
  *
  * The actual palettes live in `themes.css` as CSS custom properties keyed
  * by `data-workshop-theme` on the root element, so switching theme is a
@@ -11,6 +17,8 @@ import type { CSSProperties } from "react";
 
 /** Canonical theme ids, used in storage and the `data-workshop-theme` attribute. */
 export type ThemeId =
+  | "studio-light"
+  | "studio-dark"
   | "daybreak"
   | "midnight"
   | "blossom"
@@ -18,10 +26,29 @@ export type ThemeId =
   | "starship"
   | "cozy-wood";
 
+/** Theme families, in the order their subheaders appear in the drawer. */
+export type ThemeFamilyId = "studio" | "glass" | "character";
+
+/** One theme family: a design language with one or more palettes. */
+export interface ThemeFamily {
+  id: ThemeFamilyId;
+  /** Subheader shown above the family's pills in the drawer. */
+  name: string;
+}
+
+/** All families, in drawer order. */
+export const THEME_FAMILIES: ThemeFamily[] = [
+  { id: "studio", name: "Studio" },
+  { id: "glass", name: "Glass" },
+  { id: "character", name: "Character" },
+];
+
 /** One selectable theme, as shown in the theme drawer. */
 export interface WorkshopTheme {
   id: ThemeId;
   name: string;
+  /** The family (design language) this palette belongs to. */
+  family: ThemeFamilyId;
   /** Whether the theme is a light or dark colour scheme (for scrollbars etc.). */
   colorScheme: "light" | "dark";
   /** CSS background for the coloured sphere in the theme drawer. */
@@ -33,8 +60,25 @@ export interface WorkshopTheme {
 /** All themes, in the order they appear in the theme drawer. */
 export const WORKSHOP_THEMES: WorkshopTheme[] = [
   {
+    id: "studio-light",
+    name: "Light",
+    family: "studio",
+    colorScheme: "light",
+    sphereBackground: "linear-gradient(135deg, #ffffff 0%, #e4e4e7 55%, #2563eb 130%)",
+    sphereStyle: { border: "1px solid #d4d4d8" },
+  },
+  {
+    id: "studio-dark",
+    name: "Dark",
+    family: "studio",
+    colorScheme: "dark",
+    sphereBackground: "linear-gradient(135deg, #3f3f46 0%, #18181b 60%, #2563eb 140%)",
+    sphereStyle: { border: "1px solid #3f3f46" },
+  },
+  {
     id: "daybreak",
     name: "Daybreak",
+    family: "glass",
     colorScheme: "light",
     sphereBackground:
       "linear-gradient(135deg, #7db8f0 0%, #a78bfa 55%, #fcd9a8 100%)",
@@ -42,6 +86,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
   {
     id: "midnight",
     name: "Midnight",
+    family: "glass",
     colorScheme: "dark",
     sphereBackground:
       "linear-gradient(135deg, #1d3d63 0%, #4b3a7a 55%, #8a5a2b 100%)",
@@ -49,6 +94,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
   {
     id: "blossom",
     name: "Blossom",
+    family: "glass",
     colorScheme: "light",
     sphereBackground:
       "linear-gradient(135deg, #f49ac6 0%, #b39df5 55%, #ffc98a 100%)",
@@ -56,6 +102,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
   {
     id: "paper",
     name: "Paper",
+    family: "character",
     colorScheme: "light",
     sphereBackground:
       "linear-gradient(135deg, #f7edd1 0%, #e6cf9a 52%, #8b1e1e 130%)",
@@ -64,6 +111,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
   {
     id: "starship",
     name: "Starship",
+    family: "character",
     colorScheme: "dark",
     sphereBackground:
       "linear-gradient(135deg, #00d4ff 0%, #274b8f 48%, #0a1030 100%)",
@@ -74,7 +122,8 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
   },
   {
     id: "cozy-wood",
-    name: "Cozy Wood",
+    name: "Wood",
+    family: "character",
     colorScheme: "dark",
     sphereBackground:
       "linear-gradient(135deg, #eda33a 0%, #8a4a1c 55%, #3a2311 100%)",
@@ -84,7 +133,7 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
 /**
  * Theme ids used by the pre-React pages, mapped to canonical ids.
  *
- * The vanilla homepage called Cozy Wood "tavern" while Divvy called it
+ * The vanilla homepage called Wood "tavern" while Divvy called it
  * "cozywood"; saved values in either spelling must keep working.
  */
 const LEGACY_THEME_IDS: Record<string, ThemeId> = {

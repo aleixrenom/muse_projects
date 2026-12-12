@@ -118,9 +118,6 @@ button {
   user-select: none;
   color: var(--app-ink);
 }
-:root[data-workshop-theme="paper"] .ws-app-name {
-  font-family: "Cinzel", serif;
-}
 :root[data-workshop-theme="starship"] .ws-app-name {
   font-family: "Orbitron", sans-serif;
   letter-spacing: 0.06em;
@@ -201,20 +198,35 @@ button {
 .ws-theme-close:active {
   transform: scale(0.88) rotate(90deg);
 }
+/* Thin family subheader: a whisper of a label, so three families add
+   barely any height to the drawer. */
+.ws-theme-family {
+  margin: 1.05rem 0 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+.ws-theme-family:first-of-type {
+  margin-top: 1.15rem;
+}
 .ws-theme-list {
   list-style: none;
-  margin: 1.4rem 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 .ws-theme-pill {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  padding: 0.55rem 1rem 0.55rem 0.6rem;
   min-height: 2.75rem;
   border-radius: 999px;
   cursor: pointer;
@@ -236,8 +248,8 @@ button {
   transform: scale(0.97);
 }
 .ws-theme-sphere {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   flex: none;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4),
@@ -318,4 +330,172 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- Studio family: shared chrome ----------
+ * The default design language: modest corners instead of pills and
+ * circles, solid surfaces, no blur, quiet motion. */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-icon-button {
+  border-radius: 10px;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-app-bar {
+  background: var(--panel-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-app-name {
+  font-weight: 650;
+  letter-spacing: 0;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (min-width: 700px) {
+  :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-drawer {
+    border-radius: 16px;
+  }
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-drawer-head h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-pill {
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-pill:hover {
+  transform: none;
+  border-color: var(--accent);
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-sphere {
+  border-radius: 8px;
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-theme-check {
+  border-radius: 6px;
+  background: var(--accent);
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .ws-pill {
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* ---------- Paper, homebrewery edition: shared chrome ---------- */
+:root[data-workshop-theme="paper"] .ws-app-bar {
+  background: var(--paper-page);
+  background-attachment: fixed;
+  border-bottom: 1px solid transparent;
+  box-shadow: inset 0 -3px 0 -1px #c9ad6a, inset 0 -1px 0 rgba(88, 24, 13, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="paper"] .ws-app-name {
+  font-family: "Cinzel", serif;
+  color: #58180d;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="paper"] .ws-icon-button {
+  background: #fdf6e3;
+  border-color: #c9ad6a;
+  border-radius: 6px;
+  color: #58180d;
+}
+:root[data-workshop-theme="paper"] .ws-theme-drawer {
+  background: var(--paper-page);
+  background-attachment: fixed;
+  border-left: 3px double #c9ad6a;
+}
+@media (min-width: 700px) {
+  :root[data-workshop-theme="paper"] .ws-theme-drawer {
+    border: 3px double #c9ad6a;
+    border-radius: 4px;
+  }
+}
+:root[data-workshop-theme="paper"] .ws-theme-drawer-head h2 {
+  color: #58180d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-workshop-theme="paper"] .ws-theme-family {
+  font-family: var(--font-display);
+  color: #7a1f1f;
+  border-bottom: 1px solid rgba(201, 173, 106, 0.7);
+  padding-bottom: 0.3rem;
+}
+:root[data-workshop-theme="paper"] .ws-theme-pill {
+  background: #fdf1dc;
+  border: 1px solid rgba(140, 104, 52, 0.5);
+  border-radius: 4px;
+  font-family: var(--font-body);
+}
+:root[data-workshop-theme="paper"] .ws-pill {
+  border-radius: 4px;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* ---------- Wood: shared chrome ---------- */
+:root[data-workshop-theme="cozy-wood"] .ws-app-bar {
+  background: var(--wood-page);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="cozy-wood"] .ws-theme-drawer {
+  background: var(--wood-page);
+}
+:root[data-workshop-theme="cozy-wood"] .ws-theme-pill {
+  background-color: #402814;
+  background-image: var(--wood-grain),
+    linear-gradient(180deg, rgba(255, 196, 110, 0.08), rgba(0, 0, 0, 0.18));
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+}
+:root[data-workshop-theme="cozy-wood"] .ws-icon-button {
+  background-color: #402814;
+  background-image: var(--wood-grain);
+}
+
+/* ---------- Starship hologram: shared chrome ---------- */
+:root[data-workshop-theme="starship"] .ws-app-bar {
+  background: rgba(4, 14, 30, 0.92);
+  background-image: var(--holo-scanlines);
+  border-bottom: 1px solid rgba(0, 217, 255, 0.4);
+  box-shadow: 0 0 18px -6px rgba(0, 212, 255, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="starship"] .ws-app-name {
+  color: #d9f7ff;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.55);
+}
+:root[data-workshop-theme="starship"] .ws-icon-button {
+  border-radius: 4px;
+  background: rgba(0, 212, 255, 0.07);
+  border-color: rgba(0, 217, 255, 0.4);
+  color: #aee9ff;
+}
+:root[data-workshop-theme="starship"] .ws-theme-drawer {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+  border-left: 1px solid rgba(0, 217, 255, 0.4);
+}
+:root[data-workshop-theme="starship"] .ws-theme-family {
+  font-family: var(--font-display);
+  color: #7df9ff;
+}
+:root[data-workshop-theme="starship"] .ws-theme-pill {
+  background-color: rgba(6, 24, 48, 0.55);
+  background-image: var(--holo-scanlines);
+  border: 1px solid rgba(0, 217, 255, 0.35);
+  border-radius: 4px;
+}
+:root[data-workshop-theme="starship"] .ws-pill {
+  border-radius: 4px;
+  box-shadow: 0 0 10px -4px rgba(0, 212, 255, 0.5);
 }

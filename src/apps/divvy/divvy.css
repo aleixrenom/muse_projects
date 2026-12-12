@@ -397,3 +397,116 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay.open, .modal-overlay.open .modal { animation: none !important; }
 }
+
+/* ---------- Studio family: Divvy ---------- */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .blob {
+  display: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .team {
+  border-radius: 10px;
+  border-style: solid;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .team-name {
+  font-weight: 650;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .step-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .shuffle-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .add-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .reset-btn,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .modal-btn {
+  border-radius: 10px;
+  box-shadow: none;
+}
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"]) .modal {
+  border-radius: 16px;
+}
+
+/* ---------- Paper, homebrewery edition: Divvy ---------- */
+:root[data-workshop-theme="paper"] body {
+  background: var(--paper-page);
+  background-attachment: fixed;
+}
+:root[data-workshop-theme="paper"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="paper"] .panel {
+  background: #fdf1dc;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 #d9b26a, inset 0 -3px 0 #d9b26a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="paper"] .team {
+  border-radius: 2px;
+  border-style: solid;
+}
+:root[data-workshop-theme="paper"] .team-name {
+  font-family: var(--font-display);
+  color: #58180d;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="paper"] .step-btn,
+:root[data-workshop-theme="paper"] .shuffle-btn,
+:root[data-workshop-theme="paper"] .add-btn,
+:root[data-workshop-theme="paper"] .reset-btn,
+:root[data-workshop-theme="paper"] .modal-btn {
+  border-radius: 4px;
+  box-shadow: none;
+}
+:root[data-workshop-theme="paper"] .modal {
+  background: #fdf1dc;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  box-shadow: inset 0 4px 0 #d9b26a, inset 0 -4px 0 #d9b26a;
+}
+
+/* ---------- Wood: Divvy ---------- */
+:root[data-workshop-theme="cozy-wood"] body {
+  background: var(--wood-page);
+}
+:root[data-workshop-theme="cozy-wood"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="cozy-wood"] .panel {
+  background-color: #3a2412;
+  background-image: var(--wood-grain),
+    linear-gradient(180deg, rgba(255, 196, 110, 0.07), rgba(0, 0, 0, 0.16));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--app-shadow), inset 0 1px 0 rgba(255, 220, 160, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Starship hologram: Divvy ---------- */
+:root[data-workshop-theme="starship"] body {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+}
+:root[data-workshop-theme="starship"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="starship"] .panel {
+  background-color: rgba(6, 24, 48, 0.55);
+  background-image: var(--holo-scanlines),
+    linear-gradient(180deg, rgba(0, 212, 255, 0.08), transparent 45%);
+  border: 1px solid rgba(0, 217, 255, 0.4);
+  border-radius: 4px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 24px rgba(0, 140, 255, 0.12),
+    0 0 18px -6px rgba(0, 212, 255, 0.45);
+}
+:root[data-workshop-theme="starship"] .team {
+  border-radius: 4px;
+}
+:root[data-workshop-theme="starship"] .team-name {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
