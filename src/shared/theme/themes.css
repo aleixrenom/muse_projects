@@ -118,7 +118,7 @@
   --shadow-lift: 0 6px 14px rgba(88, 54, 20, 0.24);
   --overlay-backdrop: rgba(52, 36, 16, 0.45);
   --bg-1: #eee5ce; --bg-2: #eee5ce; --bg-3: #eee5ce;
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   --paper-page:
     var(--paper-grain),
     radial-gradient(ellipse 55% 38% at 12% 8%, rgba(196, 154, 92, 0.20), transparent 70%),
