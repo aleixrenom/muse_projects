@@ -791,7 +791,6 @@ body {
 /* ---------- Wood: Dicey ---------- */
 :root[data-workshop-theme="cozy-wood"] body {
   background: var(--wood-page);
-  background-attachment: fixed;
 }
 :root[data-workshop-theme="cozy-wood"] .dicey-blob {
   display: none;

@@ -73,13 +73,6 @@
   --app-blob-a: #3d348b; --app-blob-b: #6d214f; --app-blob-c: #14524a;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
-  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
-  --wood-page:
-    var(--wood-grain),
-    repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),
-    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(237, 163, 58, 0.20), transparent 62%),
-    radial-gradient(ellipse 120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.42) 100%),
-    linear-gradient(168deg, #3a2311 0%, #2c1a0d 48%, #1d1108 100%);
 }
 
 /* ---------- Blossom ---------- */
@@ -125,7 +118,7 @@
   --shadow-lift: 0 6px 14px rgba(88, 54, 20, 0.24);
   --overlay-backdrop: rgba(52, 36, 16, 0.45);
   --bg-1: #eee5ce; --bg-2: #eee5ce; --bg-3: #eee5ce;
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   --paper-page:
     var(--paper-grain),
     radial-gradient(ellipse 55% 38% at 12% 8%, rgba(196, 154, 92, 0.20), transparent 70%),
@@ -170,13 +163,6 @@
   --app-blob-a: #0e3a5c; --app-blob-b: #123a6e; --app-blob-c: #0b4f4a;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
-  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
-  --wood-page:
-    var(--wood-grain),
-    repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),
-    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(237, 163, 58, 0.20), transparent 62%),
-    radial-gradient(ellipse 120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.42) 100%),
-    linear-gradient(168deg, #3a2311 0%, #2c1a0d 48%, #1d1108 100%);
 }
 
 /* ---------- Wood: medieval tavern ----------
@@ -208,7 +194,7 @@
   --app-blob-a: #6e3410; --app-blob-b: #7a4a12; --app-blob-c: #4a2c10;
   --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.3);
-  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.01 0.9 0.9 0.9 0 -1.15'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
   --wood-page:
     var(--wood-grain),
     repeating-linear-gradient(0deg, transparent 0 118px, rgba(0, 0, 0, 0.42) 118px 120px, rgba(255, 205, 140, 0.07) 120px 121px),

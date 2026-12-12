@@ -441,13 +441,11 @@ button {
 /* ---------- Wood: shared chrome ---------- */
 :root[data-workshop-theme="cozy-wood"] .ws-app-bar {
   background: var(--wood-page);
-  background-attachment: fixed;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 :root[data-workshop-theme="cozy-wood"] .ws-theme-drawer {
   background: var(--wood-page);
-  background-attachment: fixed;
 }
 :root[data-workshop-theme="cozy-wood"] .ws-theme-pill {
   background-color: #402814;
