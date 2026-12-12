@@ -435,10 +435,9 @@ main {
 }
 :root[data-workshop-theme="paper"] .panel {
   background: #fdf1dc;
-  border: none;
-  border-top: 3px solid #d9b26a;
-  border-bottom: 3px solid #d9b26a;
+  border: 1px solid transparent;
   border-radius: 2px;
+  box-shadow: inset 0 3px 0 #d9b26a, inset 0 -3px 0 #d9b26a;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -462,7 +461,7 @@ main {
 }
 :root[data-workshop-theme="paper"] .modal {
   background: #fdf1dc;
-  border-top: 4px solid #d9b26a;
-  border-bottom: 4px solid #d9b26a;
+  border: 1px solid transparent;
   border-radius: 2px;
+  box-shadow: inset 0 4px 0 #d9b26a, inset 0 -4px 0 #d9b26a;
 }

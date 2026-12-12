@@ -261,37 +261,6 @@ h1 .grad {
 .card h3, .app-modal h3 { font-family: var(--font-display); }
 .search input { font-family: var(--font-body); }
 
-/* PAPER — handbook parchment, ink & red rules */
-:root[data-workshop-theme="paper"] body {
-  font-size: 1.12rem;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255,252,235,0.9), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 100%, rgba(180,130,70,0.16), transparent 60%),
-    linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
-}
-:root[data-workshop-theme="paper"] .blob { filter: blur(52px); }
-:root[data-workshop-theme="paper"] h1 { font-size: clamp(2.7rem, 11.5vw, 5.6rem); letter-spacing: 0.015em; line-height: 1.02; text-transform: uppercase; }
-:root[data-workshop-theme="paper"] h1 .grad { background: linear-gradient(92deg, #8b1e1e, #5c1414 55%, #9a7418); -webkit-background-clip: text; background-clip: text; }
-:root[data-workshop-theme="paper"] .search,
-:root[data-workshop-theme="paper"] .card,
-:root[data-workshop-theme="paper"] .app-modal {
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-  border: 1px solid #b89b5e;
-  box-shadow: var(--shadow), inset 0 0 0 3px rgba(253,246,224,0.9), inset 0 0 0 4px rgba(139,30,30,0.12);
-  background-image: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(210,180,120,0.10));
-}
-:root[data-workshop-theme="paper"] .search { border-radius: 10px; }
-:root[data-workshop-theme="paper"] .card { padding-top: 1.4rem; }
-:root[data-workshop-theme="paper"] .card::after {
-  content: ""; position: absolute; inset: 7px; border: 1px solid rgba(139,30,30,0.16); border-radius: 8px; pointer-events: none;
-}
-:root[data-workshop-theme="paper"] .card h3 { font-size: 1.12rem; letter-spacing: 0.04em; text-transform: uppercase; }
-:root[data-workshop-theme="paper"] .icon { border-radius: 50%; border: 1px solid rgba(139,30,30,0.18); }
-:root[data-workshop-theme="paper"] .card .shine { display: none; }
-:root[data-workshop-theme="paper"] .app-modal li::before { background: #8b1e1e; border-radius: 0; transform: rotate(45deg); width: 7px; height: 7px; }
-:root[data-workshop-theme="paper"] .app-modal-cta { background: linear-gradient(120deg, #8b1e1e, #6d1717); }
-:root[data-workshop-theme="paper"] .theme-btn { border-color: #b89b5e; background: var(--glass-strong); }
-
 /* STARSHIP — bridge console, HUD glow, starfield grid */
 :root[data-workshop-theme="starship"] body {
   background:
@@ -455,7 +424,10 @@ h1 .grad {
 }
 
 /* ---------- Paper, homebrewery edition: homepage ----------
- * The page itself is the parchment; cards become stat blocks. */
+ * The page itself is the parchment; cards become stat blocks.
+ * Decorative rules never take layout space: the header rule floats
+ * in the existing gap above search, and stat-block bars are inset
+ * shadows, so activating Paper shifts nothing. */
 :root[data-workshop-theme="paper"] body {
   background: var(--paper-page);
   background-attachment: fixed;
@@ -465,6 +437,13 @@ h1 .grad {
 }
 :root[data-workshop-theme="paper"] h1 {
   color: #58180d;
+  font-size: clamp(2.7rem, 11.5vw, 5.6rem);
+  letter-spacing: 0.015em;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="paper"] header {
+  position: relative;
 }
 :root[data-workshop-theme="paper"] h1 .grad {
   background: none;
@@ -473,41 +452,66 @@ h1 .grad {
 }
 :root[data-workshop-theme="paper"] header::after {
   content: "";
-  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: -1.05rem;
+  transform: translateX(-50%);
   width: min(420px, 72vw);
-  height: 0;
-  margin: 1.1rem auto 0;
+  height: 6px;
   border-top: 2px solid #c9ad6a;
   border-bottom: 1px solid rgba(88, 24, 13, 0.45);
-  padding-bottom: 3px;
+  pointer-events: none;
 }
 :root[data-workshop-theme="paper"] .search {
   background: #fdf6e3;
   border: 1px solid #c9ad6a;
+  border-radius: 10px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: inset 0 0 0 3px #fdf6e3, inset 0 0 0 4px rgba(88, 24, 13, 0.18);
 }
 :root[data-workshop-theme="paper"] .card {
   background: #fdf1dc;
-  border: none;
-  border-top: 3px solid #d9b26a;
-  border-bottom: 3px solid #d9b26a;
+  border: 1px solid transparent;
   border-radius: 2px;
-  box-shadow: 0 2px 6px rgba(88, 54, 20, 0.20);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 3px 0 #d9b26a, inset 0 -3px 0 #d9b26a,
+    0 2px 6px rgba(88, 54, 20, 0.20);
 }
 :root[data-workshop-theme="paper"] .card::after {
-  inset: 5px;
-  border-color: rgba(88, 24, 13, 0.14);
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(88, 24, 13, 0.14);
   border-radius: 0;
+  pointer-events: none;
 }
 :root[data-workshop-theme="paper"] .card h3 {
   color: #58180d;
+  font-size: 1.12rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="paper"] .icon {
+  border-radius: 50%;
+  border: 1px solid rgba(139, 30, 30, 0.18);
+}
+:root[data-workshop-theme="paper"] .card .shine {
+  display: none;
+}
+:root[data-workshop-theme="paper"] .theme-btn {
+  border-color: #b89b5e;
+  background: var(--glass-strong);
 }
 :root[data-workshop-theme="paper"] .app-modal {
   background: #fdf1dc;
-  border: none;
-  border-top: 4px solid #d9b26a;
-  border-bottom: 4px solid #d9b26a;
+  border: 1px solid transparent;
   border-radius: 2px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 4px 0 #d9b26a, inset 0 -4px 0 #d9b26a,
+    0 24px 60px -12px rgba(88, 54, 20, 0.4);
 }
 :root[data-workshop-theme="paper"] .app-modal h3 {
   color: #58180d;
@@ -516,6 +520,13 @@ h1 .grad {
 }
 :root[data-workshop-theme="paper"] .app-modal .tagline {
   font-style: italic;
+}
+:root[data-workshop-theme="paper"] .app-modal li::before {
+  background: #8b1e1e;
+  border-radius: 0;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
 }
 :root[data-workshop-theme="paper"] .app-modal-cta {
   background: #7a1f1f;

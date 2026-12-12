@@ -118,9 +118,6 @@ button {
   user-select: none;
   color: var(--app-ink);
 }
-:root[data-workshop-theme="paper"] .ws-app-name {
-  font-family: "Cinzel", serif;
-}
 :root[data-workshop-theme="starship"] .ws-app-name {
   font-family: "Orbitron", sans-serif;
   letter-spacing: 0.06em;
@@ -390,11 +387,13 @@ button {
 :root[data-workshop-theme="paper"] .ws-app-bar {
   background: var(--paper-page);
   background-attachment: fixed;
-  border-bottom: 3px double #c9ad6a;
+  border-bottom: 1px solid transparent;
+  box-shadow: inset 0 -3px 0 -1px #c9ad6a, inset 0 -1px 0 rgba(88, 24, 13, 0.45);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 :root[data-workshop-theme="paper"] .ws-app-name {
+  font-family: "Cinzel", serif;
   color: #58180d;
   letter-spacing: 0.04em;
   text-transform: uppercase;
