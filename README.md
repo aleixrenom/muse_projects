@@ -1,6 +1,6 @@
-# muse_projects — Node's Workshop
+# muse_projects — Widget's Workshop
 
-A public website holding the smaller apps Node makes for Aleix.
+A public website holding the smaller apps Widget makes for Aleix.
 Live at https://museprojects.vercel.app/
 
 ## Tech stack

@@ -27,7 +27,7 @@ export function AppHeader({ appName, homeHref = "../../" }: AppHeaderProps) {
         <a
           className="ws-icon-button ws-bar-button"
           href={homeHref}
-          aria-label="Back to Node's Workshop homepage"
+          aria-label="Back to Widget's Workshop homepage"
         >
           <BackArrowIcon />
         </a>
