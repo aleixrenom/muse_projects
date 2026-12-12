@@ -64,6 +64,15 @@ h1 .grad {
   margin-top: -0.2em; /* nearly touching; may tuck under descenders */
 }
 
+/* Font metrics differ per family (Orbitron caps vs Outfit descenders),
+ * so the tuck is tuned per theme to land at the same visual distance. */
+:root:is([data-workshop-theme="daybreak"], [data-workshop-theme="midnight"], [data-workshop-theme="blossom"]) h1 .grad {
+  margin-top: -0.38em;
+}
+:root:is([data-workshop-theme="paper"], [data-workshop-theme="cozy-wood"]) h1 .grad {
+  margin-top: -0.32em;
+}
+
 /* ---------- Search ---------- */
 .search {
   margin-top: 1.8rem;
