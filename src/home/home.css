@@ -60,7 +60,8 @@ h1 .grad {
   font-size: 0.62em;
   letter-spacing: 0.16em;
   margin-right: -0.16em; /* optically re-centre the letterspacing */
-  line-height: 1.05;
+  line-height: 0.8;
+  margin-top: -0.2em; /* nearly touching; may tuck under descenders */
 }
 
 /* ---------- Search ---------- */
@@ -284,7 +285,8 @@ h1 .grad {
 :root[data-workshop-theme="starship"] h1 {
   font-size: clamp(2.35rem, 10vw, 5rem);
   letter-spacing: 0.08em;
-  line-height: 1.05;
+  line-height: 0.8;
+  margin-top: -0.2em; /* nearly touching; may tuck under descenders */
   text-transform: uppercase;
   color: #d9f7ff;
   text-shadow: 0 0 18px rgba(0, 212, 255, 0.45), 0 0 42px rgba(0, 140, 255, 0.3);
