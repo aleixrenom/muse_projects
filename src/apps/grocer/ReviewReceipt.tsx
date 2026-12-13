@@ -412,11 +412,7 @@ function ReviewItemRow({
               value={item.productName}
               placeholder="Product name"
               onChange={(event) =>
-                onChange({
-                  productName: event.target.value,
-                  rawName:
-                    item.rawName === "" ? event.target.value : item.rawName,
-                })
+                onChange({ productName: event.target.value })
               }
               autoComplete="off"
             />
