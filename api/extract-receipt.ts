@@ -80,7 +80,6 @@ export async function POST(request: Request): Promise<Response> {
       prompt: RECEIPT_EXTRACTION_PROMPT,
       responseSchema: RECEIPT_RESPONSE_SCHEMA,
       image: { mimeType, base64Data: imageBase64 },
-      temperature: 0,
     });
     return jsonResponse(200, validateExtractedReceipt(rawExtraction));
   } catch (error) {

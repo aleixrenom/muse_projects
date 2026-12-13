@@ -13,7 +13,9 @@
  * on the server.
  */
 
-const DEFAULT_MODEL = "gemini-2.5-flash";
+// gemini-2.5-flash was retired for new users (2026-12); Google's
+// error message pointed at this replacement.
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 /** An image to send alongside the prompt, base64-encoded. */
@@ -32,8 +34,8 @@ export interface StructuredJsonOptions {
   responseSchema: Record<string, unknown>;
   /** Optional image, e.g. a receipt photo. */
   image?: GeminiImageInput;
-  /** Sampling temperature; extraction wants this low. Default 0. */
-  temperature?: number;
+  // No temperature/topP/topK options: gemini-3.5-flash-lite rejects
+  // custom sampling parameters, so the model's defaults apply.
 }
 
 /** Typed failure from the Gemini call, safe to surface to the client. */
@@ -101,7 +103,6 @@ export async function generateStructuredJson<T>(
       body: JSON.stringify({
         contents: [{ parts }],
         generationConfig: {
-          temperature: options.temperature ?? 0,
           responseMimeType: "application/json",
           responseSchema: options.responseSchema,
         },

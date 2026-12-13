@@ -96,10 +96,13 @@ keys that only Aleix creates. **Add every key value directly in
 Vercel (and Supabase) yourself — never share secret values in chat.**
 
 1. **Supabase project.** Create a project at supabase.com (free tier,
-   EU region). In the SQL editor, run
-   `supabase/migrations/0001_grocer_foundation.sql` once. It creates
+   EU region). In the SQL editor, run the migrations in
+   `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
+   then `0002_grocer_grants.sql`, and any later ones). They create
    the tables, row-level security (owner-only), the seeded categories,
-   and the private `receipt-photos` storage bucket.
+   the private `receipt-photos` storage bucket, and the table grants
+   the signed-in role needs (without them: "permission denied for
+   table ...").
 2. **Auth settings (Supabase dashboard), in this order.**
    Authentication → URL Configuration: set the Site URL to where
    Grocer actually runs — while it is unmerged that is the branch
@@ -131,7 +134,8 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
      security protects the data.)
    - `AUTH_ALLOWED_EMAILS` — `aleixrenom@gmail.com`
    - `GEMINI_API_KEY` — server-only; never prefix it with `VITE_`.
-   - `GEMINI_MODEL` — optional override.
+   - `GEMINI_MODEL` — optional override (default
+     `gemini-3.5-flash-lite`).
 5. Redeploy (push any commit, or Vercel → Deployments → Redeploy) so
    the build picks up the `VITE_` values, then open Grocer and sign
    in with the magic link.
