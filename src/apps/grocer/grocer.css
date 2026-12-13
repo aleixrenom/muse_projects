@@ -195,13 +195,154 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.grocer-photo-preview {
+/* Review layout: photo strip pinned while the form scrolls (mobile),
+   photo pinned beside the form on wide screens. The strip is opaque
+   and blur-free so scrolling stays cheap. */
+.grocer-main:has(.grocer-review) {
+  max-width: 560px;
+}
+
+.grocer-review-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.grocer-review-photo {
+  position: sticky;
+  /* Just under the sticky app bar. */
+  top: calc(60px + env(safe-area-inset-top, 0px));
+  z-index: 4;
+}
+
+.grocer-photo-strip {
+  position: relative;
+  display: block;
   width: 100%;
-  max-height: 320px;
-  object-fit: contain;
-  border-radius: calc(var(--panel-radius) * 0.6);
+  padding: 0;
   border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.6);
+  background: var(--panel-solid);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+
+.grocer-photo-strip:active {
+  transform: scale(0.99);
+}
+
+.grocer-photo-preview {
+  display: block;
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  object-position: center 30%;
   background: var(--well);
+}
+
+.grocer-photo-strip-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  color: var(--app-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.grocer-review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .grocer-main:has(.grocer-review) {
+    max-width: 920px;
+  }
+
+  .grocer-review-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .grocer-review-photo {
+    top: calc(68px + env(safe-area-inset-top, 0px));
+  }
+
+  .grocer-photo-preview {
+    height: auto;
+    max-height: calc(100dvh - 160px);
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+/* Fullscreen photo viewer (original photo, pinch/wheel zoom + pan). */
+.grocer-photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.94);
+}
+
+.grocer-photo-viewer-viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.grocer-photo-viewer-viewport:active {
+  cursor: grabbing;
+}
+
+.grocer-photo-viewer-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+.grocer-photo-viewer-close {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(20, 20, 24, 0.9);
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.grocer-photo-viewer-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  pointer-events: none;
 }
 
 .grocer-review-header {
@@ -233,6 +374,30 @@ body {
 select.grocer-input {
   appearance: none;
   -webkit-appearance: none;
+}
+
+/* Category dropdown: chevron inside the field so it reads as a select. */
+.grocer-select-wrap {
+  position: relative;
+  display: block;
+}
+
+.grocer-select-wrap .grocer-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.grocer-select-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--app-ink-soft);
+  pointer-events: none;
 }
 
 .grocer-warning {
@@ -292,20 +457,38 @@ select.grocer-input {
 
 .grocer-item-top {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .grocer-item-name {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The name as printed on the receipt, above the editable product name. */
+.grocer-item-raw {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--app-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.grocer-item-raw strong {
+  color: var(--app-ink);
+  letter-spacing: 0.02em;
 }
 
 .grocer-item-delete {
-  font: inherit;
-  font-size: 1.25rem;
-  line-height: 1;
-  width: 40px;
-  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-top: 22px;
   flex: none;
   border: 1px solid var(--panel-border);
   border-radius: 999px;
@@ -315,8 +498,67 @@ select.grocer-input {
   transition: transform 0.15s ease;
 }
 
+.grocer-item-delete svg {
+  width: 19px;
+  height: 19px;
+}
+
 .grocer-item-delete:active {
   transform: scale(0.94);
+}
+
+/* Undo toast after deleting a line. */
+.grocer-undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 10px 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  box-shadow: var(--app-shadow);
+  font-weight: 600;
+  animation: grocer-undo-in 0.18s ease;
+}
+
+.grocer-undo-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grocer-undo-button {
+  font: inherit;
+  font-weight: 800;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  flex: none;
+}
+
+.grocer-undo-button:active {
+  transform: scale(0.96);
+}
+
+@keyframes grocer-undo-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 .grocer-item-fields {

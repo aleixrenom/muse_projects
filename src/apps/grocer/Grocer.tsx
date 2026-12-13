@@ -157,7 +157,9 @@ type GrocerView =
       kind: "review";
       draft: ReceiptDraft;
       photo: PreparedPhoto;
+      /** Downscaled copy for the review strip; original for the viewer. */
       photoUrl: string;
+      originalPhotoUrl: string;
     };
 
 interface SignedInGrocerProps {
@@ -217,6 +219,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         draft,
         photo,
         photoUrl: URL.createObjectURL(photo.blob),
+        originalPhotoUrl: URL.createObjectURL(file),
       });
     } catch (error) {
       setView({ kind: "home" });
@@ -229,7 +232,10 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   };
 
   const closeReview = () => {
-    if (view.kind === "review") URL.revokeObjectURL(view.photoUrl);
+    if (view.kind === "review") {
+      URL.revokeObjectURL(view.photoUrl);
+      URL.revokeObjectURL(view.originalPhotoUrl);
+    }
     setView({ kind: "home" });
   };
 
@@ -300,6 +306,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         draft={view.draft}
         categories={categories}
         photoUrl={view.photoUrl}
+        originalPhotoUrl={view.originalPhotoUrl}
         saving={saving}
         error={reviewError}
         duplicateWarning={duplicateWarning}
