@@ -137,3 +137,278 @@ body {
   color: var(--danger);
   line-height: 1.45;
 }
+
+/* ---------- Phase 1: capture, saved list, review ---------- */
+
+.grocer-file-input {
+  display: none;
+}
+
+.grocer-add-button {
+  font-size: 1.05rem;
+  padding: 16px 18px;
+}
+
+.grocer-notice {
+  margin: 0;
+  color: var(--app-ink);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.grocer-receipt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.grocer-receipt-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.grocer-receipt-row:last-child {
+  border-bottom: 0;
+}
+
+.grocer-receipt-store {
+  flex: 1;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.grocer-receipt-date {
+  color: var(--app-ink-soft);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.grocer-receipt-total {
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.grocer-photo-preview {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: calc(var(--panel-radius) * 0.6);
+  border: 1px solid var(--panel-border);
+  background: var(--well);
+}
+
+.grocer-review-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.grocer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.grocer-field > span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--app-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.grocer-field .grocer-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+select.grocer-input {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.grocer-warning {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: calc(var(--panel-radius) * 0.6);
+  border: 1px solid var(--danger);
+  background: var(--well);
+  color: var(--app-ink);
+  line-height: 1.45;
+}
+
+.grocer-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grocer-confirm p {
+  margin: 0;
+}
+
+.grocer-confirm-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.grocer-confirm-actions .grocer-button {
+  flex: 1;
+}
+
+.grocer-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grocer-item {
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.7);
+  background: var(--well);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Ambiguous lines stay visibly flagged until categorised. */
+.grocer-item-needs-category {
+  border-color: var(--danger);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.grocer-item-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.grocer-item-name {
+  flex: 1;
+}
+
+.grocer-item-delete {
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  width: 40px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel-solid);
+  color: var(--app-ink-soft);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.grocer-item-delete:active {
+  transform: scale(0.94);
+}
+
+.grocer-item-fields {
+  display: grid;
+  grid-template-columns: 1fr 76px 92px;
+  gap: 8px;
+}
+
+.grocer-item-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--app-ink-soft);
+}
+
+.grocer-sum {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grocer-review-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.grocer-review-actions .grocer-button {
+  flex: 1;
+  padding: 15px 18px;
+}
+
+/* ---------- Studio family: Grocer ---------- */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-button,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-item-delete {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+/* ---------- Paper, homebrewery edition: Grocer ---------- */
+:root[data-workshop-theme="paper"] .grocer-card {
+  background: #fdf1dc;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 #d9b26a, inset 0 -3px 0 #d9b26a;
+}
+
+:root[data-workshop-theme="paper"] .grocer-card h2 {
+  color: #58180d;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+:root[data-workshop-theme="paper"] .grocer-button,
+:root[data-workshop-theme="paper"] .grocer-item-delete {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+:root[data-workshop-theme="paper"] .grocer-item,
+:root[data-workshop-theme="paper"] .grocer-warning {
+  border-radius: 2px;
+}
+
+/* ---------- Wood: Grocer ---------- */
+:root[data-workshop-theme="cozy-wood"] .grocer-card {
+  background-color: #3a2412;
+  background-image: var(--wood-grain),
+    linear-gradient(180deg, rgba(255, 196, 110, 0.07), rgba(0, 0, 0, 0.16));
+  box-shadow: var(--app-shadow), inset 0 1px 0 rgba(255, 220, 160, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Starship hologram: Grocer ---------- */
+:root[data-workshop-theme="starship"] .grocer-card {
+  background-color: rgba(6, 24, 48, 0.88);
+  background-image: var(--holo-scanlines),
+    linear-gradient(180deg, rgba(0, 212, 255, 0.08), transparent 45%);
+  border: 1px solid rgba(0, 217, 255, 0.4);
+  border-radius: 4px;
+  box-shadow: inset 0 0 24px rgba(0, 140, 255, 0.12),
+    0 0 18px -6px rgba(0, 212, 255, 0.45);
+}
+
+:root[data-workshop-theme="starship"] .grocer-card h2 {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-workshop-theme="starship"] .grocer-button,
+:root[data-workshop-theme="starship"] .grocer-item-delete,
+:root[data-workshop-theme="starship"] .grocer-item,
+:root[data-workshop-theme="starship"] .grocer-warning {
+  border-radius: 4px;
+}

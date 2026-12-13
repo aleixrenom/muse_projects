@@ -1,15 +1,30 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
 import { sendMagicLink, signOut } from "../../shared/auth/magicLink";
 import { useSession } from "../../shared/auth/useSession";
+import type { CategoryRow, ReceiptRow } from "../../shared/db/grocerTypes";
+import {
+  PhotoUploadError,
+  applyLearnedAliases,
+  extractReceipt,
+  fetchCategories,
+  fetchReceipts,
+  isDuplicateReceipt,
+  saveReceipt,
+} from "./grocerData";
+import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
+import { ReviewReceipt } from "./ReviewReceipt";
+import {
+  draftFromExtraction,
+  formatCents,
+  type ReceiptDraft,
+} from "./receiptDraft";
 import "./grocer.css";
 
 /**
- * Grocer shell (foundation phase).
- *
- * Receipt capture, graphs and the chatbot come next; this page proves
- * the shared plumbing end to end: themes, the app header, Supabase
- * configuration state, and magic-link sign-in/out.
+ * Grocer: photograph a Finnish grocery receipt, review what the AI
+ * read, save it to the private database. Graphs and the chatbot come
+ * in later phases; the home screen lists saved receipts.
  */
 export function Grocer() {
   const sessionState = useSession();
@@ -18,19 +33,27 @@ export function Grocer() {
     <div className="grocer-page">
       <AppHeader appName="Grocer" />
       <main className="grocer-main">
-        <p className="grocer-intro">
-          Photograph a grocery receipt and Grocer reads every item into
-          your private database.
-        </p>
         {sessionState.status === "not-configured" && <NotConfiguredCard />}
         {sessionState.status === "loading" && (
           <section className="grocer-card" aria-busy="true">
             <p className="grocer-note">Checking your session…</p>
           </section>
         )}
-        {sessionState.status === "signed-out" && <SignInCard />}
+        {sessionState.status === "signed-out" && (
+          <>
+            <p className="grocer-intro">
+              Photograph a grocery receipt and Grocer reads every item into
+              your private database.
+            </p>
+            <SignInCard />
+          </>
+        )}
         {sessionState.status === "signed-in" && (
-          <SignedInCard email={sessionState.user.email ?? "your account"} />
+          <SignedInGrocer
+            userId={sessionState.user.id}
+            email={sessionState.user.email ?? "your account"}
+            accessToken={sessionState.session.access_token}
+          />
         )}
       </main>
     </div>
@@ -126,9 +149,130 @@ function SignInCard() {
   );
 }
 
-/** Placeholder for the signed-in app; capture and graphs land here. */
-function SignedInCard({ email }: { email: string }) {
+/** What the signed-in app is currently doing. */
+type GrocerView =
+  | { kind: "home" }
+  | { kind: "extracting" }
+  | {
+      kind: "review";
+      draft: ReceiptDraft;
+      photo: PreparedPhoto;
+      photoUrl: string;
+    };
+
+interface SignedInGrocerProps {
+  userId: string;
+  email: string;
+  accessToken: string;
+}
+
+/**
+ * The signed-in app: Add receipt + saved receipts list, extraction
+ * progress, and the review screen before saving.
+ */
+function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
+  const [view, setView] = useState<GrocerView>({ kind: "home" });
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
+  const [receipts, setReceipts] = useState<ReceiptRow[] | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [homeError, setHomeError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const reloadReceipts = useCallback(async () => {
+    try {
+      setReceipts(await fetchReceipts());
+      setListError(null);
+    } catch (error) {
+      setListError(
+        error instanceof Error ? error.message : "Could not load your receipts.",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void reloadReceipts();
+    void fetchCategories().then(setCategories);
+  }, [reloadReceipts]);
+
+  /** Photo picked: prepare, extract, prefill aliases, open review. */
+  const handlePhotoChosen = async (file: File) => {
+    setHomeError(null);
+    setNotice(null);
+    setView({ kind: "extracting" });
+    try {
+      const photo = await prepareReceiptPhoto(file);
+      const extracted = await extractReceipt(photo, accessToken);
+      const draft = await applyLearnedAliases(draftFromExtraction(extracted));
+      setReviewError(null);
+      setDuplicateWarning(false);
+      setPhotoFailed(false);
+      setView({
+        kind: "review",
+        draft,
+        photo,
+        photoUrl: URL.createObjectURL(photo.blob),
+      });
+    } catch (error) {
+      setView({ kind: "home" });
+      setHomeError(
+        error instanceof Error
+          ? error.message
+          : "Could not read that receipt. Try again.",
+      );
+    }
+  };
+
+  const closeReview = () => {
+    if (view.kind === "review") URL.revokeObjectURL(view.photoUrl);
+    setView({ kind: "home" });
+  };
+
+  /**
+   * Saves the reviewed draft. First save checks for a duplicate and
+   * warns; "Save anyway" and "Save without photo" re-enter with the
+   * corresponding allowance.
+   */
+  const handleSave = async (options: {
+    allowDuplicate: boolean;
+    includePhoto: boolean;
+  }) => {
+    if (view.kind !== "review" || saving) return;
+    setSaving(true);
+    setReviewError(null);
+    try {
+      if (!options.allowDuplicate && (await isDuplicateReceipt(view.draft))) {
+        setDuplicateWarning(true);
+        return;
+      }
+      await saveReceipt({
+        ownerId: userId,
+        draft: view.draft,
+        photo: options.includePhoto ? view.photo : null,
+        allowDuplicate: options.allowDuplicate,
+      });
+      closeReview();
+      setNotice("Receipt saved.");
+      await reloadReceipts();
+    } catch (error) {
+      if (error instanceof PhotoUploadError) {
+        setPhotoFailed(true);
+      } else {
+        setReviewError(
+          error instanceof Error
+            ? error.message
+            : "Saving failed. Your review is still here — try again.",
+        );
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -139,21 +283,148 @@ function SignedInCard({ email }: { email: string }) {
     }
   };
 
+  if (view.kind === "extracting") {
+    return (
+      <section className="grocer-card" aria-busy="true">
+        <h2>Reading your receipt…</h2>
+        <p className="grocer-note">
+          The AI is reading every line. This usually takes a few seconds.
+        </p>
+      </section>
+    );
+  }
+
+  if (view.kind === "review") {
+    return (
+      <ReviewReceipt
+        draft={view.draft}
+        categories={categories}
+        photoUrl={view.photoUrl}
+        saving={saving}
+        error={reviewError}
+        duplicateWarning={duplicateWarning}
+        photoFailed={photoFailed}
+        onDraftChange={(draft) => setView({ ...view, draft })}
+        onSave={() =>
+          void handleSave({ allowDuplicate: false, includePhoto: true })
+        }
+        onSaveAnyway={() => {
+          setDuplicateWarning(false);
+          void handleSave({ allowDuplicate: true, includePhoto: true });
+        }}
+        onSaveWithoutPhoto={() => {
+          setPhotoFailed(false);
+          void handleSave({
+            allowDuplicate: duplicateWarning,
+            includePhoto: false,
+          });
+        }}
+        onCancel={closeReview}
+      />
+    );
+  }
+
   return (
-    <section className="grocer-card">
-      <h2>You are in</h2>
-      <p className="grocer-note">
-        Signed in as {email}. Receipt capture is the next step — this
-        foundation only proves sign-in and the database plumbing.
-      </p>
-      <button
-        className="grocer-button grocer-button-secondary"
-        type="button"
-        disabled={signingOut}
-        onClick={handleSignOut}
-      >
-        {signingOut ? "Signing out…" : "Sign out"}
-      </button>
-    </section>
+    <>
+      <section className="grocer-card">
+        <h2>Receipts</h2>
+        <p className="grocer-note">
+          Photograph a grocery receipt and Grocer reads every item into
+          your private database.
+        </p>
+        <input
+          ref={fileInputRef}
+          className="grocer-file-input"
+          type="file"
+          accept="image/*"
+          aria-label="Receipt photo"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file !== undefined) void handlePhotoChosen(file);
+          }}
+        />
+        <button
+          className="grocer-button grocer-add-button"
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          Add receipt
+        </button>
+        {notice !== null && (
+          <p className="grocer-notice" role="status">
+            {notice}
+          </p>
+        )}
+        {homeError !== null && (
+          <p className="grocer-error" role="alert">
+            {homeError}
+          </p>
+        )}
+      </section>
+
+      <section className="grocer-card" aria-label="Saved receipts">
+        <h2>Saved</h2>
+        {receipts === null && listError === null && (
+          <p className="grocer-note">Loading your receipts…</p>
+        )}
+        {listError !== null && (
+          <>
+            <p className="grocer-error" role="alert">
+              Could not load receipts: {listError}
+            </p>
+            <button
+              className="grocer-button grocer-button-secondary"
+              type="button"
+              onClick={() => void reloadReceipts()}
+            >
+              Try again
+            </button>
+          </>
+        )}
+        {receipts !== null && receipts.length === 0 && (
+          <p className="grocer-note">
+            No receipts yet. Add your first one above.
+          </p>
+        )}
+        {receipts !== null && receipts.length > 0 && (
+          <ul className="grocer-receipt-list">
+            {receipts.map((receipt) => (
+              <li key={receipt.id} className="grocer-receipt-row">
+                <span className="grocer-receipt-store">
+                  {receipt.chain}
+                  {receipt.location !== null && ` ${receipt.location}`}
+                </span>
+                <span className="grocer-receipt-date">
+                  {formatReceiptDate(receipt.purchased_at)}
+                </span>
+                <span className="grocer-receipt-total">
+                  {formatCents(receipt.total_cents)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="grocer-card">
+        <p className="grocer-note">Signed in as {email}.</p>
+        <button
+          className="grocer-button grocer-button-secondary"
+          type="button"
+          disabled={signingOut}
+          onClick={handleSignOut}
+        >
+          {signingOut ? "Signing out…" : "Sign out"}
+        </button>
+      </section>
+    </>
   );
+}
+
+/** Short local date for the receipts list: "9.12.2026". */
+function formatReceiptDate(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
 }
