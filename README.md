@@ -100,14 +100,27 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    `supabase/migrations/0001_grocer_foundation.sql` once. It creates
    the tables, row-level security (owner-only), the seeded categories,
    and the private `receipt-photos` storage bucket.
-2. **Auth settings (Supabase dashboard).** Authentication → Providers:
-   keep Email enabled (magic links). Authentication → Settings:
-   disable public sign-ups so only invited/allowlisted addresses can
-   register. Authentication → URL Configuration: set the Site URL to
-   `https://museprojects.vercel.app/apps/grocer/` and add redirect
-   URLs for production and previews, e.g.
+2. **Auth settings (Supabase dashboard), in this order.**
+   Authentication → URL Configuration: set the Site URL to where
+   Grocer actually runs — while it is unmerged that is the branch
+   preview,
+   `https://museprojects-git-grocer-foundation-aleixrenoms-projects.vercel.app/apps/grocer/`
+   (flip it to `https://museprojects.vercel.app/apps/grocer/` once
+   merged; invite emails always land on the Site URL, so a
+   production Site URL 404s until then). Add redirect URLs for that
+   exact preview, production, and previews generally:
    `https://museprojects.vercel.app/apps/grocer/` and
    `https://museprojects-git-*-aleixrenoms-projects.vercel.app/apps/grocer/`.
+   Then Authentication → Users → Add user → Send invitation to
+   yourself — this must happen **before** disabling sign-ups, because
+   a first magic link creates the account and fails with "Signups
+   not allowed" once sign-ups are off. Finally Authentication →
+   Sign In / Providers: keep Email enabled (magic links), turn
+   "Allow new users to sign up" and anonymous sign-ins off.
+   Note: Supabase's built-in email sender allows only **2 auth
+   emails per hour** for the whole project (invites and magic links
+   share the cap), so during setup check the URL configuration
+   before requesting a link, and request one at a time.
 3. **Gemini API key.** Create one in Google AI Studio.
 4. **Vercel environment variables** (Project Settings → Environment
    Variables, for Production and Preview; see `.env.example`):
