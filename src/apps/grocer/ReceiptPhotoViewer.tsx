@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Fullscreen receipt photo viewer: pinch or scroll to zoom, drag to
- * pan, double-tap to toggle zoom. It shows the original photo file
- * (not the downscaled extraction copy) so small print stays readable
- * while checking extracted lines against the receipt.
+ * pan, double-tap to toggle zoom. It shows a higher-resolution
+ * prepared copy (not the downscaled extraction copy, and not the
+ * picked File itself — an object URL from that can fail to load on
+ * Android) so small print stays readable while checking lines.
  */
 
 interface ReceiptPhotoViewerProps {
-  /** Object URL of the original photo file. */
+  /** Object URL of the higher-resolution prepared copy. */
   photoUrl: string;
+  /**
+   * Downscaled copy, shown if the viewer copy somehow fails to load,
+   * so the viewer never shows a broken-image icon.
+   */
+  fallbackPhotoUrl?: string | null;
   onClose: () => void;
 }
 
@@ -44,12 +51,21 @@ function clampTransform(
   };
 }
 
-export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProps) {
+export function ReceiptPhotoViewer({
+  photoUrl,
+  fallbackPhotoUrl,
+  onClose,
+}: ReceiptPhotoViewerProps) {
   const [transform, setTransform] = useState<ViewTransform>({
     scale: 1,
     x: 0,
     y: 0,
   });
+  const [src, setSrc] = useState(photoUrl);
+  /** Last single tap, for double-tap-to-zoom on touch (no dblclick). */
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(
+    null,
+  );
   const viewportRef = useRef<HTMLDivElement>(null);
   /** Active pointers by id, for pan (one) and pinch (two). */
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
@@ -60,17 +76,27 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
     midpoint: { x: number; y: number };
   } | null>(null);
 
-  // Lock page scroll behind the viewer; Esc closes.
+  // Lock page scroll behind the viewer; Esc closes. iOS Safari also
+  // fires proprietary gesture events for pinch — swallowing them
+  // stops the page itself zooming behind the viewer.
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
+    const preventGesture = (event: Event) => event.preventDefault();
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("gesturestart", preventGesture);
+    document.addEventListener("gesturechange", preventGesture);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("gesturestart", preventGesture);
+      document.removeEventListener("gesturechange", preventGesture);
     };
   }, [onClose]);
 
@@ -78,6 +104,15 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
     width: viewportRef.current?.clientWidth ?? window.innerWidth,
     height: viewportRef.current?.clientHeight ?? window.innerHeight,
   });
+
+  /** Client point relative to the viewport centre (zoom anchor). */
+  const anchorFromCentre = (x: number, y: number) => {
+    const rect = viewportRef.current?.getBoundingClientRect();
+    return {
+      x: x - (rect ? rect.left + rect.width / 2 : window.innerWidth / 2),
+      y: y - (rect ? rect.top + rect.height / 2 : window.innerHeight / 2),
+    };
+  };
 
   /** Snapshots the current gesture so moves are relative, not cumulative. */
   const beginGesture = () => {
@@ -128,9 +163,10 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
       scale = clampScale(gesture.transform.scale * (distance / gesture.distance));
     }
     // Zoom around the gesture midpoint, then follow its movement.
-    const { width, height } = viewportSize();
-    const anchorX = gesture.midpoint.x - width / 2;
-    const anchorY = gesture.midpoint.y - height / 2;
+    const { x: anchorX, y: anchorY } = anchorFromCentre(
+      gesture.midpoint.x,
+      gesture.midpoint.y,
+    );
     const ratio = scale / gesture.transform.scale;
     setTransform(
       clampTransform(
@@ -151,15 +187,37 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
   };
 
   const endPointer = (event: React.PointerEvent) => {
+    const wasSinglePointer = pointersRef.current.size === 1;
     pointersRef.current.delete(event.pointerId);
     beginGesture();
+    // Double-tap toggles zoom. Touch browsers don't reliably fire
+    // dblclick (and touch-action: none suppresses it), so detect the
+    // second quick, nearby tap here. Mouse keeps onDoubleClick.
+    if (event.type !== "pointerup" || event.pointerType === "mouse") return;
+    if (!wasSinglePointer) {
+      lastTapRef.current = null;
+      return;
+    }
+    const now = performance.now();
+    const last = lastTapRef.current;
+    if (
+      last !== null &&
+      now - last.time < 350 &&
+      Math.hypot(event.clientX - last.x, event.clientY - last.y) < 40
+    ) {
+      lastTapRef.current = null;
+      toggleZoom();
+    } else {
+      lastTapRef.current = { time: now, x: event.clientX, y: event.clientY };
+    }
   };
 
   const handleWheel = (event: React.WheelEvent) => {
     const scale = clampScale(transform.scale * Math.exp(-event.deltaY * 0.0015));
-    const { width, height } = viewportSize();
-    const anchorX = event.clientX - width / 2;
-    const anchorY = event.clientY - height / 2;
+    const { x: anchorX, y: anchorY } = anchorFromCentre(
+      event.clientX,
+      event.clientY,
+    );
     const ratio = scale / transform.scale;
     setTransform(
       clampTransform(
@@ -173,7 +231,7 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
     );
   };
 
-  const handleDoubleClick = () => {
+  const toggleZoom = () => {
     setTransform((current) =>
       current.scale > MIN_SCALE
         ? { scale: 1, x: 0, y: 0 }
@@ -181,12 +239,16 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
     );
   };
 
-  return (
+  // Portal to <body>: a transformed/filtered ancestor (theme effects,
+  // sticky strip) would otherwise become the containing block for
+  // position: fixed and shrink/offset the viewer on mobile.
+  return createPortal(
     <div
       className="grocer-photo-viewer"
       role="dialog"
       aria-modal="true"
       aria-label="Receipt photo, fullscreen"
+      onContextMenu={(event) => event.preventDefault()}
     >
       <div
         ref={viewportRef}
@@ -196,13 +258,19 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
         onWheel={handleWheel}
-        onDoubleClick={handleDoubleClick}
+        onDoubleClick={toggleZoom}
       >
         <img
           className="grocer-photo-viewer-image"
-          src={photoUrl}
+          src={src}
           alt="The receipt photo at full size"
           draggable={false}
+          decoding="async"
+          onError={() => {
+            if (fallbackPhotoUrl && src !== fallbackPhotoUrl) {
+              setSrc(fallbackPhotoUrl);
+            }
+          }}
           style={{
             transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
           }}
@@ -219,6 +287,7 @@ export function ReceiptPhotoViewer({ photoUrl, onClose }: ReceiptPhotoViewerProp
       <p className="grocer-photo-viewer-hint">
         Pinch or scroll to zoom · drag to pan
       </p>
-    </div>
+    </div>,
+    document.body,
   );
 }

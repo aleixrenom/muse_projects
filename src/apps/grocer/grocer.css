@@ -286,20 +286,26 @@ body {
   }
 }
 
-/* Fullscreen photo viewer (original photo, pinch/wheel zoom + pan). */
+/* Fullscreen photo viewer (pinch/wheel zoom + pan). Rendered in a
+   portal on <body> so no ancestor can offset position: fixed. */
 .grocer-photo-viewer {
   position: fixed;
   inset: 0;
+  /* dvh tracks the mobile URL bar; vh is the fallback. */
+  height: 100vh;
+  height: 100dvh;
   z-index: 50;
   background: rgba(0, 0, 0, 0.94);
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .grocer-photo-viewer-viewport {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -309,19 +315,26 @@ body {
   cursor: grabbing;
 }
 
+/* Explicit box + contain: fit-to-screen at 1x on any viewport,
+   without flex min-content sizing surprises from a large photo. */
 .grocer-photo-viewer-image {
-  max-width: 100%;
-  max-height: 100%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-  will-change: transform;
+  touch-action: none;
 }
 
 .grocer-photo-viewer-close {
   position: absolute;
+  z-index: 2;
   top: calc(12px + env(safe-area-inset-top, 0px));
-  right: 12px;
+  right: calc(12px + env(safe-area-inset-right, 0px));
   width: 44px;
   height: 44px;
   border-radius: 999px;
@@ -507,28 +520,23 @@ select.grocer-input {
   transform: scale(0.94);
 }
 
-/* Undo toast after deleting a line. */
-.grocer-undo-toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: 40;
+/* Undo placeholder left in place of a deleted line. Placeholders
+   accumulate and persist until undone, dismissed, or review ends. */
+.grocer-item-deleted {
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: calc(100vw - 32px);
-  padding: 10px 10px 10px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--panel-border);
-  background: var(--panel-solid);
-  color: var(--app-ink);
-  box-shadow: var(--app-shadow);
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.7);
+  background: var(--well);
+  color: var(--app-ink-soft);
   font-weight: 600;
-  animation: grocer-undo-in 0.18s ease;
 }
 
-.grocer-undo-toast span {
+.grocer-item-deleted-label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -550,15 +558,24 @@ select.grocer-input {
   transform: scale(0.96);
 }
 
-@keyframes grocer-undo-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 8px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+.grocer-item-deleted-dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel-solid);
+  color: var(--app-ink-soft);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.grocer-item-deleted-dismiss:active {
+  transform: scale(0.94);
 }
 
 .grocer-item-fields {

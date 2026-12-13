@@ -157,9 +157,11 @@ type GrocerView =
       kind: "review";
       draft: ReceiptDraft;
       photo: PreparedPhoto;
-      /** Downscaled copy for the review strip; original for the viewer. */
+      /** Downscaled copy for the strip; higher-res copy for the viewer.
+       * Both are in-memory blobs: an object URL from the picked File
+       * itself can fail to load later on Android. */
       photoUrl: string;
-      originalPhotoUrl: string;
+      viewerPhotoUrl: string;
     };
 
 interface SignedInGrocerProps {
@@ -219,7 +221,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         draft,
         photo,
         photoUrl: URL.createObjectURL(photo.blob),
-        originalPhotoUrl: URL.createObjectURL(file),
+        viewerPhotoUrl: URL.createObjectURL(photo.viewerBlob),
       });
     } catch (error) {
       setView({ kind: "home" });
@@ -234,7 +236,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   const closeReview = () => {
     if (view.kind === "review") {
       URL.revokeObjectURL(view.photoUrl);
-      URL.revokeObjectURL(view.originalPhotoUrl);
+      URL.revokeObjectURL(view.viewerPhotoUrl);
     }
     setView({ kind: "home" });
   };
@@ -306,7 +308,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         draft={view.draft}
         categories={categories}
         photoUrl={view.photoUrl}
-        originalPhotoUrl={view.originalPhotoUrl}
+        viewerPhotoUrl={view.viewerPhotoUrl}
         saving={saving}
         error={reviewError}
         duplicateWarning={duplicateWarning}

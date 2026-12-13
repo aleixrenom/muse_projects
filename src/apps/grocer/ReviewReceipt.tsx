@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { TrashIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { ReceiptPhotoViewer } from "./ReceiptPhotoViewer";
@@ -17,7 +17,7 @@ import {
  * running item sum is checked against the receipt total (a mismatch
  * warns but never blocks saving). The receipt photo stays visible
  * while scrolling — a sticky strip on mobile, pinned beside the form
- * on wide screens — and opens fullscreen (original photo, pinch-zoom)
+ * on wide screens — and opens fullscreen (pinch-zoom)
  * for checking lines against the paper.
  */
 
@@ -26,8 +26,8 @@ interface ReviewReceiptProps {
   categories: CategoryRow[];
   /** Downscaled photo preview URL for the sticky strip / pinned panel. */
   photoUrl: string | null;
-  /** Original photo URL for the fullscreen viewer (readable small print). */
-  originalPhotoUrl: string | null;
+  /** Higher-res photo URL for the fullscreen viewer (readable print). */
+  viewerPhotoUrl: string | null;
   saving: boolean;
   error: string | null;
   /** Set when a duplicate was detected and needs confirmation. */
@@ -41,19 +41,23 @@ interface ReviewReceiptProps {
   onCancel: () => void;
 }
 
-/** A just-deleted line, kept briefly so Undo can restore it in place. */
-interface DeletedLine {
-  item: DraftItem;
-  index: number;
-}
-
-const UNDO_WINDOW_MS = 6000;
-
 export function ReviewReceipt(props: ReviewReceiptProps) {
   const { draft, categories, saving } = props;
   const [photoOpen, setPhotoOpen] = useState(false);
-  const [deletedLine, setDeletedLine] = useState<DeletedLine | null>(null);
-  const undoTimerRef = useRef<number | null>(null);
+  /**
+   * Deleted lines, keyed by localId. A deleted line leaves the draft
+   * at once (so it never counts in the sum or the save) but its box
+   * stays in the list as an undo placeholder until the user undoes
+   * it, dismisses the placeholder, or leaves review. No timer:
+   * placeholders accumulate independently.
+   */
+  const [deletedItems, setDeletedItems] = useState<
+    ReadonlyMap<string, DraftItem>
+  >(new Map());
+  /** Display order of line ids, live and deleted alike. */
+  const [lineOrder, setLineOrder] = useState<string[]>(() =>
+    props.draft.items.map((item) => item.localId),
+  );
   const itemsSumCents = draftItemsSumCents(draft);
   const totalCents = euroInputToCents(draft.total);
   const mismatchCents =
@@ -61,15 +65,6 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
   const needsCategoryCount = draft.items.filter(
     (item) => item.categoryId === "",
   ).length;
-
-  useEffect(
-    () => () => {
-      if (undoTimerRef.current !== null) {
-        window.clearTimeout(undoTimerRef.current);
-      }
-    },
-    [],
-  );
 
   const updateDraft = (patch: Partial<ReceiptDraft>) =>
     props.onDraftChange({ ...draft, ...patch });
@@ -81,37 +76,60 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
       ),
     });
 
-  /** Deletes immediately; the Undo toast restores the line in place. */
+  /**
+   * Lines in display order: live draft lines interleaved with undo
+   * placeholders where deleted lines used to be. Lines added during
+   * review (not yet in lineOrder) append at the end.
+   */
+  const liveById = new Map(draft.items.map((item) => [item.localId, item]));
+  const orderedIds = [
+    ...lineOrder,
+    ...draft.items
+      .map((item) => item.localId)
+      .filter((localId) => !lineOrder.includes(localId)),
+  ];
+  const rows: { kind: "live" | "deleted"; item: DraftItem }[] = [];
+  for (const localId of orderedIds) {
+    const live = liveById.get(localId);
+    const deleted = deletedItems.get(localId);
+    if (live !== undefined) rows.push({ kind: "live", item: live });
+    else if (deleted !== undefined)
+      rows.push({ kind: "deleted", item: deleted });
+  }
+
+  /** Deletes a line; its box becomes an undo placeholder in place. */
   const deleteItem = (localId: string) => {
-    const index = draft.items.findIndex((item) => item.localId === localId);
-    if (index === -1) return;
-    setDeletedLine({ item: draft.items[index], index });
-    if (undoTimerRef.current !== null) {
-      window.clearTimeout(undoTimerRef.current);
-    }
-    undoTimerRef.current = window.setTimeout(
-      () => setDeletedLine(null),
-      UNDO_WINDOW_MS,
-    );
+    const item = liveById.get(localId);
+    if (item === undefined) return;
+    setLineOrder(orderedIds);
+    setDeletedItems(new Map(deletedItems).set(localId, item));
     updateDraft({
-      items: draft.items.filter((item) => item.localId !== localId),
+      items: draft.items.filter((candidate) => candidate.localId !== localId),
     });
   };
 
-  const undoDelete = () => {
-    if (deletedLine === null) return;
-    if (undoTimerRef.current !== null) {
-      window.clearTimeout(undoTimerRef.current);
-      undoTimerRef.current = null;
-    }
+  /** Restores a deleted line at its placeholder's position. */
+  const undoDelete = (localId: string) => {
+    const item = deletedItems.get(localId);
+    if (item === undefined) return;
+    const nextDeleted = new Map(deletedItems);
+    nextDeleted.delete(localId);
+    setDeletedItems(nextDeleted);
+    // Insert after however many live lines precede the placeholder.
+    const insertAt = orderedIds
+      .slice(0, orderedIds.indexOf(localId))
+      .filter((id) => liveById.has(id)).length;
     const items = [...draft.items];
-    items.splice(
-      Math.min(deletedLine.index, items.length),
-      0,
-      deletedLine.item,
-    );
-    setDeletedLine(null);
+    items.splice(insertAt, 0, item);
     updateDraft({ items });
+  };
+
+  /** Dismisses a placeholder: the line is gone, no undo anymore. */
+  const dismissDeleted = (localId: string) => {
+    const nextDeleted = new Map(deletedItems);
+    nextDeleted.delete(localId);
+    setDeletedItems(nextDeleted);
+    setLineOrder(orderedIds.filter((id) => id !== localId));
   };
 
   return (
@@ -190,15 +208,24 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
           )}
 
           <ul className="grocer-items">
-            {draft.items.map((item) => (
-              <ReviewItemRow
-                key={item.localId}
-                item={item}
-                categories={categories}
-                onChange={(patch) => updateItem(item.localId, patch)}
-                onDelete={() => deleteItem(item.localId)}
-              />
-            ))}
+            {rows.map((row) =>
+              row.kind === "live" ? (
+                <ReviewItemRow
+                  key={row.item.localId}
+                  item={row.item}
+                  categories={categories}
+                  onChange={(patch) => updateItem(row.item.localId, patch)}
+                  onDelete={() => deleteItem(row.item.localId)}
+                />
+              ) : (
+                <DeletedItemRow
+                  key={row.item.localId}
+                  item={row.item}
+                  onUndo={() => undoDelete(row.item.localId)}
+                  onDismiss={() => dismissDeleted(row.item.localId)}
+                />
+              ),
+            )}
           </ul>
 
           <button
@@ -303,28 +330,46 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
         </div>
       </div>
 
-      {deletedLine !== null && (
-        <div className="grocer-undo-toast" role="status">
-          <span>
-            Deleted “{deletedLine.item.productName || deletedLine.item.rawName}”
-          </span>
-          <button
-            className="grocer-undo-button"
-            type="button"
-            onClick={undoDelete}
-          >
-            Undo
-          </button>
-        </div>
-      )}
-
-      {photoOpen && props.originalPhotoUrl !== null && (
+      {photoOpen && props.viewerPhotoUrl !== null && (
         <ReceiptPhotoViewer
-          photoUrl={props.originalPhotoUrl}
+          photoUrl={props.viewerPhotoUrl}
+          fallbackPhotoUrl={props.photoUrl}
           onClose={() => setPhotoOpen(false)}
         />
       )}
     </section>
+  );
+}
+
+interface DeletedItemRowProps {
+  item: DraftItem;
+  onUndo: () => void;
+  onDismiss: () => void;
+}
+
+/**
+ * Placeholder left where a deleted line was: Undo restores it, the ✕
+ * dismisses the placeholder and the line is gone for good. It stays
+ * until the user acts or leaves review — placeholders accumulate.
+ */
+function DeletedItemRow({ item, onUndo, onDismiss }: DeletedItemRowProps) {
+  const name = item.productName || item.rawName || "line";
+  return (
+    <li className="grocer-item-deleted" role="status">
+      <span className="grocer-item-deleted-label">Deleted “{name}”</span>
+      <button className="grocer-undo-button" type="button" onClick={onUndo}>
+        Undo
+      </button>
+      <button
+        className="grocer-item-deleted-dismiss"
+        type="button"
+        aria-label={`Dismiss deleted line ${name} permanently`}
+        title="Dismiss"
+        onClick={onDismiss}
+      >
+        ×
+      </button>
+    </li>
   );
 }
 
