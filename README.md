@@ -141,6 +141,9 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    - `GEMINI_API_KEY` — server-only; never prefix it with `VITE_`.
    - `GEMINI_MODEL` — optional override (default
      `gemini-3.5-flash-lite`).
+   - `GEMINI_FALLBACK_MODEL` — optional; retried once when the
+     primary model is busy or unreachable (default
+     `gemini-3.8-flash`; set empty to disable).
 5. Redeploy (push any commit, or Vercel → Deployments → Redeploy) so
    the build picks up the `VITE_` values, then open Grocer and sign
    in with the magic link.
