@@ -647,27 +647,35 @@ select.grocer-input {
   font-variant-numeric: tabular-nums;
 }
 
-/* Quiet sliders button in the dashboard header; the options
-   themselves live in the drawer below so the card stays clean. */
-.grocer-options-button {
-  flex: none;
+/* Quiet borderless display-options button under the header,
+   right-aligned between the total and the bars; the options
+   themselves live in the drawer so the card stays clean. */
+.grocer-options-row {
   display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 -4px;
+}
+
+.grocer-options-button {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  margin: -6px -8px 0 0;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 4px 8px 10px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--app-ink-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .grocer-options-button svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .grocer-options-button:hover {
@@ -881,6 +889,13 @@ select.grocer-input {
   border-radius: 999px;
   background: var(--app-accent);
   transition: width 0.3s ease;
+}
+
+/* Optional splits sit apart from the category bars above them. */
+.grocer-split-section {
+  margin-top: 16px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 16px;
 }
 
 .grocer-split-section h3,

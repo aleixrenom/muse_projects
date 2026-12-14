@@ -28,7 +28,8 @@ import {
  * breakdown is the main view; the 6-month comparison below it is
  * secondary and doubles as the month picker. Display options
  * (non-food on by default; payer and location splits off) live in a
- * drawer behind a quiet sliders button, persisted in localStorage.
+ * drawer behind a quiet borderless button under the header,
+ * persisted in localStorage.
  */
 
 const CHART_MONTHS = 6;
@@ -168,15 +169,17 @@ export function SpendingDashboard({
             {comparisonChangeLabel(comparison)}
           </span>
         </div>
+      </div>
+      <div className="grocer-options-row">
         <button
           ref={optionsButtonRef}
           type="button"
           className="grocer-options-button"
-          aria-label="Display options"
           aria-haspopup="dialog"
           aria-expanded={optionsOpen}
           onClick={() => setOptionsOpen(true)}
         >
+          Display options
           <SlidersIcon />
         </button>
       </div>

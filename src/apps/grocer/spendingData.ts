@@ -43,7 +43,10 @@ export interface MonthSpending {
   byCategory: Map<string, number>;
   /** Payer display label to cents. */
   byPayer: Map<string, number>;
-  /** Store display label ("Chain Location") to cents. */
+  /**
+   * Store display label ("Chain Location") to cents, grouped
+   * case-insensitively so capitalisation variants merge.
+   */
   byLocation: Map<string, number>;
 }
 
@@ -155,18 +158,96 @@ export function payerDisplayLabel(line: SpendingLine): string {
   return "Unknown payer";
 }
 
+/** Trims a store name part and collapses runs of whitespace. */
+function normaliseStorePart(value: string | null): string {
+  return (value ?? "").trim().replace(/\s+/g, " ");
+}
+
+/**
+ * Canonical spellings for common Finnish chains, keyed by lowercase
+ * name, so an all-caps receipt header ("K-MARKET") displays the way
+ * the chain writes itself instead of a guessed title case.
+ */
+const CANONICAL_CHAIN_NAMES: Record<string, string> = {
+  "s-market": "S-market",
+  "k-market": "K-Market",
+  "k-supermarket": "K-Supermarket",
+  "k-citymarket": "K-Citymarket",
+  "m-market": "M-Market",
+  prisma: "Prisma",
+  alepa: "Alepa",
+  sale: "Sale",
+  lidl: "Lidl",
+  tokmanni: "Tokmanni",
+  minimani: "Minimani",
+  stockmann: "Stockmann",
+};
+
+/** True for a word of 2+ letters written entirely in capitals. */
+function isAllCapsWord(word: string): boolean {
+  const letters = word.replace(/[^\p{L}]/gu, "");
+  return (
+    letters.length > 1 &&
+    letters === letters.toUpperCase() &&
+    letters !== letters.toLowerCase()
+  );
+}
+
+/** "KONTULA" -> "Kontula"; hyphenated parts are titled separately. */
+function titleCaseWord(word: string): string {
+  return word
+    .split("-")
+    .map((part) =>
+      part === ""
+        ? part
+        : part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
+    )
+    .join("-");
+}
+
+/** Title-cases all-caps words, leaving mixed-case words untouched. */
+function tidyAllCapsWords(text: string): string {
+  return text
+    .split(" ")
+    .map((word) => (isAllCapsWord(word) ? titleCaseWord(word) : word))
+    .join(" ");
+}
+
+/** How many all-caps words a label has; lower reads better. */
+function allCapsWordCount(label: string): number {
+  return label.split(" ").filter(isAllCapsWord).length;
+}
+
 /**
  * Display label for where a line was bought: "S-market Kontula",
  * the chain alone when no location is recorded, or "Unknown store"
- * when neither is.
+ * when neither is. Receipts print store names inconsistently
+ * ("KONTULA" vs "Kontula"), so all-caps words are tidied and known
+ * chains get their canonical spelling.
  */
 export function storeDisplayLabel(line: SpendingLine): string {
-  const chain = line.storeChain?.trim() ?? "";
-  const location = line.storeLocation?.trim() ?? "";
-  if (chain !== "" && location !== "") return `${chain} ${location}`;
-  if (chain !== "") return chain;
-  if (location !== "") return location;
+  const chain = normaliseStorePart(line.storeChain);
+  const location = normaliseStorePart(line.storeLocation);
+  const displayChain =
+    CANONICAL_CHAIN_NAMES[chain.toLowerCase()] ?? tidyAllCapsWords(chain);
+  const displayLocation = tidyAllCapsWords(location);
+  if (chain !== "" && location !== "") {
+    return `${displayChain} ${displayLocation}`;
+  }
+  if (chain !== "") return displayChain;
+  if (location !== "") return displayLocation;
   return "Unknown store";
+}
+
+/**
+ * Grouping key for a store: chain and location compared
+ * case-insensitively with whitespace collapsed, so "S-market
+ * KONTULA" and "S-market Kontula" are one location.
+ */
+function storeGroupKey(line: SpendingLine): string {
+  const chain = normaliseStorePart(line.storeChain).toLowerCase();
+  const location = normaliseStorePart(line.storeLocation).toLowerCase();
+  return `${chain}\u0000${location}`;
 }
 
 /**
@@ -201,6 +282,12 @@ export function aggregateSpending(
 ): Map<MonthKey, MonthSpending> {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
   const months = new Map<MonthKey, MonthSpending>();
+  // Store totals grouped case-insensitively per month, keeping the
+  // best-looking label variant; materialised into byLocation below.
+  const locationGroups = new Map<
+    MonthKey,
+    Map<string, { label: string; cents: number }>
+  >();
 
   for (const line of lines) {
     const key = monthKeyOf(line.purchasedAt);
@@ -230,11 +317,30 @@ export function aggregateSpending(
       payer,
       (month.byPayer.get(payer) ?? 0) + line.lineTotalCents,
     );
-    const store = storeDisplayLabel(line);
-    month.byLocation.set(
-      store,
-      (month.byLocation.get(store) ?? 0) + line.lineTotalCents,
-    );
+    let groups = locationGroups.get(key);
+    if (groups === undefined) {
+      groups = new Map();
+      locationGroups.set(key, groups);
+    }
+    const groupKey = storeGroupKey(line);
+    const label = storeDisplayLabel(line);
+    const group = groups.get(groupKey);
+    if (group === undefined) {
+      groups.set(groupKey, { label, cents: line.lineTotalCents });
+    } else {
+      group.cents += line.lineTotalCents;
+      // Prefer a non-all-caps variant ("Kontula" over "KONTULA").
+      if (allCapsWordCount(label) < allCapsWordCount(group.label)) {
+        group.label = label;
+      }
+    }
+  }
+  for (const [key, groups] of locationGroups) {
+    const month = months.get(key);
+    if (month === undefined) continue;
+    for (const group of groups.values()) {
+      month.byLocation.set(group.label, group.cents);
+    }
   }
   return months;
 }
