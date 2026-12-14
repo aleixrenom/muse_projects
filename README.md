@@ -87,3 +87,70 @@ npm run preview    # serve the production build locally
   glass-like and round, mobile-first, with smooth tactile animations.
   Prefer press feedback that responds on pointer-down, and avoid
   backdrop blur on many small elements (it costs mobile repaint time).
+
+## Grocer setup
+
+Grocer (receipt scanning, spending graphs, grocery chat) is the first
+app with a backend. The foundation is in place; it needs accounts and
+keys that only Aleix creates. **Add every key value directly in
+Vercel (and Supabase) yourself — never share secret values in chat.**
+
+1. **Supabase project.** Create a project at supabase.com (free tier,
+   EU region). In the SQL editor, run the migrations in
+   `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
+   then `0002_grocer_grants.sql`, then `0003_grocer_categories.sql`,
+   and any later ones). They create
+   the tables, row-level security (owner-only), the seeded categories
+   (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
+   Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;
+   Household; Pet; Other — no frozen category, frozen food is
+   categorised by what it is),
+   the private `receipt-photos` storage bucket, and the table grants
+   the signed-in role needs (without them: "permission denied for
+   table ...").
+2. **Auth settings (Supabase dashboard), in this order.**
+   Authentication → URL Configuration: set the Site URL to where
+   Grocer actually runs — while it is unmerged that is the branch
+   preview,
+   `https://museprojects-git-grocer-foundation-aleixrenoms-projects.vercel.app/apps/grocer/`
+   (flip it to `https://museprojects.vercel.app/apps/grocer/` once
+   merged; invite emails always land on the Site URL, so a
+   production Site URL 404s until then). Add redirect URLs for that
+   exact preview, production, and previews generally:
+   `https://museprojects.vercel.app/apps/grocer/` and
+   `https://museprojects-git-*-aleixrenoms-projects.vercel.app/apps/grocer/`.
+   Then Authentication → Users → Add user → Send invitation to
+   yourself — this must happen **before** disabling sign-ups, because
+   a first magic link creates the account and fails with "Signups
+   not allowed" once sign-ups are off. Finally Authentication →
+   Sign In / Providers: keep Email enabled (magic links), turn
+   "Allow new users to sign up" and anonymous sign-ins off.
+   Note: Supabase's built-in email sender allows only **2 auth
+   emails per hour** for the whole project (invites and magic links
+   share the cap), so during setup check the URL configuration
+   before requesting a link, and request one at a time.
+3. **Gemini API key.** Create one in Google AI Studio.
+4. **Vercel environment variables** (Project Settings → Environment
+   Variables, for Production and Preview; see `.env.example`):
+   - `VITE_SUPABASE_URL` and `SUPABASE_URL` — the project URL
+     (Supabase → Project Settings → API).
+   - `VITE_SUPABASE_ANON_KEY` and `SUPABASE_ANON_KEY` — the anon
+     public key from the same page. (Browser-safe; row-level
+     security protects the data.)
+   - `AUTH_ALLOWED_EMAILS` — `aleixrenom@gmail.com`
+   - `GEMINI_API_KEY` — server-only; never prefix it with `VITE_`.
+   - `GEMINI_MODEL` — optional override (default
+     `gemini-3.5-flash-lite`).
+   - `GEMINI_FALLBACK_MODEL` — optional; retried once when the
+     primary model is busy or unreachable (default
+     `gemini-3.8-flash`; set empty to disable).
+5. Redeploy (push any commit, or Vercel → Deployments → Redeploy) so
+   the build picks up the `VITE_` values, then open Grocer and sign
+   in with the magic link.
+
+Code layout for the backend: `src/shared/db/` (browser Supabase
+client + Grocer row types), `src/shared/auth/` (magic-link sign-in +
+session hook), and `api/_lib/` (server-only: JWT verification +
+allowlist, rate limiter, Gemini structured-output client). API routes
+under `api/` must verify the caller with `requireAuthenticatedUser`
+and rate-limit anything that spends money.

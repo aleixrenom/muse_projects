@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CycleIcon, DiceIcon, ShuffleIcon } from "../shared/components/icons";
+import { BasketIcon, CycleIcon, DiceIcon, ShuffleIcon } from "../shared/components/icons";
 
 /**
  * The mini-apps on the Workshop shelf.
@@ -82,5 +82,22 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     icon: <CycleIcon />,
     searchTerms: "cycle period menstrual seasons partner hormones ovulation fertile luteal follicular",
     href: "apps/cycle/",
+  },
+  {
+    id: "grocer",
+    shortName: "Grocer",
+    title: "Grocer",
+    tagline: "Your grocery receipts, understood.",
+    description:
+      "Photograph a Finnish grocery receipt and Grocer reads every item into your private database, so you can see what you spend and where.",
+    points: [
+      "Snap a receipt; check the items, then save.",
+      "Monthly spend and categories at a glance.",
+      "Ask questions about your grocery finances.",
+    ],
+    tintClass: "tint-mint",
+    icon: <BasketIcon />,
+    searchTerms: "grocer groceries receipt kuitti spending food shop market prices",
+    href: "apps/grocer/",
   },
 ];

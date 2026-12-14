@@ -178,3 +178,14 @@ export function CycleIcon() {
     </svg>
   );
 }
+
+/** Shopping basket: Grocer's card icon. */
+export function BasketIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 11 4.5-7.5a1.8 1.8 0 0 1 3 0L17 11" />
+      <path d="M3.5 11h17l-1.6 8.2a2 2 0 0 1-2 1.6H7.1a2 2 0 0 1-2-1.6L3.5 11Z" />
+      <path d="M8.5 14.5v3M12 14.5v3M15.5 14.5v3" />
+    </svg>
+  );
+}
