@@ -1,5 +1,6 @@
 import { requireSupabaseClient } from "../../shared/db/supabaseClient";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
+import { formatCents } from "./receiptDraft";
 
 /**
  * Spending aggregation for the Grocer dashboard (phase 2 graphs).
@@ -49,6 +50,43 @@ const MONTH_SHORT_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
+
+/** Dashboard toggle states, persisted per browser origin. */
+export interface DashboardToggles {
+  includeNonFood: boolean;
+  showPayerSplit: boolean;
+}
+
+/** localStorage key for the dashboard toggles. */
+export const DASHBOARD_TOGGLES_STORAGE_KEY = "grocer:dashboard-toggles:v1";
+
+/** Toggle defaults: non-food counted in, payer split hidden. */
+export const DEFAULT_DASHBOARD_TOGGLES: DashboardToggles = {
+  includeNonFood: true,
+  showPayerSplit: false,
+};
+
+/**
+ * Validates a stored toggle value. Anything absent or corrupt falls
+ * back to the defaults, field by field, so one bad value cannot
+ * break the dashboard.
+ */
+export function parseDashboardToggles(value: unknown): DashboardToggles {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return { ...DEFAULT_DASHBOARD_TOGGLES };
+  }
+  const record = value as Record<string, unknown>;
+  return {
+    includeNonFood:
+      typeof record.includeNonFood === "boolean"
+        ? record.includeNonFood
+        : DEFAULT_DASHBOARD_TOGGLES.includeNonFood,
+    showPayerSplit:
+      typeof record.showPayerSplit === "boolean"
+        ? record.showPayerSplit
+        : DEFAULT_DASHBOARD_TOGGLES.showPayerSplit,
+  };
+}
 
 /**
  * Local month key for a timestamp. Receipts are saved from a local
@@ -105,6 +143,24 @@ export function payerDisplayLabel(line: SpendingLine): string {
 }
 
 /**
+ * The category a line counts under, or null when the non-food toggle
+ * excludes it. Uncategorised or unknown-category lines land in Other.
+ */
+function countedCategory(
+  line: SpendingLine,
+  categoryById: Map<string, CategoryRow>,
+  includeNonFood: boolean,
+): CategoryRow | null {
+  const category =
+    (line.categoryId !== null
+      ? categoryById.get(line.categoryId)
+      : undefined) ?? categoryById.get("other");
+  const isFood = category?.is_food ?? false;
+  if (!isFood && !includeNonFood) return null;
+  return category ?? { id: "other", display_name: "Other", is_food: false, sort_order: 999 };
+}
+
+/**
  * Aggregates lines into per-month totals, category breakdowns and
  * payer splits. Non-food categories (Household/Pet/Other) are left
  * out unless `includeNonFood` is set; payer totals follow the same
@@ -121,14 +177,9 @@ export function aggregateSpending(
   for (const line of lines) {
     const key = monthKeyOf(line.purchasedAt);
     if (key === null) continue;
-    // Uncategorised or unknown-category lines land in Other.
-    const category =
-      (line.categoryId !== null
-        ? categoryById.get(line.categoryId)
-        : undefined) ?? categoryById.get("other");
-    const categoryId = category?.id ?? "other";
-    const isFood = category?.is_food ?? false;
-    if (!isFood && !includeNonFood) continue;
+    const category = countedCategory(line, categoryById, includeNonFood);
+    if (category === null) continue;
+    const categoryId = category.id;
 
     let month = months.get(key);
     if (month === undefined) {
@@ -152,6 +203,96 @@ export function aggregateSpending(
     );
   }
   return months;
+}
+
+/** Inspected month versus the month before it, on a fair basis. */
+export interface MonthComparison {
+  /** Inspected-month cents in the comparison window. */
+  inspectedCents: number;
+  /** Previous-month cents in the comparison window. */
+  previousCents: number;
+  /** What the previous figure covers, e.g. "Nov 1–14" or "October". */
+  basisLabel: string;
+  /** True when both sides cover the same days of the month. */
+  sameDays: boolean;
+}
+
+/** Number of days in a month key's month. */
+function daysInMonth(key: MonthKey): number {
+  const [year, month] = key.split("-").map(Number);
+  return new Date(year, month, 0).getDate();
+}
+
+/** "October", with the year added when it differs from the inspected month. */
+function previousMonthName(inspected: MonthKey, previous: MonthKey): string {
+  const [inspectedYear] = inspected.split("-").map(Number);
+  const [previousYear, previousMonth] = previous.split("-").map(Number);
+  const name = MONTH_NAMES[previousMonth - 1];
+  return previousYear === inspectedYear ? name : `${name} ${previousYear}`;
+}
+
+/**
+ * Compares the inspected month with the month before it. The current
+ * month is partial, so it compares month-to-date against the same
+ * days last month (capped at that month's last day, e.g. Mar 31
+ * compares against Feb 1–28); older months compare in full. The
+ * non-food toggle applies to both sides. The inspected total and
+ * category breakdown elsewhere still show the full month's actuals.
+ */
+export function monthComparison(
+  lines: SpendingLine[],
+  categories: CategoryRow[],
+  includeNonFood: boolean,
+  inspectedMonth: MonthKey,
+  now: Date,
+): MonthComparison {
+  const previousMonth = addMonths(inspectedMonth, -1);
+  const sameDays =
+    inspectedMonth === monthKey(now.getFullYear(), now.getMonth());
+  const inspectedDayLimit = sameDays ? now.getDate() : Infinity;
+  const previousDayLimit = sameDays
+    ? Math.min(now.getDate(), daysInMonth(previousMonth))
+    : Infinity;
+  const categoryById = new Map(categories.map((c) => [c.id, c]));
+
+  let inspectedCents = 0;
+  let previousCents = 0;
+  for (const line of lines) {
+    const date = new Date(line.purchasedAt);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = monthKey(date.getFullYear(), date.getMonth());
+    const day = date.getDate();
+    const inInspected = key === inspectedMonth && day <= inspectedDayLimit;
+    const inPrevious = key === previousMonth && day <= previousDayLimit;
+    if (!inInspected && !inPrevious) continue;
+    if (countedCategory(line, categoryById, includeNonFood) === null) {
+      continue;
+    }
+    if (inInspected) inspectedCents += line.lineTotalCents;
+    if (inPrevious) previousCents += line.lineTotalCents;
+  }
+
+  const basisLabel = sameDays
+    ? previousDayLimit > 1
+      ? `${monthShortLabel(previousMonth)} 1–${previousDayLimit}`
+      : `${monthShortLabel(previousMonth)} 1`
+    : previousMonthName(inspectedMonth, previousMonth);
+  return { inspectedCents, previousCents, basisLabel, sameDays };
+}
+
+/** "+12,40 € (+8%) vs Nov 1–14" style change text for a comparison. */
+export function comparisonChangeLabel(comparison: MonthComparison): string {
+  const { inspectedCents, previousCents, basisLabel } = comparison;
+  if (previousCents <= 0) {
+    return inspectedCents > 0
+      ? `No spending in ${basisLabel}`
+      : `Same as ${basisLabel}`;
+  }
+  const change = inspectedCents - previousCents;
+  if (change === 0) return `Same as ${basisLabel}`;
+  const sign = change > 0 ? "+" : "−";
+  const percent = Math.abs((change / previousCents) * 100);
+  return `${sign}${formatCents(Math.abs(change))} (${sign}${percent.toFixed(0)}%) vs ${basisLabel}`;
 }
 
 /** One category row of a month breakdown, biggest first. */

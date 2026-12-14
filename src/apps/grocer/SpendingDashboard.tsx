@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
+import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
 import { formatCents } from "./receiptDraft";
 import {
-  addMonths,
   aggregateSpending,
   categoryBreakdown,
+  comparisonChangeLabel,
+  DASHBOARD_TOGGLES_STORAGE_KEY,
   fetchSpendingLines,
+  monthComparison,
   monthLabel,
   monthShortLabel,
+  parseDashboardToggles,
   payerBreakdown,
   recentMonthKeys,
   spendingWindowStart,
+  type DashboardToggles,
   type MonthKey,
   type SpendingLine,
 } from "./spendingData";
@@ -18,8 +23,9 @@ import {
 /**
  * Grocer spending dashboard (phase 2): the inspected month's category
  * breakdown is the main view; the 6-month comparison below it is
- * secondary and doubles as the month picker. Non-food and the payer
- * split are toggles, both off by default.
+ * secondary and doubles as the month picker. Non-food (on by
+ * default) and the payer split (off by default) are toggles whose
+ * states persist in localStorage for this origin.
  */
 
 const CHART_MONTHS = 6;
@@ -39,8 +45,14 @@ export function SpendingDashboard({
 }: SpendingDashboardProps) {
   const [lines, setLines] = useState<SpendingLine[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [includeNonFood, setIncludeNonFood] = useState(false);
-  const [showPayerSplit, setShowPayerSplit] = useState(false);
+  const [toggles, setToggles] = useState<DashboardToggles>(() =>
+    parseDashboardToggles(readStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY)),
+  );
+  const { includeNonFood, showPayerSplit } = toggles;
+  const updateToggles = (next: DashboardToggles) => {
+    setToggles(next);
+    writeStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY, next);
+  };
   const months = useMemo(() => recentMonthKeys(new Date(), CHART_MONTHS), []);
   const [inspectedMonth, setInspectedMonth] = useState<MonthKey>(
     months[months.length - 1],
@@ -113,8 +125,13 @@ export function SpendingDashboard({
 
   const inspected = spendingByMonth.get(inspectedMonth);
   const inspectedTotal = inspected?.totalCents ?? 0;
-  const previousTotal =
-    spendingByMonth.get(addMonths(inspectedMonth, -1))?.totalCents ?? 0;
+  const comparison = monthComparison(
+    lines,
+    categories,
+    includeNonFood,
+    inspectedMonth,
+    new Date(),
+  );
   const breakdown = categoryBreakdown(inspected, categories);
   const payers = payerBreakdown(inspected);
   const monthTotals = months.map(
@@ -138,7 +155,7 @@ export function SpendingDashboard({
             {formatCents(inspectedTotal)}
           </span>
           <span className="grocer-dashboard-change">
-            {changeLabel(inspectedTotal, previousTotal)}
+            {comparisonChangeLabel(comparison)}
           </span>
         </div>
       </div>
@@ -147,12 +164,16 @@ export function SpendingDashboard({
         <TogglePill
           label="Include non-food"
           pressed={includeNonFood}
-          onToggle={() => setIncludeNonFood((value) => !value)}
+          onToggle={() =>
+            updateToggles({ ...toggles, includeNonFood: !includeNonFood })
+          }
         />
         <TogglePill
           label="Payer split"
           pressed={showPayerSplit}
-          onToggle={() => setShowPayerSplit((value) => !value)}
+          onToggle={() =>
+            updateToggles({ ...toggles, showPayerSplit: !showPayerSplit })
+          }
         />
       </div>
       {!includeNonFood && (
@@ -286,18 +307,6 @@ function TogglePill({
       {label}
     </button>
   );
-}
-
-/** "+12,40 € (+8%) vs November" style change text. */
-function changeLabel(totalCents: number, previousCents: number): string {
-  if (previousCents <= 0) {
-    return totalCents > 0 ? "No spending last month" : "Same as last month";
-  }
-  const change = totalCents - previousCents;
-  if (change === 0) return "Same as last month";
-  const sign = change > 0 ? "+" : "−";
-  const percent = Math.abs((change / previousCents) * 100);
-  return `${sign}${formatCents(Math.abs(change))} (${sign}${percent.toFixed(0)}%) vs last month`;
 }
 
 /** Percent with no decimals, but never a misleading 0% for real spend. */
