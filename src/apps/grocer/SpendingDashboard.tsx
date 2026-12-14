@@ -3,6 +3,7 @@ import { SlidersIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
 import { DisplayOptionsDrawer } from "./DisplayOptionsDrawer";
+import { FALLBACK_CATEGORIES } from "./grocerData";
 import { formatCents } from "./receiptDraft";
 import {
   aggregateSpending,
@@ -38,15 +39,16 @@ interface SpendingDashboardProps {
   categories: CategoryRow[];
   /** Bump to refetch, e.g. after saving a receipt. */
   refreshKey: number;
-  /** Whether any receipts exist at all; null while still loading. */
-  hasReceipts: boolean | null;
 }
 
 export function SpendingDashboard({
   categories,
   refreshKey,
-  hasReceipts,
 }: SpendingDashboardProps) {
+  // Until the categories table answers (or if it cannot), the seeded
+  // list keeps the breakdown at its full, stable row count.
+  const effectiveCategories =
+    categories.length > 0 ? categories : FALLBACK_CATEGORIES;
   const [lines, setLines] = useState<SpendingLine[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toggles, setToggles] = useState<DashboardToggles>(() =>
@@ -90,8 +92,8 @@ export function SpendingDashboard({
     () =>
       lines === null
         ? null
-        : aggregateSpending(lines, categories, includeNonFood),
-    [lines, categories, includeNonFood],
+        : aggregateSpending(lines, effectiveCategories, includeNonFood),
+    [lines, effectiveCategories, includeNonFood],
   );
 
   if (loadError !== null) {
@@ -126,9 +128,8 @@ export function SpendingDashboard({
       <section className="grocer-card grocer-dashboard" aria-label="Spending">
         <h2>Spending</h2>
         <p className="grocer-note">
-          {hasReceipts
-            ? "No receipts in the last six months, so there is nothing to graph yet."
-            : "Your spending graphs will appear here once you save your first receipt."}
+          Your spending graphs will appear here once you save a receipt
+          from the last six months.
         </p>
       </section>
     );
@@ -138,12 +139,12 @@ export function SpendingDashboard({
   const inspectedTotal = inspected?.totalCents ?? 0;
   const comparison = monthComparison(
     lines,
-    categories,
+    effectiveCategories,
     includeNonFood,
     inspectedMonth,
     new Date(),
   );
-  const breakdown = categoryBreakdown(inspected, categories);
+  const breakdown = categoryBreakdown(inspected, effectiveCategories, includeNonFood);
   const payers = payerBreakdown(inspected);
   const locations = locationBreakdown(inspected);
   const monthTotals = months.map(
@@ -196,26 +197,27 @@ export function SpendingDashboard({
       <div className="grocer-dashboard-body">
         <div className="grocer-dashboard-main">
           <h3 className="grocer-dashboard-main-heading">By category</h3>
-          {!includeNonFood && (
-            <p className="grocer-dashboard-scope">
-              Food only — Household, Pet and Other are not counted.
-            </p>
-          )}
-          {breakdown.length === 0 ? (
-            <p className="grocer-note grocer-dashboard-empty">
+          {inspectedTotal <= 0 && (
+            <p className="sr-only">
               No {includeNonFood ? "" : "food "}spending recorded in{" "}
               {monthLabel(inspectedMonth)}.
             </p>
-          ) : (
-            <BreakdownBars
-              ariaLabel={`Category breakdown for ${monthLabel(inspectedMonth)}`}
-              rows={breakdown.map((row) => ({
-                label: row.category.display_name,
-                cents: row.cents,
-                percent: row.percent,
-              }))}
-            />
           )}
+          {/* All categories, always: empty rows keep the box one
+              height whichever month is inspected. */}
+          <BreakdownBars
+            ariaLabel={`Category breakdown for ${monthLabel(inspectedMonth)}`}
+            rows={breakdown.map((row) => ({
+              label: row.category.display_name,
+              cents: row.cents,
+              percent: row.percent,
+              excluded: row.excluded,
+              muted: !row.excluded && row.cents <= 0,
+              srNote: row.excluded
+                ? `, ${formatCents(row.cents)} not counted`
+                : undefined,
+            }))}
+          />
         </div>
 
         <div className="grocer-dashboard-side">
@@ -302,34 +304,84 @@ export function SpendingDashboard({
   );
 }
 
+interface BreakdownRow {
+  label: string;
+  cents: number;
+  percent: number;
+  /** Left out by a toggle: empty bar, "excluded" instead of a value. */
+  excluded?: boolean;
+  /** Empty row: rendered muted so real spend stands out. */
+  muted?: boolean;
+  /** Extra screen-reader text after the value. */
+  srNote?: string;
+}
+
 /** Horizontal € + % bars, biggest first (categories, locations). */
 function BreakdownBars({
   ariaLabel,
   rows,
 }: {
   ariaLabel: string;
-  rows: Array<{ label: string; cents: number; percent: number }>;
+  rows: BreakdownRow[];
 }) {
-  const maxCents = Math.max(...rows.map((row) => row.cents), 1);
+  // Excluded amounts do not count, so they must not scale the bars.
+  const maxCents = Math.max(
+    ...rows.filter((row) => !row.excluded).map((row) => row.cents),
+    1,
+  );
   return (
     <ul className="grocer-breakdown" aria-label={ariaLabel}>
-      {rows.map((row) => (
-        <li key={row.label} className="grocer-breakdown-row">
-          <span className="grocer-breakdown-name">{row.label}</span>
-          <span className="grocer-breakdown-value">
-            {formatCents(row.cents)}
-            <span className="grocer-breakdown-percent">
-              {formatPercent(row.percent)}
-            </span>
-          </span>
-          <span className="grocer-breakdown-track" aria-hidden="true">
+      {rows.map((row) => {
+        const barPercent =
+          row.excluded || row.cents <= 0
+            ? 0
+            : (row.cents / maxCents) * 100;
+        return (
+          <li
+            key={row.label}
+            className={
+              row.excluded || row.muted
+                ? "grocer-breakdown-row grocer-breakdown-row-muted"
+                : "grocer-breakdown-row"
+            }
+          >
+            <span className="grocer-breakdown-name">{row.label}</span>
             <span
-              className="grocer-breakdown-bar"
-              style={{ width: `${(row.cents / maxCents) * 100}%` }}
-            />
-          </span>
-        </li>
-      ))}
+              className={
+                row.excluded
+                  ? "grocer-breakdown-value grocer-breakdown-value-excluded"
+                  : "grocer-breakdown-value"
+              }
+            >
+              {row.excluded ? (
+                <>
+                  excluded
+                  {row.srNote !== undefined && (
+                    <span className="sr-only">{row.srNote}</span>
+                  )}
+                </>
+              ) : (
+                <>
+                  {formatCents(row.cents)}
+                  <span className="grocer-breakdown-percent">
+                    {formatPercent(row.percent)}
+                  </span>
+                </>
+              )}
+            </span>
+            <span className="grocer-breakdown-track" aria-hidden="true">
+              <span
+                className="grocer-breakdown-bar"
+                style={{
+                  width: `${barPercent}%`,
+                  // No minimum nub on an empty bar.
+                  minWidth: barPercent === 0 ? 0 : undefined,
+                }}
+              />
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -39,8 +39,14 @@ export type MonthKey = string;
 export interface MonthSpending {
   month: MonthKey;
   totalCents: number;
-  /** Category slug to cents, only categories with spend. */
+  /** Category slug to cents, only categories with counted spend. */
   byCategory: Map<string, number>;
+  /**
+   * Non-food category slug to cents left out by the non-food toggle,
+   * so the breakdown can mark those rows excluded (with the real
+   * amount for screen readers) instead of showing a misleading 0.
+   */
+  excludedByCategory: Map<string, number>;
   /** Payer display label to cents. */
   byPayer: Map<string, number>;
   /**
@@ -251,20 +257,18 @@ function storeGroupKey(line: SpendingLine): string {
 }
 
 /**
- * The category a line counts under, or null when the non-food toggle
- * excludes it. Uncategorised or unknown-category lines land in Other.
+ * The category a line belongs to. Uncategorised or unknown-category
+ * lines land in Other. Whether it counts toward totals depends on
+ * the non-food toggle; callers check `is_food`.
  */
-function countedCategory(
+function resolveCategory(
   line: SpendingLine,
   categoryById: Map<string, CategoryRow>,
-  includeNonFood: boolean,
-): CategoryRow | null {
+): CategoryRow {
   const category =
     (line.categoryId !== null
       ? categoryById.get(line.categoryId)
       : undefined) ?? categoryById.get("other");
-  const isFood = category?.is_food ?? false;
-  if (!isFood && !includeNonFood) return null;
   return category ?? { id: "other", display_name: "Other", is_food: false, sort_order: 999 };
 }
 
@@ -292,8 +296,7 @@ export function aggregateSpending(
   for (const line of lines) {
     const key = monthKeyOf(line.purchasedAt);
     if (key === null) continue;
-    const category = countedCategory(line, categoryById, includeNonFood);
-    if (category === null) continue;
+    const category = resolveCategory(line, categoryById);
     const categoryId = category.id;
 
     let month = months.get(key);
@@ -302,10 +305,20 @@ export function aggregateSpending(
         month: key,
         totalCents: 0,
         byCategory: new Map(),
+        excludedByCategory: new Map(),
         byPayer: new Map(),
         byLocation: new Map(),
       };
       months.set(key, month);
+    }
+    if (!category.is_food && !includeNonFood) {
+      // Not counted anywhere, but remembered so the category row can
+      // say "excluded" instead of pretending nothing was spent.
+      month.excludedByCategory.set(
+        categoryId,
+        (month.excludedByCategory.get(categoryId) ?? 0) + line.lineTotalCents,
+      );
+      continue;
     }
     month.totalCents += line.lineTotalCents;
     month.byCategory.set(
@@ -405,9 +418,8 @@ export function monthComparison(
     const inInspected = key === inspectedMonth && day <= inspectedDayLimit;
     const inPrevious = key === previousMonth && day <= previousDayLimit;
     if (!inInspected && !inPrevious) continue;
-    if (countedCategory(line, categoryById, includeNonFood) === null) {
-      continue;
-    }
+    const category = resolveCategory(line, categoryById);
+    if (!category.is_food && !includeNonFood) continue;
     if (inInspected) inspectedCents += line.lineTotalCents;
     if (inPrevious) previousCents += line.lineTotalCents;
   }
@@ -435,34 +447,57 @@ export function comparisonChangeLabel(comparison: MonthComparison): string {
   return `${sign}${formatCents(Math.abs(change))} (${sign}${percent.toFixed(0)}%) vs ${basisLabel}`;
 }
 
-/** One category row of a month breakdown, biggest first. */
+/** One category row of a month breakdown. */
 export interface CategorySpend {
   category: CategoryRow;
+  /** Counted cents, or the excluded amount when `excluded` is set. */
   cents: number;
-  /** Share of the month total, 0–100. */
+  /** Share of the month total, 0–100; 0 for empty/excluded rows. */
   percent: number;
+  /** Non-food row left out by the toggle: shown, but not counted. */
+  excluded: boolean;
 }
 
-/** Sorted category rows for a month (empty when nothing was spent). */
+/**
+ * Every category as a row, always — the dashboard box keeps one
+ * height whichever month is inspected. Counted spend comes first,
+ * biggest first; empty categories follow in canonical order; rows
+ * excluded by the non-food toggle sit last, also in canonical
+ * order, carrying their real amount so the UI can mark them
+ * excluded rather than zero.
+ */
 export function categoryBreakdown(
   month: MonthSpending | undefined,
   categories: CategoryRow[],
+  includeNonFood: boolean,
 ): CategorySpend[] {
-  if (month === undefined || month.totalCents <= 0) return [];
-  const categoryById = new Map(categories.map((c) => [c.id, c]));
-  return [...month.byCategory.entries()]
-    .filter(([, cents]) => cents > 0)
-    .map(([categoryId, cents]) => ({
-      category: categoryById.get(categoryId) ?? {
-        id: categoryId,
-        display_name: "Other",
-        is_food: false,
-        sort_order: 999,
-      },
-      cents,
-      percent: (cents / month.totalCents) * 100,
-    }))
-    .sort((a, b) => b.cents - a.cents);
+  const totalCents = month?.totalCents ?? 0;
+  const rows = [...categories]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((category): CategorySpend => {
+      const excluded = !category.is_food && !includeNonFood;
+      const cents = excluded
+        ? (month?.excludedByCategory.get(category.id) ?? 0)
+        : (month?.byCategory.get(category.id) ?? 0);
+      return {
+        category,
+        cents,
+        percent:
+          !excluded && totalCents > 0 && cents > 0
+            ? (cents / totalCents) * 100
+            : 0,
+        excluded,
+      };
+    });
+  const spent = rows
+    .filter((row) => !row.excluded && row.cents > 0)
+    .sort(
+      (a, b) =>
+        b.cents - a.cents || a.category.sort_order - b.category.sort_order,
+    );
+  const empty = rows.filter((row) => !row.excluded && row.cents <= 0);
+  const excluded = rows.filter((row) => row.excluded);
+  return [...spent, ...empty, ...excluded];
 }
 
 /** One labelled row of a split (payer or store), biggest first. */

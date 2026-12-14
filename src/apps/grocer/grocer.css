@@ -138,7 +138,7 @@ body {
   line-height: 1.45;
 }
 
-/* ---------- Phase 1: capture, saved list, review ---------- */
+/* ---------- Phase 1: capture and review ---------- */
 
 .grocer-file-input {
   display: none;
@@ -154,45 +154,6 @@ body {
   color: var(--app-ink);
   font-weight: 700;
   line-height: 1.45;
-}
-
-.grocer-receipt-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.grocer-receipt-row {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 11px 2px;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.grocer-receipt-row:last-child {
-  border-bottom: 0;
-}
-
-.grocer-receipt-store {
-  flex: 1;
-  font-weight: 700;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.grocer-receipt-date {
-  color: var(--app-ink-soft);
-  font-size: 0.92rem;
-  white-space: nowrap;
-}
-
-.grocer-receipt-total {
-  font-weight: 800;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Review layout: photo strip pinned while the form scrolls (mobile),
@@ -622,6 +583,11 @@ select.grocer-input {
   margin: 3px 0 0;
   color: var(--app-ink-soft);
   font-weight: 700;
+  /* Reserve two lines: "December 2026 (this month)" wraps on
+     mobile while other months do not, and the header must not
+     change height when the inspected month changes. */
+  line-height: 1.25;
+  min-height: 2.5em;
 }
 
 .grocer-dashboard-total {
@@ -645,6 +611,9 @@ select.grocer-input {
   color: var(--app-ink-soft);
   font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
+  /* Same two-line reserve as the month label opposite it. */
+  line-height: 1.25;
+  min-height: 2.5em;
 }
 
 /* Quiet borderless display-options button under the header,
@@ -831,12 +800,6 @@ select.grocer-input {
   transform: translateX(20px);
 }
 
-.grocer-dashboard-scope {
-  margin: -4px 0 0;
-  color: var(--app-ink-soft);
-  font-size: 0.88rem;
-}
-
 .grocer-breakdown {
   list-style: none;
   margin: 4px 0 0;
@@ -889,6 +852,20 @@ select.grocer-input {
   border-radius: 999px;
   background: var(--app-accent);
   transition: width 0.3s ease;
+}
+
+/* Empty and excluded category rows: present for a stable box
+   height, muted so counted spend stands out. */
+.grocer-breakdown-row-muted {
+  color: var(--app-ink-soft);
+}
+
+.grocer-breakdown-row-muted .grocer-breakdown-name {
+  font-weight: 600;
+}
+
+.grocer-breakdown-row-muted .grocer-breakdown-value {
+  font-weight: 700;
 }
 
 /* Optional splits sit apart from the category bars above them. */
@@ -1015,12 +992,7 @@ select.grocer-input {
   display: none;
 }
 
-.grocer-dashboard-scope {
-  order: 1;
-}
-
-.grocer-dashboard-main .grocer-breakdown,
-.grocer-dashboard-empty {
+.grocer-dashboard-main .grocer-breakdown {
   order: 2;
 }
 
@@ -1036,7 +1008,7 @@ select.grocer-input {
    Tablet: a modestly wider single column. Desktop: the dashboard
    becomes two columns — category breakdown as the main data, month
    chart and optional splits stacked in a quieter side column —
-   while Receipts/Saved/account become wide strips below/above it.
+   while Receipts/account become wide strips below/above it.
    Only applies when the dashboard is present, so sign-in, loading
    and review keep their narrower layouts. */
 @media (min-width: 768px) {
@@ -1052,14 +1024,10 @@ select.grocer-input {
     height: 84px;
   }
 
-  .grocer-receipt-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 36px;
-  }
-
-  .grocer-receipt-row:last-child {
-    border-bottom: 1px solid var(--panel-border);
+  /* Header labels fit on one line from here up. */
+  .grocer-dashboard-month,
+  .grocer-dashboard-change {
+    min-height: 1.25em;
   }
 }
 
@@ -1162,6 +1130,10 @@ select.grocer-input {
     margin-left: 0;
   }
 
+  .grocer-breakdown-value-excluded {
+    display: block;
+  }
+
   /* Side column: month chart first, no divider above it; optional
      splits keep their divider. A taller chart fills the column
      when both splits are off. */
@@ -1190,10 +1162,6 @@ select.grocer-input {
 
   .grocer-dashboard .grocer-note {
     max-width: 62ch;
-  }
-
-  .grocer-saved-card {
-    padding: 24px 30px;
   }
 
   .grocer-account-card {
