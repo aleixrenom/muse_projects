@@ -997,6 +997,218 @@ select.grocer-input {
   font-size: 0.85rem;
 }
 
+/* Dashboard body: single column on mobile. The main/side wrappers
+   dissolve and order restores the original sequence (categories,
+   splits, month chart last); wide screens turn them into columns. */
+.grocer-dashboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grocer-dashboard-main,
+.grocer-dashboard-side {
+  display: contents;
+}
+
+.grocer-dashboard-main-heading {
+  display: none;
+}
+
+.grocer-dashboard-scope {
+  order: 1;
+}
+
+.grocer-dashboard-main .grocer-breakdown,
+.grocer-dashboard-empty {
+  order: 2;
+}
+
+.grocer-split-section {
+  order: 3;
+}
+
+.grocer-month-chart {
+  order: 4;
+}
+
+/* ---------- Wide screens: home + dashboard ----------
+   Tablet: a modestly wider single column. Desktop: the dashboard
+   becomes two columns — category breakdown as the main data, month
+   chart and optional splits stacked in a quieter side column —
+   while Receipts/Saved/account become wide strips below/above it.
+   Only applies when the dashboard is present, so sign-in, loading
+   and review keep their narrower layouts. */
+@media (min-width: 768px) {
+  .grocer-main:has(.grocer-dashboard) {
+    max-width: 720px;
+  }
+
+  .grocer-dashboard {
+    padding: 26px 28px;
+  }
+
+  .grocer-month-bar-track {
+    height: 84px;
+  }
+
+  .grocer-receipt-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 36px;
+  }
+
+  .grocer-receipt-row:last-child {
+    border-bottom: 1px solid var(--panel-border);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grocer-main:has(.grocer-dashboard) {
+    max-width: 1160px;
+    padding-top: 26px;
+    gap: 20px;
+  }
+
+  /* Align the app bar with the wider column. */
+  body:has(.grocer-dashboard) .ws-app-bar-inner {
+    max-width: 1160px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* Receipts: text left, Add button a fixed-width action right. */
+  .grocer-receipts-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    column-gap: 36px;
+    align-items: center;
+    padding: 24px 30px;
+  }
+
+  .grocer-receipts-card h2,
+  .grocer-receipts-card .grocer-note {
+    grid-column: 1;
+  }
+
+  .grocer-receipts-card .grocer-add-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .grocer-receipts-card .grocer-notice,
+  .grocer-receipts-card .grocer-error {
+    grid-column: 1 / -1;
+  }
+
+  .grocer-dashboard {
+    padding: 30px 34px;
+  }
+
+  .grocer-dashboard-total-value {
+    font-size: 2.15rem;
+  }
+
+  .grocer-dashboard-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .grocer-dashboard-main,
+  .grocer-dashboard-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .grocer-dashboard-main {
+    padding-right: 38px;
+  }
+
+  .grocer-dashboard-side {
+    border-left: 1px solid var(--panel-border);
+    padding-left: 38px;
+  }
+
+  /* Section headings: small, soft, uppercase — data does the talking. */
+  .grocer-dashboard-main-heading,
+  .grocer-split-section h3,
+  .grocer-month-chart h3 {
+    display: block;
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--app-ink-soft);
+  }
+
+  .grocer-dashboard-main .grocer-breakdown {
+    gap: 16px;
+    margin-top: 2px;
+  }
+
+  /* € and % in aligned columns so values scan vertically. */
+  .grocer-breakdown-value {
+    display: inline-grid;
+    grid-template-columns: auto 46px;
+    column-gap: 10px;
+    text-align: right;
+  }
+
+  .grocer-breakdown-percent {
+    margin-left: 0;
+  }
+
+  /* Side column: month chart first, no divider above it; optional
+     splits keep their divider. A taller chart fills the column
+     when both splits are off. */
+  .grocer-month-chart {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .grocer-month-bars {
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .grocer-month-bar-track {
+    height: 118px;
+    max-width: 46px;
+  }
+
+  .grocer-month-bar-value {
+    font-size: 0.84rem;
+  }
+
+  .grocer-split-section {
+    margin-top: 10px;
+  }
+
+  .grocer-dashboard .grocer-note {
+    max-width: 62ch;
+  }
+
+  .grocer-saved-card {
+    padding: 24px 30px;
+  }
+
+  .grocer-account-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 30px;
+  }
+
+  .grocer-account-card .grocer-button {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
 /* ---------- Studio family: Grocer ---------- */
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-button,

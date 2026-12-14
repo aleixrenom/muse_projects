@@ -338,7 +338,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
 
   return (
     <>
-      <section className="grocer-card">
+      <section className="grocer-card grocer-receipts-card">
         <h2>Receipts</h2>
         <p className="grocer-note">
           Photograph a grocery receipt and Grocer reads every item into
@@ -381,7 +381,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         hasReceipts={receipts === null ? null : receipts.length > 0}
       />
 
-      <section className="grocer-card" aria-label="Saved receipts">
+      <section className="grocer-card grocer-saved-card" aria-label="Saved receipts">
         <h2>Saved</h2>
         {receipts === null && listError === null && (
           <p className="grocer-note">Loading your receipts…</p>
@@ -425,7 +425,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         )}
       </section>
 
-      <section className="grocer-card">
+      <section className="grocer-card grocer-account-card">
         <p className="grocer-note">Signed in as {email}.</p>
         <button
           className="grocer-button grocer-button-secondary"

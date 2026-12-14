@@ -96,7 +96,7 @@ export function SpendingDashboard({
 
   if (loadError !== null) {
     return (
-      <section className="grocer-card" aria-label="Spending">
+      <section className="grocer-card grocer-dashboard" aria-label="Spending">
         <h2>Spending</h2>
         <p className="grocer-error" role="alert">
           Could not load spending: {loadError}
@@ -114,7 +114,7 @@ export function SpendingDashboard({
 
   if (lines === null || spendingByMonth === null) {
     return (
-      <section className="grocer-card" aria-label="Spending" aria-busy="true">
+      <section className="grocer-card grocer-dashboard" aria-label="Spending" aria-busy="true">
         <h2>Spending</h2>
         <p className="grocer-note">Loading your spending…</p>
       </section>
@@ -123,7 +123,7 @@ export function SpendingDashboard({
 
   if (lines.length === 0) {
     return (
-      <section className="grocer-card" aria-label="Spending">
+      <section className="grocer-card grocer-dashboard" aria-label="Spending">
         <h2>Spending</h2>
         <p className="grocer-note">
           {hasReceipts
@@ -189,103 +189,113 @@ export function SpendingDashboard({
         onChange={updateToggles}
         onClose={closeOptions}
       />
-      {!includeNonFood && (
-        <p className="grocer-dashboard-scope">
-          Food only — Household, Pet and Other are not counted.
-        </p>
-      )}
-
-      {breakdown.length === 0 ? (
-        <p className="grocer-note">
-          No {includeNonFood ? "" : "food "}spending recorded in{" "}
-          {monthLabel(inspectedMonth)}.
-        </p>
-      ) : (
-        <BreakdownBars
-          ariaLabel={`Category breakdown for ${monthLabel(inspectedMonth)}`}
-          rows={breakdown.map((row) => ({
-            label: row.category.display_name,
-            cents: row.cents,
-            percent: row.percent,
-          }))}
-        />
-      )}
-
-      {showPayerSplit && (
-        <div className="grocer-split-section">
-          <h3>Who paid</h3>
-          {payers.length === 0 ? (
-            <p className="grocer-note">Nothing to split this month.</p>
-          ) : (
-            <ul className="grocer-split-list">
-              {payers.map((payer) => (
-                <li key={payer.label} className="grocer-split-row">
-                  <span>{payer.label}</span>
-                  <span className="grocer-breakdown-value">
-                    {formatCents(payer.cents)}
-                    <span className="grocer-breakdown-percent">
-                      {formatPercent(payer.percent)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+      {/* Wide screens: categories in the main column, month chart and
+          optional splits stacked in the side column. On mobile the
+          wrappers dissolve (display: contents) and CSS order keeps
+          the original single-column sequence. */}
+      <div className="grocer-dashboard-body">
+        <div className="grocer-dashboard-main">
+          <h3 className="grocer-dashboard-main-heading">By category</h3>
+          {!includeNonFood && (
+            <p className="grocer-dashboard-scope">
+              Food only — Household, Pet and Other are not counted.
+            </p>
           )}
-        </div>
-      )}
-
-      {showLocationSplit && (
-        <div className="grocer-split-section">
-          <h3>By location</h3>
-          {locations.length === 0 ? (
-            <p className="grocer-note">No store spending this month.</p>
+          {breakdown.length === 0 ? (
+            <p className="grocer-note grocer-dashboard-empty">
+              No {includeNonFood ? "" : "food "}spending recorded in{" "}
+              {monthLabel(inspectedMonth)}.
+            </p>
           ) : (
             <BreakdownBars
-              ariaLabel={`Spend by location for ${monthLabel(inspectedMonth)}`}
-              rows={locations}
+              ariaLabel={`Category breakdown for ${monthLabel(inspectedMonth)}`}
+              rows={breakdown.map((row) => ({
+                label: row.category.display_name,
+                cents: row.cents,
+                percent: row.percent,
+              }))}
             />
           )}
         </div>
-      )}
 
-      <div className="grocer-month-chart">
-        <h3>Last {CHART_MONTHS} months</h3>
-        <div
-          className="grocer-month-bars"
-          role="group"
-          aria-label="Choose a month to inspect"
-        >
-          {months.map((month, index) => {
-            const total = monthTotals[index];
-            const selected = month === inspectedMonth;
-            return (
-              <button
-                key={month}
-                type="button"
-                className={
-                  selected
-                    ? "grocer-month-bar-button grocer-month-bar-selected"
-                    : "grocer-month-bar-button"
-                }
-                aria-pressed={selected}
-                aria-label={`Inspect ${monthLabel(month)}, total ${formatCents(total)}`}
-                onClick={() => setInspectedMonth(month)}
-              >
-                <span className="grocer-month-bar-value" aria-hidden="true">
-                  {total > 0 ? formatWholeEuros(total) : ""}
-                </span>
-                <span className="grocer-month-bar-track" aria-hidden="true">
-                  <span
-                    className="grocer-month-bar"
-                    style={{ height: `${(total / maxMonthTotal) * 100}%` }}
-                  />
-                </span>
-                <span className="grocer-month-bar-label" aria-hidden="true">
-                  {monthShortLabel(month)}
-                </span>
-              </button>
-            );
-          })}
+        <div className="grocer-dashboard-side">
+        <div className="grocer-month-chart">
+          <h3>Last {CHART_MONTHS} months</h3>
+          <div
+            className="grocer-month-bars"
+            role="group"
+            aria-label="Choose a month to inspect"
+          >
+            {months.map((month, index) => {
+              const total = monthTotals[index];
+              const selected = month === inspectedMonth;
+              return (
+                <button
+                  key={month}
+                  type="button"
+                  className={
+                    selected
+                      ? "grocer-month-bar-button grocer-month-bar-selected"
+                      : "grocer-month-bar-button"
+                  }
+                  aria-pressed={selected}
+                  aria-label={`Inspect ${monthLabel(month)}, total ${formatCents(total)}`}
+                  onClick={() => setInspectedMonth(month)}
+                >
+                  <span className="grocer-month-bar-value" aria-hidden="true">
+                    {total > 0 ? formatWholeEuros(total) : ""}
+                  </span>
+                  <span className="grocer-month-bar-track" aria-hidden="true">
+                    <span
+                      className="grocer-month-bar"
+                      style={{ height: `${(total / maxMonthTotal) * 100}%` }}
+                    />
+                  </span>
+                  <span className="grocer-month-bar-label" aria-hidden="true">
+                    {monthShortLabel(month)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {showPayerSplit && (
+          <div className="grocer-split-section">
+            <h3>Who paid</h3>
+            {payers.length === 0 ? (
+              <p className="grocer-note">Nothing to split this month.</p>
+            ) : (
+              <ul className="grocer-split-list">
+                {payers.map((payer) => (
+                  <li key={payer.label} className="grocer-split-row">
+                    <span>{payer.label}</span>
+                    <span className="grocer-breakdown-value">
+                      {formatCents(payer.cents)}
+                      <span className="grocer-breakdown-percent">
+                        {formatPercent(payer.percent)}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {showLocationSplit && (
+          <div className="grocer-split-section">
+            <h3>By location</h3>
+            {locations.length === 0 ? (
+              <p className="grocer-note">No store spending this month.</p>
+            ) : (
+              <BreakdownBars
+                ariaLabel={`Spend by location for ${monthLabel(inspectedMonth)}`}
+                rows={locations}
+              />
+            )}
+          </div>
+        )}
+
         </div>
       </div>
     </section>
