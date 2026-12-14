@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SlidersIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
+import { DisplayOptionsDrawer } from "./DisplayOptionsDrawer";
 import { formatCents } from "./receiptDraft";
 import {
   aggregateSpending,
@@ -8,6 +10,7 @@ import {
   comparisonChangeLabel,
   DASHBOARD_TOGGLES_STORAGE_KEY,
   fetchSpendingLines,
+  locationBreakdown,
   monthComparison,
   monthLabel,
   monthShortLabel,
@@ -23,9 +26,9 @@ import {
 /**
  * Grocer spending dashboard (phase 2): the inspected month's category
  * breakdown is the main view; the 6-month comparison below it is
- * secondary and doubles as the month picker. Non-food (on by
- * default) and the payer split (off by default) are toggles whose
- * states persist in localStorage for this origin.
+ * secondary and doubles as the month picker. Display options
+ * (non-food on by default; payer and location splits off) live in a
+ * drawer behind a quiet sliders button, persisted in localStorage.
  */
 
 const CHART_MONTHS = 6;
@@ -48,11 +51,18 @@ export function SpendingDashboard({
   const [toggles, setToggles] = useState<DashboardToggles>(() =>
     parseDashboardToggles(readStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY)),
   );
-  const { includeNonFood, showPayerSplit } = toggles;
+  const { includeNonFood, showPayerSplit, showLocationSplit } = toggles;
   const updateToggles = (next: DashboardToggles) => {
     setToggles(next);
     writeStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY, next);
   };
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsButtonRef = useRef<HTMLButtonElement>(null);
+  const closeOptions = useCallback(() => {
+    setOptionsOpen(false);
+    // Return focus to the button that opened the drawer.
+    optionsButtonRef.current?.focus();
+  }, []);
   const months = useMemo(() => recentMonthKeys(new Date(), CHART_MONTHS), []);
   const [inspectedMonth, setInspectedMonth] = useState<MonthKey>(
     months[months.length - 1],
@@ -134,11 +144,11 @@ export function SpendingDashboard({
   );
   const breakdown = categoryBreakdown(inspected, categories);
   const payers = payerBreakdown(inspected);
+  const locations = locationBreakdown(inspected);
   const monthTotals = months.map(
     (month) => spendingByMonth.get(month)?.totalCents ?? 0,
   );
   const maxMonthTotal = Math.max(...monthTotals, 1);
-  const maxCategoryCents = Math.max(...breakdown.map((row) => row.cents), 1);
 
   return (
     <section className="grocer-card grocer-dashboard" aria-label="Spending">
@@ -158,24 +168,24 @@ export function SpendingDashboard({
             {comparisonChangeLabel(comparison)}
           </span>
         </div>
+        <button
+          ref={optionsButtonRef}
+          type="button"
+          className="grocer-options-button"
+          aria-label="Display options"
+          aria-haspopup="dialog"
+          aria-expanded={optionsOpen}
+          onClick={() => setOptionsOpen(true)}
+        >
+          <SlidersIcon />
+        </button>
       </div>
-
-      <div className="grocer-dashboard-toggles">
-        <TogglePill
-          label="Include non-food"
-          pressed={includeNonFood}
-          onToggle={() =>
-            updateToggles({ ...toggles, includeNonFood: !includeNonFood })
-          }
-        />
-        <TogglePill
-          label="Payer split"
-          pressed={showPayerSplit}
-          onToggle={() =>
-            updateToggles({ ...toggles, showPayerSplit: !showPayerSplit })
-          }
-        />
-      </div>
+      <DisplayOptionsDrawer
+        open={optionsOpen}
+        toggles={toggles}
+        onChange={updateToggles}
+        onClose={closeOptions}
+      />
       {!includeNonFood && (
         <p className="grocer-dashboard-scope">
           Food only — Household, Pet and Other are not counted.
@@ -188,43 +198,25 @@ export function SpendingDashboard({
           {monthLabel(inspectedMonth)}.
         </p>
       ) : (
-        <ul
-          className="grocer-breakdown"
-          aria-label={`Category breakdown for ${monthLabel(inspectedMonth)}`}
-        >
-          {breakdown.map((row) => (
-            <li key={row.category.id} className="grocer-breakdown-row">
-              <span className="grocer-breakdown-name">
-                {row.category.display_name}
-              </span>
-              <span className="grocer-breakdown-value">
-                {formatCents(row.cents)}
-                <span className="grocer-breakdown-percent">
-                  {formatPercent(row.percent)}
-                </span>
-              </span>
-              <span className="grocer-breakdown-track" aria-hidden="true">
-                <span
-                  className="grocer-breakdown-bar"
-                  style={{
-                    width: `${(row.cents / maxCategoryCents) * 100}%`,
-                  }}
-                />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <BreakdownBars
+          ariaLabel={`Category breakdown for ${monthLabel(inspectedMonth)}`}
+          rows={breakdown.map((row) => ({
+            label: row.category.display_name,
+            cents: row.cents,
+            percent: row.percent,
+          }))}
+        />
       )}
 
       {showPayerSplit && (
-        <div className="grocer-payer-split">
+        <div className="grocer-split-section">
           <h3>Who paid</h3>
           {payers.length === 0 ? (
             <p className="grocer-note">Nothing to split this month.</p>
           ) : (
-            <ul className="grocer-payer-list">
+            <ul className="grocer-split-list">
               {payers.map((payer) => (
-                <li key={payer.label} className="grocer-payer-row">
+                <li key={payer.label} className="grocer-split-row">
                   <span>{payer.label}</span>
                   <span className="grocer-breakdown-value">
                     {formatCents(payer.cents)}
@@ -235,6 +227,20 @@ export function SpendingDashboard({
                 </li>
               ))}
             </ul>
+          )}
+        </div>
+      )}
+
+      {showLocationSplit && (
+        <div className="grocer-split-section">
+          <h3>By location</h3>
+          {locations.length === 0 ? (
+            <p className="grocer-note">No store spending this month.</p>
+          ) : (
+            <BreakdownBars
+              ariaLabel={`Spend by location for ${monthLabel(inspectedMonth)}`}
+              rows={locations}
+            />
           )}
         </div>
       )}
@@ -283,29 +289,35 @@ export function SpendingDashboard({
   );
 }
 
-/** Small on/off pill for dashboard options. */
-function TogglePill({
-  label,
-  pressed,
-  onToggle,
+/** Horizontal € + % bars, biggest first (categories, locations). */
+function BreakdownBars({
+  ariaLabel,
+  rows,
 }: {
-  label: string;
-  pressed: boolean;
-  onToggle: () => void;
+  ariaLabel: string;
+  rows: Array<{ label: string; cents: number; percent: number }>;
 }) {
+  const maxCents = Math.max(...rows.map((row) => row.cents), 1);
   return (
-    <button
-      type="button"
-      className={
-        pressed
-          ? "grocer-toggle-pill grocer-toggle-pill-on"
-          : "grocer-toggle-pill"
-      }
-      aria-pressed={pressed}
-      onClick={onToggle}
-    >
-      {label}
-    </button>
+    <ul className="grocer-breakdown" aria-label={ariaLabel}>
+      {rows.map((row) => (
+        <li key={row.label} className="grocer-breakdown-row">
+          <span className="grocer-breakdown-name">{row.label}</span>
+          <span className="grocer-breakdown-value">
+            {formatCents(row.cents)}
+            <span className="grocer-breakdown-percent">
+              {formatPercent(row.percent)}
+            </span>
+          </span>
+          <span className="grocer-breakdown-track" aria-hidden="true">
+            <span
+              className="grocer-breakdown-bar"
+              style={{ width: `${(row.cents / maxCents) * 100}%` }}
+            />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

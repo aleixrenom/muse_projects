@@ -26,6 +26,10 @@ export interface SpendingLine {
   memberLast4: string | null;
   /** Optional human payer name, when set. */
   payerLabel: string | null;
+  /** Store chain, e.g. "S-market"; null only if the data lacks it. */
+  storeChain: string | null;
+  /** Store location, e.g. "Kontula", when recorded. */
+  storeLocation: string | null;
 }
 
 /** Month identifier "YYYY-MM" in local time. */
@@ -39,6 +43,8 @@ export interface MonthSpending {
   byCategory: Map<string, number>;
   /** Payer display label to cents. */
   byPayer: Map<string, number>;
+  /** Store display label ("Chain Location") to cents. */
+  byLocation: Map<string, number>;
 }
 
 const MONTH_NAMES = [
@@ -55,15 +61,17 @@ const MONTH_SHORT_NAMES = [
 export interface DashboardToggles {
   includeNonFood: boolean;
   showPayerSplit: boolean;
+  showLocationSplit: boolean;
 }
 
 /** localStorage key for the dashboard toggles. */
 export const DASHBOARD_TOGGLES_STORAGE_KEY = "grocer:dashboard-toggles:v1";
 
-/** Toggle defaults: non-food counted in, payer split hidden. */
+/** Toggle defaults: non-food counted in, both splits hidden. */
 export const DEFAULT_DASHBOARD_TOGGLES: DashboardToggles = {
   includeNonFood: true,
   showPayerSplit: false,
+  showLocationSplit: false,
 };
 
 /**
@@ -85,6 +93,11 @@ export function parseDashboardToggles(value: unknown): DashboardToggles {
       typeof record.showPayerSplit === "boolean"
         ? record.showPayerSplit
         : DEFAULT_DASHBOARD_TOGGLES.showPayerSplit,
+    // Absent in values stored before this toggle existed: default off.
+    showLocationSplit:
+      typeof record.showLocationSplit === "boolean"
+        ? record.showLocationSplit
+        : DEFAULT_DASHBOARD_TOGGLES.showLocationSplit,
   };
 }
 
@@ -143,6 +156,20 @@ export function payerDisplayLabel(line: SpendingLine): string {
 }
 
 /**
+ * Display label for where a line was bought: "S-market Kontula",
+ * the chain alone when no location is recorded, or "Unknown store"
+ * when neither is.
+ */
+export function storeDisplayLabel(line: SpendingLine): string {
+  const chain = line.storeChain?.trim() ?? "";
+  const location = line.storeLocation?.trim() ?? "";
+  if (chain !== "" && location !== "") return `${chain} ${location}`;
+  if (chain !== "") return chain;
+  if (location !== "") return location;
+  return "Unknown store";
+}
+
+/**
  * The category a line counts under, or null when the non-food toggle
  * excludes it. Uncategorised or unknown-category lines land in Other.
  */
@@ -161,10 +188,11 @@ function countedCategory(
 }
 
 /**
- * Aggregates lines into per-month totals, category breakdowns and
- * payer splits. Non-food categories (Household/Pet/Other) are left
- * out unless `includeNonFood` is set; payer totals follow the same
- * rule so every number on the dashboard agrees.
+ * Aggregates lines into per-month totals, category breakdowns,
+ * payer splits and store totals. Non-food categories
+ * (Household/Pet/Other) are left out unless `includeNonFood` is
+ * set; payer and store totals follow the same rule so every number
+ * on the dashboard agrees.
  */
 export function aggregateSpending(
   lines: SpendingLine[],
@@ -188,6 +216,7 @@ export function aggregateSpending(
         totalCents: 0,
         byCategory: new Map(),
         byPayer: new Map(),
+        byLocation: new Map(),
       };
       months.set(key, month);
     }
@@ -200,6 +229,11 @@ export function aggregateSpending(
     month.byPayer.set(
       payer,
       (month.byPayer.get(payer) ?? 0) + line.lineTotalCents,
+    );
+    const store = storeDisplayLabel(line);
+    month.byLocation.set(
+      store,
+      (month.byLocation.get(store) ?? 0) + line.lineTotalCents,
     );
   }
   return months;
@@ -325,12 +359,23 @@ export function categoryBreakdown(
     .sort((a, b) => b.cents - a.cents);
 }
 
-/** Payer rows for a month, biggest first. */
-export function payerBreakdown(
+/** One labelled row of a split (payer or store), biggest first. */
+export interface LabelSpend {
+  label: string;
+  cents: number;
+  /** Share of the month total, 0–100. */
+  percent: number;
+}
+
+/** Sorted rows from a label-to-cents map for a month. */
+function labelBreakdown(
   month: MonthSpending | undefined,
-): Array<{ label: string; cents: number; percent: number }> {
-  if (month === undefined || month.totalCents <= 0) return [];
-  return [...month.byPayer.entries()]
+  byLabel: Map<string, number> | undefined,
+): LabelSpend[] {
+  if (month === undefined || month.totalCents <= 0 || byLabel === undefined) {
+    return [];
+  }
+  return [...byLabel.entries()]
     .filter(([, cents]) => cents > 0)
     .map(([label, cents]) => ({
       label,
@@ -340,6 +385,20 @@ export function payerBreakdown(
     .sort((a, b) => b.cents - a.cents);
 }
 
+/** Payer rows for a month, biggest first. */
+export function payerBreakdown(
+  month: MonthSpending | undefined,
+): LabelSpend[] {
+  return labelBreakdown(month, month?.byPayer);
+}
+
+/** Store rows for a month, biggest first. */
+export function locationBreakdown(
+  month: MonthSpending | undefined,
+): LabelSpend[] {
+  return labelBreakdown(month, month?.byLocation);
+}
+
 /** Shape of one joined receipt_items row from PostgREST. */
 interface SpendingLineRow {
   line_total_cents: number;
@@ -347,6 +406,8 @@ interface SpendingLineRow {
     purchased_at: string;
     member_last4: string | null;
     payer_label: string | null;
+    chain: string | null;
+    location: string | null;
   } | null;
   products: { category_id: string | null } | null;
 }
@@ -355,7 +416,7 @@ const PAGE_SIZE = 1000;
 
 /**
  * Fetches spending lines for receipts purchased at or after
- * `sinceIso`, joined with receipt date/payer and product category.
+ * `sinceIso`, joined with receipt date/payer/store and category.
  * Pages through PostgREST's row cap instead of silently truncating.
  */
 export async function fetchSpendingLines(
@@ -367,7 +428,7 @@ export async function fetchSpendingLines(
     const { data, error } = await supabase
       .from("receipt_items")
       .select(
-        "line_total_cents, receipts!inner(purchased_at, member_last4, payer_label), products(category_id)",
+        "line_total_cents, receipts!inner(purchased_at, member_last4, payer_label, chain, location), products(category_id)",
       )
       .gte("receipts.purchased_at", sinceIso)
       .order("id", { ascending: true })
@@ -382,6 +443,8 @@ export async function fetchSpendingLines(
         categoryId: row.products?.category_id ?? null,
         memberLast4: row.receipts.member_last4,
         payerLabel: row.receipts.payer_label,
+        storeChain: row.receipts.chain,
+        storeLocation: row.receipts.location,
       });
     }
     if (rows.length < PAGE_SIZE) return lines;
