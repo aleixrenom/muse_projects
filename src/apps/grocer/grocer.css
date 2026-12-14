@@ -617,7 +617,7 @@ select.grocer-input {
 }
 
 /* Quiet borderless buttons under the header, between the total
-   and the bars: category examples at the far left, display
+   and the bars: top products at the far left, display
    options at the far right. Their panels (modal, drawer) hold the
    detail so the card stays clean. */
 .grocer-options-row {
@@ -651,7 +651,7 @@ select.grocer-input {
 }
 
 /* Mirror of the display-options button: icon before the label. */
-.grocer-examples-button {
+.grocer-top-products-button {
   padding: 8px 10px 8px 4px;
   white-space: nowrap;
 }
@@ -753,9 +753,9 @@ select.grocer-input {
   transform: scale(0.88) rotate(90deg);
 }
 
-/* Category-examples modal: centred, fully opaque like the drawer,
+/* Top-products modal: centred, fully opaque like the drawer,
    content scrolling inside so every category fits small screens. */
-.grocer-examples-modal {
+.grocer-top-products-modal {
   position: fixed;
   z-index: 60;
   left: 50%;
@@ -778,13 +778,13 @@ select.grocer-input {
   transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.grocer-examples-modal.show {
+.grocer-top-products-modal.show {
   opacity: 1;
   pointer-events: auto;
   transform: translate(-50%, -50%) scale(1);
 }
 
-.grocer-examples-month {
+.grocer-top-products-month {
   display: block;
   margin-top: 5px;
   color: var(--ink-soft);
@@ -794,21 +794,21 @@ select.grocer-input {
   text-transform: none;
 }
 
-.grocer-examples-scroll {
+.grocer-top-products-scroll {
   overflow-y: auto;
   min-height: 0;
   padding-right: 2px;
 }
 
-.grocer-examples-group {
+.grocer-top-products-group {
   margin-top: 16px;
 }
 
-.grocer-examples-group:first-child {
+.grocer-top-products-group:first-child {
   margin-top: 2px;
 }
 
-.grocer-examples-group h3 {
+.grocer-top-products-group h3 {
   margin: 0 0 4px;
   font-size: 0.8rem;
   font-weight: 800;
@@ -817,12 +817,12 @@ select.grocer-input {
   color: var(--ink-soft);
 }
 
-/* Table-like rows: ×N | item | last bought | average price. The
+/* Table-like rows: ×N | item | average price | last bought. The
    item column takes the slack and wraps, so all four columns fit
    a narrow phone without horizontal scrolling. */
-.grocer-examples-row {
+.grocer-top-products-row {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 3.9rem 4.9rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 4.9rem 3.9rem;
   align-items: baseline;
   gap: 10px;
   padding: 7px 2px;
@@ -830,13 +830,13 @@ select.grocer-input {
   font-variant-numeric: tabular-nums;
 }
 
-.grocer-examples-group .grocer-examples-row:last-child {
+.grocer-top-products-group .grocer-top-products-row:last-child {
   border-bottom: 0;
 }
 
 /* One column-header row for the whole table, stuck to the top of
    the scroll area while category groups pass under it. */
-.grocer-examples-head {
+.grocer-top-products-head {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -850,30 +850,30 @@ select.grocer-input {
   text-transform: uppercase;
 }
 
-.grocer-examples-name {
+.grocer-top-products-name {
   min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.grocer-examples-count {
+.grocer-top-products-count {
   font-weight: 800;
 }
 
-.grocer-examples-num {
+.grocer-top-products-num {
   color: var(--ink-soft);
   font-size: 0.88rem;
   text-align: right;
   white-space: nowrap;
 }
 
-.grocer-examples-head .grocer-examples-num {
+.grocer-top-products-head .grocer-top-products-num {
   font-size: inherit;
 }
 
 @media (max-width: 420px) {
-  .grocer-examples-row {
-    grid-template-columns: 1.8rem minmax(0, 1fr) 3.6rem 4.6rem;
+  .grocer-top-products-row {
+    grid-template-columns: 1.8rem minmax(0, 1fr) 4.6rem 3.6rem;
     gap: 7px;
     font-size: 0.92rem;
   }
@@ -1381,7 +1381,7 @@ select.grocer-input {
 }
 
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
-  .grocer-examples-modal {
+  .grocer-top-products-modal {
   border-radius: 14px;
 }
 
@@ -1429,14 +1429,14 @@ select.grocer-input {
   letter-spacing: 0.05em;
 }
 
-:root[data-workshop-theme="paper"] .grocer-examples-modal {
+:root[data-workshop-theme="paper"] .grocer-top-products-modal {
   background: var(--paper-page);
   background-attachment: fixed;
   border: 3px double #c9ad6a;
   border-radius: 4px;
 }
 
-:root[data-workshop-theme="paper"] .grocer-examples-group h3 {
+:root[data-workshop-theme="paper"] .grocer-top-products-group h3 {
   color: #58180d;
 }
 
@@ -1453,7 +1453,7 @@ select.grocer-input {
   background: var(--wood-page);
 }
 
-:root[data-workshop-theme="cozy-wood"] .grocer-examples-modal {
+:root[data-workshop-theme="cozy-wood"] .grocer-top-products-modal {
   background: var(--wood-page);
 }
 
@@ -1491,7 +1491,7 @@ select.grocer-input {
   text-transform: uppercase;
 }
 
-:root[data-workshop-theme="starship"] .grocer-examples-modal {
+:root[data-workshop-theme="starship"] .grocer-top-products-modal {
   background: var(--holo-page);
   background-size: var(--holo-page-size);
   border: 1px solid rgba(0, 217, 255, 0.4);

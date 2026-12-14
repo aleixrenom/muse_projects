@@ -9,14 +9,14 @@ import {
 import { ListIcon, SlidersIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
-import { CategoryExamplesModal } from "./CategoryExamplesModal";
+import { TopProductsModal } from "./CategoryExamplesModal";
 import { DisplayOptionsDrawer } from "./DisplayOptionsDrawer";
 import { FALLBACK_CATEGORIES } from "./grocerData";
 import { formatCents } from "./receiptDraft";
 import {
   aggregateSpending,
   categoryBreakdown,
-  categoryExamples,
+  topProducts,
   comparisonChangeLabel,
   DASHBOARD_TOGGLES_STORAGE_KEY,
   fetchSpendingLines,
@@ -40,7 +40,7 @@ import {
  * (non-food on by default; payer and location splits off) live in a
  * drawer behind a quiet borderless button under the header,
  * persisted in localStorage; opposite it, a matching button opens
- * the category-examples modal for the inspected month.
+ * the top-products modal for the inspected month.
  */
 
 const CHART_MONTHS = 6;
@@ -76,11 +76,11 @@ export function SpendingDashboard({
     // Return focus to the button that opened the drawer.
     optionsButtonRef.current?.focus();
   }, []);
-  const [examplesOpen, setExamplesOpen] = useState(false);
-  const examplesButtonRef = useRef<HTMLButtonElement>(null);
-  const closeExamples = useCallback(() => {
-    setExamplesOpen(false);
-    examplesButtonRef.current?.focus();
+  const [topProductsOpen, setTopProductsOpen] = useState(false);
+  const topProductsButtonRef = useRef<HTMLButtonElement>(null);
+  const closeTopProducts = useCallback(() => {
+    setTopProductsOpen(false);
+    topProductsButtonRef.current?.focus();
   }, []);
   const months = useMemo(() => recentMonthKeys(new Date(), CHART_MONTHS), []);
   const [inspectedMonth, setInspectedMonth] = useState<MonthKey>(
@@ -161,7 +161,7 @@ export function SpendingDashboard({
     new Date(),
   );
   const breakdown = categoryBreakdown(inspected, effectiveCategories, includeNonFood);
-  const examples = categoryExamples(
+  const groups = topProducts(
     lines,
     effectiveCategories,
     includeNonFood,
@@ -196,15 +196,15 @@ export function SpendingDashboard({
       </div>
       <div className="grocer-options-row">
         <button
-          ref={examplesButtonRef}
+          ref={topProductsButtonRef}
           type="button"
-          className="grocer-options-button grocer-examples-button"
+          className="grocer-options-button grocer-top-products-button"
           aria-haspopup="dialog"
-          aria-expanded={examplesOpen}
-          onClick={() => setExamplesOpen(true)}
+          aria-expanded={topProductsOpen}
+          onClick={() => setTopProductsOpen(true)}
         >
           <ListIcon />
-          Category examples
+          Top products
         </button>
         <button
           ref={optionsButtonRef}
@@ -224,11 +224,11 @@ export function SpendingDashboard({
         onChange={updateToggles}
         onClose={closeOptions}
       />
-      <CategoryExamplesModal
-        open={examplesOpen}
+      <TopProductsModal
+        open={topProductsOpen}
         monthLabel={monthLabel(inspectedMonth)}
-        examples={examples}
-        onClose={closeExamples}
+        groups={groups}
+        onClose={closeTopProducts}
       />
       {/* Wide screens: categories in the main column, the month
           chart stretched full-height in the side column. Optional

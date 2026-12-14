@@ -548,8 +548,8 @@ export function locationBreakdown(
   return labelBreakdown(month, month?.byLocation);
 }
 
-/** One example item within a category. */
-export interface CategoryExampleItem {
+/** One top product within a category. */
+export interface TopProductItem {
   name: string;
   /** Distinct receipts the item was bought on in the month. */
   purchaseCount: number;
@@ -564,30 +564,31 @@ export interface CategoryExampleItem {
   averagePriceCents: number;
 }
 
-/** Example items for one category, most purchased first. */
-export interface CategoryExamples {
+/** Top products for one category, priciest on average first. */
+export interface TopProducts {
   category: CategoryRow;
-  items: CategoryExampleItem[];
+  items: TopProductItem[];
 }
 
 /**
- * Top items actually bought in a month, per category: ranked by
- * purchase occasions (distinct receipts — the same product on two
- * lines of one receipt, e.g. full-price plus discounted, is one
- * occasion), ties broken by most recently purchased, then name.
- * When everything was bought once this is simply the most recent
- * items. Categories come back in canonical order, only those with
- * items; non-food categories are omitted while the toggle excludes
- * them, matching what the totals count. Uncategorised lines group
- * under Other by their printed name.
+ * Top products actually bought in a month, per category: the most
+ * expensive on average — ranked by average price paid per purchase
+ * occasion descending (occasions are distinct receipts — the same
+ * product on two lines of one receipt, e.g. full-price plus
+ * discounted, is one occasion, its lines summed), ties broken by
+ * most recently purchased, then name. Categories come back in
+ * canonical order, only those with items; non-food categories are
+ * omitted while the toggle excludes them, matching what the totals
+ * count. Uncategorised lines group under Other by their printed
+ * name.
  */
-export function categoryExamples(
+export function topProducts(
   lines: SpendingLine[],
   categories: CategoryRow[],
   includeNonFood: boolean,
   month: MonthKey,
   limit = 5,
-): CategoryExamples[] {
+): TopProducts[] {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
   interface ItemGroup {
     name: string;
@@ -638,11 +639,11 @@ export function categoryExamples(
 
   return [...categories]
     .sort((a, b) => a.sort_order - b.sort_order)
-    .flatMap((category): CategoryExamples[] => {
+    .flatMap((category): TopProducts[] => {
       const groups = groupsByCategory.get(category.id);
       if (groups === undefined || groups.size === 0) return [];
       const items = [...groups.values()]
-        .map((group): CategoryExampleItem => ({
+        .map((group): TopProductItem => ({
           name: group.name,
           purchaseCount: group.receiptIds.size,
           lastPurchasedAt: group.lastPurchasedAt,
@@ -652,7 +653,7 @@ export function categoryExamples(
         }))
         .sort(
           (a, b) =>
-            b.purchaseCount - a.purchaseCount ||
+            b.averagePriceCents - a.averagePriceCents ||
             b.lastPurchasedAt.localeCompare(a.lastPurchasedAt) ||
             a.name.localeCompare(b.name),
         )
@@ -685,7 +686,7 @@ const PAGE_SIZE = 1000;
 /**
  * Fetches spending lines for receipts purchased at or after
  * `sinceIso`, joined with receipt date/payer/store and the product
- * (name and category, for the breakdown and category examples).
+ * (name and category, for the breakdown and top products).
  * Pages through PostgREST's row cap instead of silently truncating.
  */
 export async function fetchSpendingLines(

@@ -2,30 +2,30 @@ import { useEffect, useRef, useState } from "react";
 import { CloseIcon } from "../../shared/components/icons";
 import { IconButton } from "../../shared/components/IconButton";
 import { formatCents } from "./receiptDraft";
-import type { CategoryExamples } from "./spendingData";
+import type { TopProducts } from "./spendingData";
 
 /**
- * Category examples: the most purchased items per category in the
- * inspected month, in a centred opaque modal (same dismiss pattern
+ * Top products: the most expensive items on average per category
+ * in the inspected month, in a centred opaque modal (same dismiss pattern
  * as the display-options drawer: backdrop tap / close button /
  * Escape, focus returns to the opening button). Content scrolls
  * inside the modal so long category lists fit small screens.
  */
 
-interface CategoryExamplesModalProps {
+interface TopProductsModalProps {
   open: boolean;
-  /** "December 2026" — the inspected month the examples cover. */
+  /** "December 2026" — the inspected month the products cover. */
   monthLabel: string;
-  examples: CategoryExamples[];
+  groups: TopProducts[];
   onClose: () => void;
 }
 
-export function CategoryExamplesModal({
+export function TopProductsModal({
   open,
   monthLabel,
-  examples,
+  groups,
   onClose,
-}: CategoryExamplesModalProps) {
+}: TopProductsModalProps) {
   // The modal stays mounted while it fades out, then unmounts.
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
@@ -71,62 +71,62 @@ export function CategoryExamplesModal({
         aria-hidden="true"
       />
       <div
-        className={`grocer-examples-modal${shown ? " show" : ""}`}
+        className={`grocer-top-products-modal${shown ? " show" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="grocer-examples-title"
+        aria-labelledby="grocer-top-products-title"
       >
         <div className="grocer-options-head">
-          <h2 id="grocer-examples-title">
-            Category examples
-            <span className="grocer-examples-month">{monthLabel}</span>
+          <h2 id="grocer-top-products-title">
+            Top products
+            <span className="grocer-top-products-month">{monthLabel}</span>
           </h2>
           <IconButton
             ref={closeButtonRef}
-            label="Close category examples"
+            label="Close top products"
             className="grocer-options-close"
             onClick={onClose}
           >
             <CloseIcon />
           </IconButton>
         </div>
-        <div className="grocer-examples-scroll">
-          {examples.length === 0 ? (
+        <div className="grocer-top-products-scroll">
+          {groups.length === 0 ? (
             <p className="grocer-note">
               Nothing bought in {monthLabel} yet, so there are no
-              examples to show.
+              products to show.
             </p>
           ) : (
             <div
-              className="grocer-examples-table"
+              className="grocer-top-products-table"
               role="table"
-              aria-label={`Top items per category in ${monthLabel}`}
+              aria-label={`Most expensive products per category in ${monthLabel}`}
             >
-              <div className="grocer-examples-row grocer-examples-head" role="row">
+              <div className="grocer-top-products-row grocer-top-products-head" role="row">
                 <span role="columnheader" aria-label="Times bought">
                   ×
                 </span>
                 <span role="columnheader">Item</span>
                 <span
                   role="columnheader"
-                  className="grocer-examples-num"
-                  aria-label="Last bought"
-                >
-                  Last
-                </span>
-                <span
-                  role="columnheader"
-                  className="grocer-examples-num"
+                  className="grocer-top-products-num"
                   title="Average paid per purchase"
                   aria-label="Average price paid per purchase"
                 >
                   Avg price
                 </span>
+                <span
+                  role="columnheader"
+                  className="grocer-top-products-num"
+                  aria-label="Last bought"
+                >
+                  Last
+                </span>
               </div>
-              {examples.map(({ category, items }) => (
+              {groups.map(({ category, items }) => (
                 <section
                   key={category.id}
-                  className="grocer-examples-group"
+                  className="grocer-top-products-group"
                   role="rowgroup"
                   aria-label={category.display_name}
                 >
@@ -134,20 +134,20 @@ export function CategoryExamplesModal({
                   {items.map((item) => (
                     <div
                       key={item.name}
-                      className="grocer-examples-row"
+                      className="grocer-top-products-row"
                       role="row"
                     >
-                      <span className="grocer-examples-count" role="cell">
+                      <span className="grocer-top-products-count" role="cell">
                         ×{item.purchaseCount}
                       </span>
-                      <span className="grocer-examples-name" role="cell">
+                      <span className="grocer-top-products-name" role="cell">
                         {item.name}
                       </span>
-                      <span className="grocer-examples-num" role="cell">
-                        {formatBoughtDate(item.lastPurchasedAt)}
-                      </span>
-                      <span className="grocer-examples-num" role="cell">
+                      <span className="grocer-top-products-num" role="cell">
                         {formatCents(item.averagePriceCents)}
+                      </span>
+                      <span className="grocer-top-products-num" role="cell">
+                        {formatBoughtDate(item.lastPurchasedAt)}
                       </span>
                     </div>
                   ))}
