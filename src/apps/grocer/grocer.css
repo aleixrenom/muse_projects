@@ -868,14 +868,25 @@ select.grocer-input {
   font-weight: 700;
 }
 
-/* Optional splits sit apart from the category bars above them. */
-.grocer-split-section {
-  margin-top: 16px;
-  border-top: 1px solid var(--panel-border);
-  padding-top: 16px;
+/* Optional splits are their own cards below the Spending box, so
+   their height can never move the month buttons. Stacked on
+   mobile; two narrower cards share a row from tablet up (a lone
+   card keeps half width rather than stretching full). */
+.grocer-split-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
 }
 
-.grocer-split-section h3,
+.grocer-split-card {
+  gap: 8px;
+}
+
+.grocer-split-card h2 {
+  font-size: 1.2rem;
+}
+
 .grocer-month-chart h3 {
   margin: 0 0 8px;
   font-size: 0.95rem;
@@ -912,6 +923,8 @@ select.grocer-input {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 6px;
+  /* Headroom for the tallest bar's value label above the track. */
+  padding-top: 20px;
 }
 
 .grocer-month-bar-button {
@@ -940,28 +953,37 @@ select.grocer-input {
   font-weight: 800;
 }
 
-.grocer-month-bar-value {
-  min-height: 1.05em;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .grocer-month-bar-track {
-  display: flex;
-  align-items: flex-end;
+  position: relative;
+  display: block;
   width: 100%;
   max-width: 34px;
   height: 64px;
   border-radius: 6px;
   background: var(--well);
-  overflow: hidden;
+}
+
+/* Value label floats just above its bar's end, however tall the
+   chart is stretched. */
+.grocer-month-bar-value {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--month-bar-height, 0%) + 4px);
+  transform: translateX(-50%);
+  font-size: 0.78rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .grocer-month-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: block;
-  width: 100%;
-  min-height: 0;
+  height: var(--month-bar-height, 0%);
+  border-radius: 6px;
   background: var(--app-accent-soft);
   transition: height 0.3s ease;
 }
@@ -975,8 +997,8 @@ select.grocer-input {
 }
 
 /* Dashboard body: single column on mobile. The main/side wrappers
-   dissolve and order restores the original sequence (categories,
-   splits, month chart last); wide screens turn them into columns. */
+   dissolve and order keeps categories first, month chart last;
+   wide screens turn them into columns. */
 .grocer-dashboard-body {
   display: flex;
   flex-direction: column;
@@ -996,18 +1018,15 @@ select.grocer-input {
   order: 2;
 }
 
-.grocer-split-section {
-  order: 3;
-}
-
 .grocer-month-chart {
-  order: 4;
+  order: 3;
 }
 
 /* ---------- Wide screens: home + dashboard ----------
    Tablet: a modestly wider single column. Desktop: the dashboard
-   becomes two columns — category breakdown as the main data, month
-   chart and optional splits stacked in a quieter side column —
+   becomes two columns — category breakdown as the main data, a
+   full-height month chart in the side column, optional splits as
+   their own cards below —
    while Receipts/account become wide strips below/above it.
    Only applies when the dashboard is present, so sign-in, loading
    and review keep their narrower layouts. */
@@ -1022,6 +1041,10 @@ select.grocer-input {
 
   .grocer-month-bar-track {
     height: 84px;
+  }
+
+  .grocer-split-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Header labels fit on one line from here up. */
@@ -1080,7 +1103,8 @@ select.grocer-input {
   .grocer-dashboard-body {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
+    /* Stretch: the side column matches the category column. */
+    align-items: stretch;
   }
 
   .grocer-dashboard-main,
@@ -1102,7 +1126,6 @@ select.grocer-input {
 
   /* Section headings: small, soft, uppercase — data does the talking. */
   .grocer-dashboard-main-heading,
-  .grocer-split-section h3,
   .grocer-month-chart h3 {
     display: block;
     margin: 0;
@@ -1134,21 +1157,33 @@ select.grocer-input {
     display: block;
   }
 
-  /* Side column: month chart first, no divider above it; optional
-     splits keep their divider. A taller chart fills the column
-     when both splits are off. */
+  /* Side column: the month chart stretches the full height of the
+     category column, so the space is chart, not whitespace. Bars
+     grow to fill; baselines and month labels sit at the bottom,
+     level with the last category row. */
   .grocer-month-chart {
     border-top: 0;
     padding-top: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
   .grocer-month-bars {
+    flex: 1;
     gap: 8px;
     margin-top: 4px;
+    padding-top: 24px;
+  }
+
+  .grocer-month-bar-button {
+    min-height: 0;
   }
 
   .grocer-month-bar-track {
-    height: 118px;
+    flex: 1;
+    height: auto;
+    min-height: 118px;
     max-width: 46px;
   }
 
@@ -1156,8 +1191,12 @@ select.grocer-input {
     font-size: 0.84rem;
   }
 
-  .grocer-split-section {
-    margin-top: 10px;
+  .grocer-split-cards {
+    gap: 20px;
+  }
+
+  .grocer-split-card {
+    padding: 24px 28px;
   }
 
   .grocer-dashboard .grocer-note {

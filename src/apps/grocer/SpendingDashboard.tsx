@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { SlidersIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
@@ -153,6 +160,7 @@ export function SpendingDashboard({
   const maxMonthTotal = Math.max(...monthTotals, 1);
 
   return (
+    <>
     <section className="grocer-card grocer-dashboard" aria-label="Spending">
       <div className="grocer-dashboard-header">
         <div>
@@ -190,10 +198,12 @@ export function SpendingDashboard({
         onChange={updateToggles}
         onClose={closeOptions}
       />
-      {/* Wide screens: categories in the main column, month chart and
-          optional splits stacked in the side column. On mobile the
-          wrappers dissolve (display: contents) and CSS order keeps
-          the original single-column sequence. */}
+      {/* Wide screens: categories in the main column, the month
+          chart stretched full-height in the side column. Optional
+          splits are separate cards below, so their height can never
+          move the month buttons. On mobile the wrappers dissolve
+          (display: contents) and CSS order keeps categories first,
+          month chart last. */}
       <div className="grocer-dashboard-body">
         <div className="grocer-dashboard-main">
           <h3 className="grocer-dashboard-main-heading">By category</h3>
@@ -244,14 +254,19 @@ export function SpendingDashboard({
                   aria-label={`Inspect ${monthLabel(month)}, total ${formatCents(total)}`}
                   onClick={() => setInspectedMonth(month)}
                 >
-                  <span className="grocer-month-bar-value" aria-hidden="true">
-                    {total > 0 ? formatWholeEuros(total) : ""}
-                  </span>
-                  <span className="grocer-month-bar-track" aria-hidden="true">
-                    <span
-                      className="grocer-month-bar"
-                      style={{ height: `${(total / maxMonthTotal) * 100}%` }}
-                    />
+                  <span
+                    className="grocer-month-bar-track"
+                    aria-hidden="true"
+                    style={
+                      {
+                        "--month-bar-height": `${(total / maxMonthTotal) * 100}%`,
+                      } as CSSProperties
+                    }
+                  >
+                    <span className="grocer-month-bar-value">
+                      {total > 0 ? formatWholeEuros(total) : ""}
+                    </span>
+                    <span className="grocer-month-bar" />
                   </span>
                   <span className="grocer-month-bar-label" aria-hidden="true">
                     {monthShortLabel(month)}
@@ -261,9 +276,15 @@ export function SpendingDashboard({
             })}
           </div>
         </div>
+        </div>
+      </div>
+    </section>
+
+    {(showPayerSplit || showLocationSplit) && (
+      <div className="grocer-split-cards">
         {showPayerSplit && (
-          <div className="grocer-split-section">
-            <h3>Who paid</h3>
+          <section className="grocer-card grocer-split-card" aria-label="Who paid">
+            <h2>Who paid</h2>
             {payers.length === 0 ? (
               <p className="grocer-note">Nothing to split this month.</p>
             ) : (
@@ -281,12 +302,12 @@ export function SpendingDashboard({
                 ))}
               </ul>
             )}
-          </div>
+          </section>
         )}
 
         {showLocationSplit && (
-          <div className="grocer-split-section">
-            <h3>By location</h3>
+          <section className="grocer-card grocer-split-card" aria-label="By location">
+            <h2>By location</h2>
             {locations.length === 0 ? (
               <p className="grocer-note">No store spending this month.</p>
             ) : (
@@ -295,12 +316,11 @@ export function SpendingDashboard({
                 rows={locations}
               />
             )}
-          </div>
+          </section>
         )}
-
-        </div>
       </div>
-    </section>
+    )}
+    </>
   );
 }
 
