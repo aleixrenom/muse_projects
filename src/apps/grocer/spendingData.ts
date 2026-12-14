@@ -16,8 +16,16 @@ import { formatCents } from "./receiptDraft";
 
 /** One receipt line flattened with its receipt and category. */
 export interface SpendingLine {
+  /** Receipt the line belongs to; identifies a purchase occasion. */
+  receiptId: string;
   /** Receipt purchase timestamp (ISO, as stored). */
   purchasedAt: string;
+  /** Canonical product id, or null for uncategorised lines. */
+  productId: string | null;
+  /** Canonical product name, or null for uncategorised lines. */
+  productName: string | null;
+  /** Name exactly as printed on the receipt. */
+  rawName: string;
   /** Paid amount for the line, integer cents. */
   lineTotalCents: number;
   /** Product category slug, or null when uncategorised. */
@@ -540,8 +548,109 @@ export function locationBreakdown(
   return labelBreakdown(month, month?.byLocation);
 }
 
+/** One example item within a category. */
+export interface CategoryExampleItem {
+  name: string;
+  /** Distinct receipts the item was bought on in the month. */
+  purchaseCount: number;
+  /** Most recent purchase timestamp (ISO, as stored). */
+  lastPurchasedAt: string;
+}
+
+/** Example items for one category, most purchased first. */
+export interface CategoryExamples {
+  category: CategoryRow;
+  items: CategoryExampleItem[];
+}
+
+/**
+ * Top items actually bought in a month, per category: ranked by
+ * purchase occasions (distinct receipts — the same product on two
+ * lines of one receipt, e.g. full-price plus discounted, is one
+ * occasion), ties broken by most recently purchased, then name.
+ * When everything was bought once this is simply the most recent
+ * items. Categories come back in canonical order, only those with
+ * items; non-food categories are omitted while the toggle excludes
+ * them, matching what the totals count. Uncategorised lines group
+ * under Other by their printed name.
+ */
+export function categoryExamples(
+  lines: SpendingLine[],
+  categories: CategoryRow[],
+  includeNonFood: boolean,
+  month: MonthKey,
+  limit = 5,
+): CategoryExamples[] {
+  const categoryById = new Map(categories.map((c) => [c.id, c]));
+  interface ItemGroup {
+    name: string;
+    receiptIds: Set<string>;
+    lastPurchasedAt: string;
+  }
+  const groupsByCategory = new Map<string, Map<string, ItemGroup>>();
+
+  for (const line of lines) {
+    if (monthKeyOf(line.purchasedAt) !== month) continue;
+    const category = resolveCategory(line, categoryById);
+    if (!category.is_food && !includeNonFood) continue;
+    const name =
+      line.productName !== null && line.productName.trim() !== ""
+        ? line.productName.trim()
+        : line.rawName.trim();
+    if (name === "") continue;
+    // Canonical products group by id; uncategorised lines have no
+    // product, so their printed name (case-insensitively) is the
+    // identity.
+    const identity =
+      line.productId !== null
+        ? `product:${line.productId}`
+        : `raw:${name.toLowerCase()}`;
+    let groups = groupsByCategory.get(category.id);
+    if (groups === undefined) {
+      groups = new Map();
+      groupsByCategory.set(category.id, groups);
+    }
+    const group = groups.get(identity);
+    if (group === undefined) {
+      groups.set(identity, {
+        name,
+        receiptIds: new Set([line.receiptId]),
+        lastPurchasedAt: line.purchasedAt,
+      });
+    } else {
+      group.receiptIds.add(line.receiptId);
+      if (line.purchasedAt > group.lastPurchasedAt) {
+        group.lastPurchasedAt = line.purchasedAt;
+      }
+    }
+  }
+
+  return [...categories]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .flatMap((category): CategoryExamples[] => {
+      const groups = groupsByCategory.get(category.id);
+      if (groups === undefined || groups.size === 0) return [];
+      const items = [...groups.values()]
+        .map((group): CategoryExampleItem => ({
+          name: group.name,
+          purchaseCount: group.receiptIds.size,
+          lastPurchasedAt: group.lastPurchasedAt,
+        }))
+        .sort(
+          (a, b) =>
+            b.purchaseCount - a.purchaseCount ||
+            b.lastPurchasedAt.localeCompare(a.lastPurchasedAt) ||
+            a.name.localeCompare(b.name),
+        )
+        .slice(0, limit);
+      return [{ category, items }];
+    });
+}
+
 /** Shape of one joined receipt_items row from PostgREST. */
 interface SpendingLineRow {
+  receipt_id: string;
+  raw_name: string;
   line_total_cents: number;
   receipts: {
     purchased_at: string;
@@ -550,14 +659,19 @@ interface SpendingLineRow {
     chain: string | null;
     location: string | null;
   } | null;
-  products: { category_id: string | null } | null;
+  products: {
+    id: string;
+    display_name: string;
+    category_id: string | null;
+  } | null;
 }
 
 const PAGE_SIZE = 1000;
 
 /**
  * Fetches spending lines for receipts purchased at or after
- * `sinceIso`, joined with receipt date/payer/store and category.
+ * `sinceIso`, joined with receipt date/payer/store and the product
+ * (name and category, for the breakdown and category examples).
  * Pages through PostgREST's row cap instead of silently truncating.
  */
 export async function fetchSpendingLines(
@@ -569,7 +683,7 @@ export async function fetchSpendingLines(
     const { data, error } = await supabase
       .from("receipt_items")
       .select(
-        "line_total_cents, receipts!inner(purchased_at, member_last4, payer_label, chain, location), products(category_id)",
+        "receipt_id, raw_name, line_total_cents, receipts!inner(purchased_at, member_last4, payer_label, chain, location), products(id, display_name, category_id)",
       )
       .gte("receipts.purchased_at", sinceIso)
       .order("id", { ascending: true })
@@ -579,7 +693,11 @@ export async function fetchSpendingLines(
     for (const row of rows) {
       if (row.receipts === null) continue;
       lines.push({
+        receiptId: row.receipt_id,
         purchasedAt: row.receipts.purchased_at,
+        productId: row.products?.id ?? null,
+        productName: row.products?.display_name ?? null,
+        rawName: row.raw_name,
         lineTotalCents: row.line_total_cents,
         categoryId: row.products?.category_id ?? null,
         memberLast4: row.receipts.member_last4,

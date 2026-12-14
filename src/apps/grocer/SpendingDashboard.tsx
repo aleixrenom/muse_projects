@@ -6,15 +6,17 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { SlidersIcon } from "../../shared/components/icons";
+import { ListIcon, SlidersIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
+import { CategoryExamplesModal } from "./CategoryExamplesModal";
 import { DisplayOptionsDrawer } from "./DisplayOptionsDrawer";
 import { FALLBACK_CATEGORIES } from "./grocerData";
 import { formatCents } from "./receiptDraft";
 import {
   aggregateSpending,
   categoryBreakdown,
+  categoryExamples,
   comparisonChangeLabel,
   DASHBOARD_TOGGLES_STORAGE_KEY,
   fetchSpendingLines,
@@ -37,7 +39,8 @@ import {
  * secondary and doubles as the month picker. Display options
  * (non-food on by default; payer and location splits off) live in a
  * drawer behind a quiet borderless button under the header,
- * persisted in localStorage.
+ * persisted in localStorage; opposite it, a matching button opens
+ * the category-examples modal for the inspected month.
  */
 
 const CHART_MONTHS = 6;
@@ -72,6 +75,12 @@ export function SpendingDashboard({
     setOptionsOpen(false);
     // Return focus to the button that opened the drawer.
     optionsButtonRef.current?.focus();
+  }, []);
+  const [examplesOpen, setExamplesOpen] = useState(false);
+  const examplesButtonRef = useRef<HTMLButtonElement>(null);
+  const closeExamples = useCallback(() => {
+    setExamplesOpen(false);
+    examplesButtonRef.current?.focus();
   }, []);
   const months = useMemo(() => recentMonthKeys(new Date(), CHART_MONTHS), []);
   const [inspectedMonth, setInspectedMonth] = useState<MonthKey>(
@@ -152,6 +161,12 @@ export function SpendingDashboard({
     new Date(),
   );
   const breakdown = categoryBreakdown(inspected, effectiveCategories, includeNonFood);
+  const examples = categoryExamples(
+    lines,
+    effectiveCategories,
+    includeNonFood,
+    inspectedMonth,
+  );
   const payers = payerBreakdown(inspected);
   const locations = locationBreakdown(inspected);
   const monthTotals = months.map(
@@ -181,6 +196,17 @@ export function SpendingDashboard({
       </div>
       <div className="grocer-options-row">
         <button
+          ref={examplesButtonRef}
+          type="button"
+          className="grocer-options-button grocer-examples-button"
+          aria-haspopup="dialog"
+          aria-expanded={examplesOpen}
+          onClick={() => setExamplesOpen(true)}
+        >
+          <ListIcon />
+          Category examples
+        </button>
+        <button
           ref={optionsButtonRef}
           type="button"
           className="grocer-options-button"
@@ -197,6 +223,12 @@ export function SpendingDashboard({
         toggles={toggles}
         onChange={updateToggles}
         onClose={closeOptions}
+      />
+      <CategoryExamplesModal
+        open={examplesOpen}
+        monthLabel={monthLabel(inspectedMonth)}
+        examples={examples}
+        onClose={closeExamples}
       />
       {/* Wide screens: categories in the main column, the month
           chart stretched full-height in the side column. Optional

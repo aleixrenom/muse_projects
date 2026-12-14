@@ -191,6 +191,18 @@ export function SlidersIcon() {
   );
 }
 
+/** Bulleted list: category examples. */
+export function ListIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="12" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="18" r="1.15" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /** Shopping basket: Grocer's card icon. */
 export function BasketIcon() {
   return (

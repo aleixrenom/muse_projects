@@ -616,12 +616,14 @@ select.grocer-input {
   min-height: 2.5em;
 }
 
-/* Quiet borderless display-options button under the header,
-   right-aligned between the total and the bars; the options
-   themselves live in the drawer so the card stays clean. */
+/* Quiet borderless buttons under the header, between the total
+   and the bars: category examples at the far left, display
+   options at the far right. Their panels (modal, drawer) hold the
+   detail so the card stays clean. */
 .grocer-options-row {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 8px;
   margin: -6px 0 -4px;
 }
 
@@ -643,8 +645,28 @@ select.grocer-input {
 }
 
 .grocer-options-button svg {
+  flex: none;
   width: 18px;
   height: 18px;
+}
+
+/* Mirror of the display-options button: icon before the label. */
+.grocer-examples-button {
+  padding: 8px 10px 8px 4px;
+  white-space: nowrap;
+}
+
+/* Both labels share one line even on narrow phones. */
+@media (max-width: 380px) {
+  .grocer-options-button {
+    gap: 5px;
+    font-size: 0.82rem;
+  }
+
+  .grocer-options-button svg {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .grocer-options-button:hover {
@@ -729,6 +751,109 @@ select.grocer-input {
 
 .grocer-options-close:active {
   transform: scale(0.88) rotate(90deg);
+}
+
+/* Category-examples modal: centred, fully opaque like the drawer,
+   content scrolling inside so every category fits small screens. */
+.grocer-examples-modal {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: 50%;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 32px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--drawer-background);
+  color: var(--ink);
+  font-family: var(--font-body);
+  border: 1px solid var(--stroke);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: 0 24px 60px -18px rgba(20, 35, 55, 0.45);
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -48%) scale(0.98);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.grocer-examples-modal.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.grocer-examples-month {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.grocer-examples-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+.grocer-examples-group {
+  margin-top: 16px;
+}
+
+.grocer-examples-group:first-child {
+  margin-top: 2px;
+}
+
+.grocer-examples-group h3 {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.grocer-examples-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grocer-examples-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.grocer-examples-row:last-child {
+  border-bottom: 0;
+}
+
+.grocer-examples-name {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.grocer-examples-meta {
+  flex: none;
+  display: inline-flex;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grocer-examples-count {
+  color: var(--ink);
+  font-weight: 800;
 }
 
 .grocer-option-row {
@@ -876,11 +1001,14 @@ select.grocer-input {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
-  align-items: start;
+  /* Side by side, the shorter card stretches to the taller one. */
+  align-items: stretch;
 }
 
 .grocer-split-card {
   gap: 8px;
+  box-sizing: border-box;
+  height: 100%;
 }
 
 .grocer-split-card h2 {
@@ -1229,6 +1357,11 @@ select.grocer-input {
   box-shadow: none;
 }
 
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-examples-modal {
+  border-radius: 14px;
+}
+
 /* ---------- Paper, homebrewery edition: Grocer ---------- */
 :root[data-workshop-theme="paper"] .grocer-card {
   background: #fdf1dc;
@@ -1273,6 +1406,17 @@ select.grocer-input {
   letter-spacing: 0.05em;
 }
 
+:root[data-workshop-theme="paper"] .grocer-examples-modal {
+  background: var(--paper-page);
+  background-attachment: fixed;
+  border: 3px double #c9ad6a;
+  border-radius: 4px;
+}
+
+:root[data-workshop-theme="paper"] .grocer-examples-group h3 {
+  color: #58180d;
+}
+
 /* ---------- Wood: Grocer ---------- */
 :root[data-workshop-theme="cozy-wood"] .grocer-card {
   background-color: #3a2412;
@@ -1283,6 +1427,10 @@ select.grocer-input {
 }
 
 :root[data-workshop-theme="cozy-wood"] .grocer-options-drawer {
+  background: var(--wood-page);
+}
+
+:root[data-workshop-theme="cozy-wood"] .grocer-examples-modal {
   background: var(--wood-page);
 }
 
@@ -1318,4 +1466,11 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-options-head h2 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+:root[data-workshop-theme="starship"] .grocer-examples-modal {
+  background: var(--holo-page);
+  background-size: var(--holo-page-size);
+  border: 1px solid rgba(0, 217, 255, 0.4);
+  border-radius: 4px;
 }
