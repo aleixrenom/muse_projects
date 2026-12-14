@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon } from "../../shared/components/icons";
 import { IconButton } from "../../shared/components/IconButton";
+import { formatCents } from "./receiptDraft";
 import type { CategoryExamples } from "./spendingData";
 
 /**
@@ -96,32 +97,63 @@ export function CategoryExamplesModal({
               examples to show.
             </p>
           ) : (
-            examples.map(({ category, items }) => (
-              <section
-                key={category.id}
-                className="grocer-examples-group"
-                aria-label={category.display_name}
-              >
-                <h3>{category.display_name}</h3>
-                <ul className="grocer-examples-list">
+            <div
+              className="grocer-examples-table"
+              role="table"
+              aria-label={`Top items per category in ${monthLabel}`}
+            >
+              <div className="grocer-examples-row grocer-examples-head" role="row">
+                <span role="columnheader" aria-label="Times bought">
+                  ×
+                </span>
+                <span role="columnheader">Item</span>
+                <span
+                  role="columnheader"
+                  className="grocer-examples-num"
+                  aria-label="Last bought"
+                >
+                  Last
+                </span>
+                <span
+                  role="columnheader"
+                  className="grocer-examples-num"
+                  title="Average paid per purchase"
+                  aria-label="Average price paid per purchase"
+                >
+                  Avg price
+                </span>
+              </div>
+              {examples.map(({ category, items }) => (
+                <section
+                  key={category.id}
+                  className="grocer-examples-group"
+                  role="rowgroup"
+                  aria-label={category.display_name}
+                >
+                  <h3>{category.display_name}</h3>
                   {items.map((item) => (
-                    <li key={item.name} className="grocer-examples-row">
-                      <span className="grocer-examples-name">
+                    <div
+                      key={item.name}
+                      className="grocer-examples-row"
+                      role="row"
+                    >
+                      <span className="grocer-examples-count" role="cell">
+                        ×{item.purchaseCount}
+                      </span>
+                      <span className="grocer-examples-name" role="cell">
                         {item.name}
                       </span>
-                      <span className="grocer-examples-meta">
-                        {item.purchaseCount > 1 && (
-                          <span className="grocer-examples-count">
-                            ×{item.purchaseCount}
-                          </span>
-                        )}
-                        <span>{formatBoughtDate(item.lastPurchasedAt)}</span>
+                      <span className="grocer-examples-num" role="cell">
+                        {formatBoughtDate(item.lastPurchasedAt)}
                       </span>
-                    </li>
+                      <span className="grocer-examples-num" role="cell">
+                        {formatCents(item.averagePriceCents)}
+                      </span>
+                    </div>
                   ))}
-                </ul>
-              </section>
-            ))
+                </section>
+              ))}
+            </div>
           )}
         </div>
       </div>

@@ -555,6 +555,13 @@ export interface CategoryExampleItem {
   purchaseCount: number;
   /** Most recent purchase timestamp (ISO, as stored). */
   lastPurchasedAt: string;
+  /**
+   * Average paid per purchase occasion, integer cents: the item's
+   * line totals in the month divided by its distinct-receipt
+   * occasions (full-price plus discounted lines on one receipt sum
+   * into that occasion), rounded to the nearest cent.
+   */
+  averagePriceCents: number;
 }
 
 /** Example items for one category, most purchased first. */
@@ -586,6 +593,8 @@ export function categoryExamples(
     name: string;
     receiptIds: Set<string>;
     lastPurchasedAt: string;
+    /** Sum of the item's line totals in the month, integer cents. */
+    totalCents: number;
   }
   const groupsByCategory = new Map<string, Map<string, ItemGroup>>();
 
@@ -616,9 +625,11 @@ export function categoryExamples(
         name,
         receiptIds: new Set([line.receiptId]),
         lastPurchasedAt: line.purchasedAt,
+        totalCents: line.lineTotalCents,
       });
     } else {
       group.receiptIds.add(line.receiptId);
+      group.totalCents += line.lineTotalCents;
       if (line.purchasedAt > group.lastPurchasedAt) {
         group.lastPurchasedAt = line.purchasedAt;
       }
@@ -635,6 +646,9 @@ export function categoryExamples(
           name: group.name,
           purchaseCount: group.receiptIds.size,
           lastPurchasedAt: group.lastPurchasedAt,
+          averagePriceCents: Math.round(
+            group.totalCents / group.receiptIds.size,
+          ),
         }))
         .sort(
           (a, b) =>

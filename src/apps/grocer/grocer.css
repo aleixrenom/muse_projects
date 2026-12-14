@@ -817,43 +817,66 @@ select.grocer-input {
   color: var(--ink-soft);
 }
 
-.grocer-examples-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
+/* Table-like rows: ×N | item | last bought | average price. The
+   item column takes the slack and wraps, so all four columns fit
+   a narrow phone without horizontal scrolling. */
 .grocer-examples-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 3.9rem 4.9rem;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
   padding: 7px 2px;
   border-bottom: 1px solid var(--stroke);
+  font-variant-numeric: tabular-nums;
 }
 
-.grocer-examples-row:last-child {
+.grocer-examples-group .grocer-examples-row:last-child {
   border-bottom: 0;
+}
+
+/* One column-header row for the whole table, stuck to the top of
+   the scroll area while category groups pass under it. */
+.grocer-examples-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 2px;
+  padding-bottom: 6px;
+  background: var(--drawer-background);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .grocer-examples-name {
   min-width: 0;
   font-weight: 600;
-}
-
-.grocer-examples-meta {
-  flex: none;
-  display: inline-flex;
-  gap: 10px;
-  color: var(--ink-soft);
-  font-size: 0.88rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .grocer-examples-count {
-  color: var(--ink);
   font-weight: 800;
+}
+
+.grocer-examples-num {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.grocer-examples-head .grocer-examples-num {
+  font-size: inherit;
+}
+
+@media (max-width: 420px) {
+  .grocer-examples-row {
+    grid-template-columns: 1.8rem minmax(0, 1fr) 3.6rem 4.6rem;
+    gap: 7px;
+    font-size: 0.92rem;
+  }
 }
 
 .grocer-option-row {
