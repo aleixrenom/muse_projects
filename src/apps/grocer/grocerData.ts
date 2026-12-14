@@ -19,20 +19,24 @@ import {
  * runs as the signed-in user under row-level security.
  */
 
-/** Fallback categories if the table cannot be read (mirrors the seed). */
+/**
+ * Fallback categories if the table cannot be read (mirrors the seed
+ * after migration 0003). Slugs are stable historical names; display
+ * names are the plain-English labels (e.g. slug "pantry" shows as
+ * "Dry goods & cooking basics"). No frozen category by design.
+ */
 const FALLBACK_CATEGORIES: CategoryRow[] = [
-  { id: "produce", display_name: "Produce", is_food: true, sort_order: 10 },
+  { id: "produce", display_name: "Fruit & veg", is_food: true, sort_order: 10 },
   { id: "meat-and-fish", display_name: "Meat & fish", is_food: true, sort_order: 20 },
-  { id: "dairy-and-eggs", display_name: "Dairy & eggs", is_food: true, sort_order: 30 },
+  { id: "dairy-and-eggs", display_name: "Dairy, eggs & alternatives", is_food: true, sort_order: 30 },
   { id: "bakery", display_name: "Bakery", is_food: true, sort_order: 40 },
-  { id: "pantry", display_name: "Pantry", is_food: true, sort_order: 50 },
-  { id: "frozen", display_name: "Frozen", is_food: true, sort_order: 60 },
-  { id: "drinks", display_name: "Drinks", is_food: true, sort_order: 70 },
-  { id: "snacks-and-sweets", display_name: "Snacks & sweets", is_food: true, sort_order: 80 },
-  { id: "ready-meals", display_name: "Ready meals", is_food: true, sort_order: 90 },
-  { id: "household", display_name: "Household", is_food: false, sort_order: 100 },
-  { id: "pet", display_name: "Pet", is_food: false, sort_order: 110 },
-  { id: "other", display_name: "Other/unknown", is_food: false, sort_order: 120 },
+  { id: "pantry", display_name: "Dry goods & cooking basics", is_food: true, sort_order: 50 },
+  { id: "drinks", display_name: "Drinks", is_food: true, sort_order: 60 },
+  { id: "snacks-and-sweets", display_name: "Sweets & snacks", is_food: true, sort_order: 70 },
+  { id: "ready-meals", display_name: "Ready meals", is_food: true, sort_order: 80 },
+  { id: "household", display_name: "Household", is_food: false, sort_order: 90 },
+  { id: "pet", display_name: "Pet", is_food: false, sort_order: 100 },
+  { id: "other", display_name: "Other", is_food: false, sort_order: 110 },
 ];
 
 /** Categories in display order, from the database when reachable. */

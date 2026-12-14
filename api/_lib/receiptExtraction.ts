@@ -8,14 +8,20 @@
  * Money is integer cents throughout, matching the database.
  */
 
-/** Category slugs seeded in the migration; the model must pick one. */
+/**
+ * Category slugs seeded in the migration; the model must pick one.
+ * Some slugs keep their original names (produce, dairy-and-eggs,
+ * pantry, snacks-and-sweets) even though their display names changed
+ * in migration 0003 — stable slugs avoid foreign-key churn in
+ * existing databases. There is deliberately no "frozen" category:
+ * frozen food is categorised by what it is, not its temperature.
+ */
 export const CATEGORY_SLUGS = [
   "produce",
   "meat-and-fish",
   "dairy-and-eggs",
   "bakery",
   "pantry",
-  "frozen",
   "drinks",
   "snacks-and-sweets",
   "ready-meals",
@@ -140,7 +146,18 @@ Items:
 - One entry per purchased product line. If the same product appears twice (e.g. once full price, once discounted), emit two entries.
 - rawName: the name exactly as printed, including abbreviations (e.g. "RASVATON MAUSTAMATON JOG."). Do not expand or translate it.
 - productName: a clear human-readable product name in the receipt's language, expanding abbreviations, e.g. "Rasvaton maustamaton jogurtti". Keep brand names.
-- categorySlug: pick the best category. Household = non-food home goods (paper, cleaning). Pet = pet food and supplies. Ready meals = prepared food to eat as-is (sandwiches, salads, sushi, ready dishes). Pantry = shelf-stable staples (pasta, rice, oils, canned goods, coffee, tea, spices, plant milks). Drinks = beverages including juice and soft drinks (milk is dairy-and-eggs).
+- categorySlug: pick the best category by what the product IS, not how it is stored. There is no frozen category: frozen food goes where it would belong unfrozen. The categories (slug = meaning):
+  - produce (Fruit & veg): fresh, frozen or canned fruit and vegetables, herbs, mushrooms; fries and potato products.
+  - meat-and-fish (Meat & fish): meat, poultry, fish and seafood — fresh, chilled, frozen or canned (canned tuna here); sausages, bacon, sliced deli meats.
+  - dairy-and-eggs (Dairy, eggs & alternatives): milk, yoghurt, cheese, butter, cream, eggs, and plant-based alternatives such as oat/almond drinks and vegan yoghurt or cheese.
+  - bakery (Bakery): bread, rolls, buns, croissants, fresh or frozen pastries and cakes.
+  - pantry (Dry goods & cooking basics): pasta, rice, flour, oats, breakfast cereals, oils, vinegar, sauces, spices, sugar, jam, honey, peanut butter, canned or dried beans and lentils.
+  - drinks (Drinks): juice, fizzy and energy drinks, water, beer and cider, smoothies, coffee, tea. Milk and plant drinks are dairy-and-eggs, not drinks.
+  - snacks-and-sweets (Sweets & snacks): chocolate, sweets, crisps, biscuits, snack bars, popcorn, snack nuts, ice cream and frozen desserts.
+  - ready-meals (Ready meals): prepared food ready to eat or just heat up — sandwiches, salads, sushi, soups, ready dishes, frozen pizza and lasagne.
+  - household (Household): non-food home goods — paper goods, cleaning, laundry, hygiene and personal care, bags, batteries.
+  - pet (Pet): pet food, treats, litter and other pet supplies.
+  - other (Other): anything that does not fit, or is not clear yet.
 - discounts: lines like "UNIIKKIALENNUS 30% -0,42", "ALENNUS" or "ETU" belong to the product line above them: set that item's discountCents to the discount amount, and lineTotalCents to what was actually paid for the line (after discount). Do not emit discount lines as items.
 - deposits: "PANTTI" (bottle/can deposit) included in a line's price goes in depositCents; lineTotalCents stays the full printed line amount including the deposit. A separate PANTTI line with its own amount: attach it to the drink line above it the same way (add to its lineTotalCents and depositCents), do not emit it as an item.
 - vatRate: the VAT percentage for the line if the receipt shows it per line or in a VAT summary you can attribute (food is usually 13.5, household goods 25.5 in Finland). Null if unsure.

@@ -32,19 +32,23 @@ create table if not exists public.categories (
   sort_order integer not null default 0
 );
 
+-- Category slugs are stable historical names; display names are the
+-- plain-English labels agreed 2026-12-14 (e.g. slug 'pantry' shows
+-- as 'Dry goods & cooking basics'). There is no frozen category:
+-- frozen food is categorised by what it is. Existing databases get
+-- these names via 0003_grocer_categories.sql.
 insert into public.categories (id, display_name, is_food, sort_order) values
-  ('produce',         'Produce',          true,  10),
-  ('meat-and-fish',   'Meat & fish',      true,  20),
-  ('dairy-and-eggs',  'Dairy & eggs',     true,  30),
-  ('bakery',          'Bakery',           true,  40),
-  ('pantry',          'Pantry',           true,  50),
-  ('frozen',          'Frozen',           true,  60),
-  ('drinks',          'Drinks',           true,  70),
-  ('snacks-and-sweets','Snacks & sweets', true,  80),
-  ('ready-meals',     'Ready meals',      true,  90),
-  ('household',       'Household',        false, 100),
-  ('pet',             'Pet',              false, 110),
-  ('other',           'Other/unknown',    false, 120)
+  ('produce',          'Fruit & veg',                true,  10),
+  ('meat-and-fish',    'Meat & fish',                true,  20),
+  ('dairy-and-eggs',   'Dairy, eggs & alternatives', true,  30),
+  ('bakery',           'Bakery',                     true,  40),
+  ('pantry',           'Dry goods & cooking basics', true,  50),
+  ('drinks',           'Drinks',                     true,  60),
+  ('snacks-and-sweets','Sweets & snacks',            true,  70),
+  ('ready-meals',      'Ready meals',                true,  80),
+  ('household',        'Household',                  false, 90),
+  ('pet',              'Pet',                        false, 100),
+  ('other',            'Other',                      false, 110)
 on conflict (id) do update
   set display_name = excluded.display_name,
       is_food = excluded.is_food,

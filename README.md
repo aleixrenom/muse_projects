@@ -98,8 +98,13 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
 1. **Supabase project.** Create a project at supabase.com (free tier,
    EU region). In the SQL editor, run the migrations in
    `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
-   then `0002_grocer_grants.sql`, and any later ones). They create
-   the tables, row-level security (owner-only), the seeded categories,
+   then `0002_grocer_grants.sql`, then `0003_grocer_categories.sql`,
+   and any later ones). They create
+   the tables, row-level security (owner-only), the seeded categories
+   (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
+   Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;
+   Household; Pet; Other — no frozen category, frozen food is
+   categorised by what it is),
    the private `receipt-photos` storage bucket, and the table grants
    the signed-in role needs (without them: "permission denied for
    table ...").
