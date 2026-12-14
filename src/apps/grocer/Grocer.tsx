@@ -14,6 +14,7 @@ import {
 } from "./grocerData";
 import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
 import { ReviewReceipt } from "./ReviewReceipt";
+import { SpendingDashboard } from "./SpendingDashboard";
 import {
   draftFromExtraction,
   formatCents,
@@ -23,8 +24,8 @@ import "./grocer.css";
 
 /**
  * Grocer: photograph a Finnish grocery receipt, review what the AI
- * read, save it to the private database. Graphs and the chatbot come
- * in later phases; the home screen lists saved receipts.
+ * read, save it to the private database. The home screen shows the
+ * spending dashboard and saved receipts; the chatbot comes later.
  */
 export function Grocer() {
   const sessionState = useSession();
@@ -186,6 +187,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   const [duplicateWarning, setDuplicateWarning] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const reloadReceipts = useCallback(async () => {
@@ -267,6 +269,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       closeReview();
       setNotice("Receipt saved.");
       await reloadReceipts();
+      setDashboardRefreshKey((key) => key + 1);
     } catch (error) {
       if (error instanceof PhotoUploadError) {
         setPhotoFailed(true);
@@ -371,6 +374,12 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
           </p>
         )}
       </section>
+
+      <SpendingDashboard
+        categories={categories}
+        refreshKey={dashboardRefreshKey}
+        hasReceipts={receipts === null ? null : receipts.length > 0}
+      />
 
       <section className="grocer-card" aria-label="Saved receipts">
         <h2>Saved</h2>

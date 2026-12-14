@@ -606,9 +606,242 @@ select.grocer-input {
   padding: 15px 18px;
 }
 
+/* ---------- Phase 2: spending dashboard ----------
+   Category breakdown is the main view; the month chart below it is
+   smaller and doubles as the month picker. Bars paint inside fixed
+   tracks so toggling options never shifts layout. */
+
+.grocer-dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.grocer-dashboard-month {
+  margin: 3px 0 0;
+  color: var(--app-ink-soft);
+  font-weight: 700;
+}
+
+.grocer-dashboard-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.grocer-dashboard-total-value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grocer-dashboard-change {
+  color: var(--app-ink-soft);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.grocer-dashboard-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grocer-toggle-pill {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--well);
+  color: var(--app-ink-soft);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.grocer-toggle-pill:active {
+  transform: scale(0.97);
+}
+
+.grocer-toggle-pill-on {
+  background: var(--app-accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.grocer-dashboard-scope {
+  margin: -4px 0 0;
+  color: var(--app-ink-soft);
+  font-size: 0.88rem;
+}
+
+.grocer-breakdown {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.grocer-breakdown-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  row-gap: 5px;
+  align-items: baseline;
+}
+
+.grocer-breakdown-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.grocer-breakdown-value {
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.grocer-breakdown-percent {
+  margin-left: 8px;
+  color: var(--app-ink-soft);
+  font-weight: 700;
+  font-size: 0.9em;
+}
+
+.grocer-breakdown-track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--well);
+  overflow: hidden;
+}
+
+.grocer-breakdown-bar {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: var(--app-accent);
+  transition: width 0.3s ease;
+}
+
+.grocer-payer-split h3,
+.grocer-month-chart h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: var(--app-ink-soft);
+}
+
+.grocer-payer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.grocer-payer-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.grocer-payer-row:last-child {
+  border-bottom: 0;
+}
+
+.grocer-month-chart {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 14px;
+}
+
+.grocer-month-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.grocer-month-bar-button {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 4px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--panel-radius) * 0.45);
+  background: transparent;
+  color: var(--app-ink-soft);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.grocer-month-bar-button:active {
+  transform: scale(0.97);
+}
+
+.grocer-month-bar-selected {
+  border-color: var(--panel-border);
+  background: var(--well);
+  color: var(--app-ink);
+  font-weight: 800;
+}
+
+.grocer-month-bar-value {
+  min-height: 1.05em;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grocer-month-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 34px;
+  height: 64px;
+  border-radius: 6px;
+  background: var(--well);
+  overflow: hidden;
+}
+
+.grocer-month-bar {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  background: var(--app-accent-soft);
+  transition: height 0.3s ease;
+}
+
+.grocer-month-bar-selected .grocer-month-bar {
+  background: var(--app-accent);
+}
+
+.grocer-month-bar-label {
+  font-size: 0.85rem;
+}
+
 /* ---------- Studio family: Grocer ---------- */
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-button,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-toggle-pill,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-month-bar-button,
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-item-delete {
   border-radius: 10px;
