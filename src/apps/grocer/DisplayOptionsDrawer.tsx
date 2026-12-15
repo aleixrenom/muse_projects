@@ -94,8 +94,16 @@ export function DisplayOptionsDrawer({
           }
         />
         <OptionSwitch
+          label="Include Takeout"
+          description="Count restaurant and café food in the totals"
+          checked={toggles.includeTakeout}
+          onToggle={() =>
+            onChange({ ...toggles, includeTakeout: !toggles.includeTakeout })
+          }
+        />
+        <OptionSwitch
           label="Payer split"
-          description="Show who paid, by member number"
+          description="Show who paid, by name or member number"
           checked={toggles.showPayerSplit}
           onToggle={() =>
             onChange({ ...toggles, showPayerSplit: !toggles.showPayerSplit })

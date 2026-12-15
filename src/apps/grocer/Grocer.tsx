@@ -154,6 +154,33 @@ function SignInCard() {
   );
 }
 
+/**
+ * Extraction progress: a receipt being scanned, line by line.
+ * Purely decorative animation (transform/opacity only, so it stays
+ * cheap on mobile; still under reduced motion) — the status text
+ * is for screen readers, and there is no fake percentage: how long
+ * the model takes is genuinely unknown.
+ */
+function ReceiptReadingCard() {
+  return (
+    <section className="grocer-card grocer-reading-card" aria-busy="true">
+      <p className="sr-only" role="status">
+        Reading your receipt…
+      </p>
+      <div className="grocer-reading-receipt" aria-hidden="true">
+        <span className="grocer-reading-scan" />
+        <span className="grocer-reading-line grocer-reading-line-title" />
+        <span className="grocer-reading-line" />
+        <span className="grocer-reading-line grocer-reading-line-short" />
+        <span className="grocer-reading-line" />
+        <span className="grocer-reading-line grocer-reading-line-shorter" />
+        <span className="grocer-reading-line" />
+        <span className="grocer-reading-line grocer-reading-line-total" />
+      </div>
+    </section>
+  );
+}
+
 /** What the signed-in app is currently doing. */
 type GrocerView =
   | { kind: "home" }
@@ -322,12 +349,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   // bubble hides during extraction/review (it would cover actions).
   const viewContent =
     view.kind === "extracting" ? (
-      <section className="grocer-card" aria-busy="true">
-        <h2>Reading your receipt…</h2>
-        <p className="grocer-note">
-          The AI is reading every line. This usually takes a few seconds.
-        </p>
-      </section>
+      <ReceiptReadingCard />
     ) : view.kind === "review" ? (
       <ReviewReceipt
         draft={view.draft}
@@ -407,6 +429,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
 
       <SpendingDashboard
         categories={categories}
+        userId={userId}
         refreshKey={dashboardRefreshKey}
       />
 

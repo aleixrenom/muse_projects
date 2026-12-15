@@ -11,6 +11,12 @@ import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
 import { TopProductsModal } from "./CategoryExamplesModal";
 import { DisplayOptionsDrawer } from "./DisplayOptionsDrawer";
+import { PayerNamesEditor } from "./PayerNamesEditor";
+import {
+  fetchPayerNames,
+  payerNameMap,
+  type PayerNamesState,
+} from "./payerNames";
 import { FALLBACK_CATEGORIES } from "./grocerData";
 import { formatCents } from "./receiptDraft";
 import {
@@ -37,7 +43,7 @@ import {
  * Grocer spending dashboard (phase 2): the inspected month's category
  * breakdown is the main view; the 6-month comparison below it is
  * secondary and doubles as the month picker. Display options
- * (non-food on by default; payer and location splits off) live in a
+ * (non-food on, Takeout off, payer and location splits off) live in a
  * drawer behind a quiet borderless button under the header,
  * persisted in localStorage; opposite it, a matching button opens
  * the top-products modal for the inspected month.
@@ -47,12 +53,15 @@ const CHART_MONTHS = 6;
 
 interface SpendingDashboardProps {
   categories: CategoryRow[];
+  /** Signed-in user, for saving who-paid name mappings. */
+  userId: string;
   /** Bump to refetch, e.g. after saving a receipt. */
   refreshKey: number;
 }
 
 export function SpendingDashboard({
   categories,
+  userId,
   refreshKey,
 }: SpendingDashboardProps) {
   // Until the categories table answers (or if it cannot), the seeded
@@ -64,7 +73,8 @@ export function SpendingDashboard({
   const [toggles, setToggles] = useState<DashboardToggles>(() =>
     parseDashboardToggles(readStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY)),
   );
-  const { includeNonFood, showPayerSplit, showLocationSplit } = toggles;
+  const { includeNonFood, includeTakeout, showPayerSplit, showLocationSplit } =
+    toggles;
   const updateToggles = (next: DashboardToggles) => {
     setToggles(next);
     writeStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY, next);
@@ -75,6 +85,27 @@ export function SpendingDashboard({
     setOptionsOpen(false);
     // Return focus to the button that opened the drawer.
     optionsButtonRef.current?.focus();
+  }, []);
+  const [payerNames, setPayerNames] = useState<PayerNamesState>({
+    mappings: [],
+    available: true,
+  });
+  const loadPayerNames = useCallback(async () => {
+    try {
+      setPayerNames(await fetchPayerNames());
+    } catch {
+      // Names are a label nicety: on failure keep member numbers.
+      setPayerNames({ mappings: [], available: false });
+    }
+  }, []);
+  useEffect(() => {
+    void loadPayerNames();
+  }, [loadPayerNames, refreshKey]);
+  const [payerNamesOpen, setPayerNamesOpen] = useState(false);
+  const payerNamesButtonRef = useRef<HTMLButtonElement>(null);
+  const closePayerNames = useCallback(() => {
+    setPayerNamesOpen(false);
+    payerNamesButtonRef.current?.focus();
   }, []);
   const [topProductsOpen, setTopProductsOpen] = useState(false);
   const topProductsButtonRef = useRef<HTMLButtonElement>(null);
@@ -108,8 +139,14 @@ export function SpendingDashboard({
     () =>
       lines === null
         ? null
-        : aggregateSpending(lines, effectiveCategories, includeNonFood),
-    [lines, effectiveCategories, includeNonFood],
+        : aggregateSpending(
+            lines,
+            effectiveCategories,
+            includeNonFood,
+            includeTakeout,
+            payerNameMap(payerNames.mappings),
+          ),
+    [lines, effectiveCategories, includeNonFood, includeTakeout, payerNames],
   );
 
   if (loadError !== null) {
@@ -159,13 +196,21 @@ export function SpendingDashboard({
     includeNonFood,
     inspectedMonth,
     new Date(),
+    includeTakeout,
   );
-  const breakdown = categoryBreakdown(inspected, effectiveCategories, includeNonFood);
+  const breakdown = categoryBreakdown(
+    inspected,
+    effectiveCategories,
+    includeNonFood,
+    includeTakeout,
+  );
   const groups = topProducts(
     lines,
     effectiveCategories,
     includeNonFood,
     inspectedMonth,
+    5,
+    includeTakeout,
   );
   const payers = payerBreakdown(inspected);
   const locations = locationBreakdown(inspected);
@@ -223,6 +268,14 @@ export function SpendingDashboard({
         toggles={toggles}
         onChange={updateToggles}
         onClose={closeOptions}
+      />
+      <PayerNamesEditor
+        open={payerNamesOpen}
+        userId={userId}
+        mappings={payerNames.mappings}
+        available={payerNames.available}
+        onChanged={() => void loadPayerNames()}
+        onClose={closePayerNames}
       />
       <TopProductsModal
         open={topProductsOpen}
@@ -316,7 +369,19 @@ export function SpendingDashboard({
       <div className="grocer-split-cards">
         {showPayerSplit && (
           <section className="grocer-card grocer-split-card" aria-label="Who paid">
-            <h2>Who paid</h2>
+            <div className="grocer-split-card-head">
+              <h2>Who paid</h2>
+              <button
+                ref={payerNamesButtonRef}
+                type="button"
+                className="grocer-options-button grocer-payer-names-button"
+                aria-haspopup="dialog"
+                aria-expanded={payerNamesOpen}
+                onClick={() => setPayerNamesOpen(true)}
+              >
+                Names
+              </button>
+            </div>
             {payers.length === 0 ? (
               <p className="grocer-note">Nothing to split this month.</p>
             ) : (
