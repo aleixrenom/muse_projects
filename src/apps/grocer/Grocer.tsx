@@ -15,6 +15,7 @@ import {
 import { GrocerChat } from "./GrocerChat";
 import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
 import { ReviewReceipt } from "./ReviewReceipt";
+import { SavedPurchases } from "./SavedPurchases";
 import { SpendingDashboard } from "./SpendingDashboard";
 import { validateManualDraft, type ProductSuggestion } from "./manualEntry";
 import {
@@ -29,7 +30,8 @@ import "./grocer.css";
  * in manually), review it, save it to the private database. The
  * home screen is Add receipt / Add manually plus the spending
  * dashboard, with the Ask Grocer chatbot
- * floating bottom-right; checking/editing saved receipts comes later.
+ * floating bottom-right, plus a saved-purchases submenu for
+ * checking/editing what was saved.
  */
 export function Grocer() {
   const sessionState = useSession();
@@ -184,6 +186,7 @@ function ReceiptReadingCard() {
 /** What the signed-in app is currently doing. */
 type GrocerView =
   | { kind: "home" }
+  | { kind: "saved" }
   | { kind: "extracting" }
   | {
       kind: "review";
@@ -346,9 +349,21 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
 
   // One return with the chat mounted alongside every view, so its
   // session conversation survives home <-> review switches. The
-  // bubble hides during extraction/review (it would cover actions).
+  // bubble hides during extraction/review/saved (it would cover
+  // actions).
   const viewContent =
-    view.kind === "extracting" ? (
+    view.kind === "saved" ? (
+      <SavedPurchases
+        userId={userId}
+        categories={categories}
+        productSuggestions={productSuggestions}
+        onBack={() => setView({ kind: "home" })}
+        onChanged={() => {
+          void fetchProductSuggestions().then(setProductSuggestions);
+          setDashboardRefreshKey((key) => key + 1);
+        }}
+      />
+    ) : view.kind === "extracting" ? (
       <ReceiptReadingCard />
     ) : view.kind === "review" ? (
       <ReviewReceipt
@@ -413,6 +428,17 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
             onClick={handleAddManually}
           >
             Add manually
+          </button>
+          <button
+            className="grocer-button grocer-button-secondary grocer-add-button grocer-saved-button"
+            type="button"
+            onClick={() => {
+              setHomeError(null);
+              setNotice(null);
+              setView({ kind: "saved" });
+            }}
+          >
+            Saved purchases
           </button>
         </div>
         {notice !== null && (

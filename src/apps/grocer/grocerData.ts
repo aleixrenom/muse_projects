@@ -178,7 +178,7 @@ async function receiptFingerprint(
 }
 
 /** Parsed, validated header values ready to save. */
-interface ParsedDraft {
+export interface ParsedDraft {
   purchasedAtIso: string;
   totalCents: number;
   fingerprint: string;
@@ -189,7 +189,7 @@ interface ParsedDraft {
  *
  * @throws With a user-readable message when something is missing.
  */
-async function parseDraftHeader(
+export async function parseDraftHeader(
   draft: ReceiptDraft,
   options: { allowEmptyChain?: boolean } = {},
 ): Promise<ParsedDraft> {
@@ -203,6 +203,10 @@ async function parseDraftHeader(
   const totalCents = euroInputToCents(draft.total);
   if (totalCents === null || totalCents < 0) {
     throw new Error("Add the receipt total before saving.");
+  }
+  const memberLast4 = (draft.memberLast4 ?? "").trim();
+  if (memberLast4 !== "" && !/^\d{4}$/.test(memberLast4)) {
+    throw new Error("Member number must be exactly 4 digits, or left empty.");
   }
   if (draft.items.length === 0) {
     throw new Error("Add at least one item line before saving.");
@@ -221,15 +225,19 @@ async function parseDraftHeader(
  */
 export async function isDuplicateReceipt(
   draft: ReceiptDraft,
-  options: { allowEmptyChain?: boolean } = {},
+  options: { allowEmptyChain?: boolean; excludeReceiptId?: string } = {},
 ): Promise<boolean> {
   const { fingerprint } = await parseDraftHeader(draft, options);
   const supabase = requireSupabaseClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("receipts")
     .select("id")
-    .eq("fingerprint", fingerprint)
-    .limit(1);
+    .eq("fingerprint", fingerprint);
+  // Editing a saved purchase: it is not its own duplicate.
+  if (options.excludeReceiptId !== undefined) {
+    query = query.neq("id", options.excludeReceiptId);
+  }
+  const { data, error } = await query.limit(1);
   if (error !== null) throw new Error(error.message);
   return (data ?? []).length > 0;
 }
@@ -240,7 +248,7 @@ export async function isDuplicateReceipt(
  * existing product's category is updated, and the alias is rewritten.
  * Returns null for lines still without a category.
  */
-async function resolveProductForItem(
+export async function resolveProductForItem(
   ownerId: string,
   chain: string,
   item: DraftItem,
@@ -406,7 +414,27 @@ export async function saveReceipt(options: SaveReceiptOptions): Promise<void> {
   });
   if (receiptError !== null) throw new Error(receiptError.message);
 
-  const itemRows = draft.items.map((item, index) => ({
+  const itemRows = draftItemRows(ownerId, receiptId, draft, productIds);
+  const { error: itemsError } = await supabase
+    .from("receipt_items")
+    .insert(itemRows);
+  if (itemsError !== null) {
+    await supabase.from("receipts").delete().eq("id", receiptId);
+    throw new Error(itemsError.message);
+  }
+}
+
+/**
+ * Database rows for a draft's lines, shared by saving a new receipt
+ * and replacing a saved purchase's lines when it is edited.
+ */
+export function draftItemRows(
+  ownerId: string,
+  receiptId: string,
+  draft: ReceiptDraft,
+  productIds: Array<string | null>,
+) {
+  return draft.items.map((item, index) => ({
     owner_id: ownerId,
     receipt_id: receiptId,
     product_id: productIds[index] ?? null,
@@ -422,13 +450,6 @@ export async function saveReceipt(options: SaveReceiptOptions): Promise<void> {
     vat_rate: item.vatRate,
     needs_category: item.categoryId === "",
   }));
-  const { error: itemsError } = await supabase
-    .from("receipt_items")
-    .insert(itemRows);
-  if (itemsError !== null) {
-    await supabase.from("receipts").delete().eq("id", receiptId);
-    throw new Error(itemsError.message);
-  }
 }
 
 /** Photo storage failed; the caller may offer saving without it. */

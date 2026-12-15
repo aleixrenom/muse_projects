@@ -2352,3 +2352,191 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-chat-send {
   border-radius: 4px;
 }
+
+/* ---------- Saved purchases submenu ----------
+   Month/year pickers, search, and tappable purchase rows; editing
+   reuses the review form. Theme tokens skin it per family. */
+
+/* Quiet third action under Add receipt / Add manually on mobile;
+   in the desktop strip's action column it stacks with the others. */
+.grocer-add-actions {
+  flex-wrap: wrap;
+}
+
+.grocer-add-actions .grocer-saved-button {
+  flex-basis: 100%;
+  font-size: 0.98rem;
+  padding: 12px 18px;
+}
+
+@media (min-width: 1024px) {
+  .grocer-add-actions .grocer-saved-button {
+    flex-basis: auto;
+  }
+}
+
+.grocer-saved-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grocer-saved-back {
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--well);
+  color: var(--app-ink);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.grocer-saved-back:active {
+  transform: scale(0.94);
+}
+
+.grocer-saved-pickers {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 10px;
+}
+
+.grocer-saved-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grocer-saved-row {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.6);
+  background: var(--well);
+  color: var(--app-ink);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.grocer-saved-row:active {
+  transform: scale(0.99);
+}
+
+.grocer-saved-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.grocer-saved-thumb {
+  width: 44px;
+  height: 56px;
+  flex: none;
+  object-fit: cover;
+  border-radius: calc(var(--panel-radius) * 0.35);
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+}
+
+.grocer-saved-thumb-empty {
+  display: grid;
+  place-items: center;
+  color: var(--app-ink-soft);
+  font-size: 1.05rem;
+}
+
+.grocer-saved-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.grocer-saved-row-title {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.grocer-saved-tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--app-ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+.grocer-saved-row-meta {
+  color: var(--app-ink-soft);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.grocer-saved-row-total {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Delete sits in its own card under the edit form, away from Save. */
+.grocer-saved-delete-card {
+  align-items: stretch;
+}
+
+.grocer-button-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.grocer-confirm-modal {
+  width: min(440px, calc(100vw - 32px));
+  gap: 12px;
+}
+
+.grocer-confirm-modal h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+/* Saved purchases: theme families (shape only; tokens do colour). */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-saved-row,
+:root[data-workshop-theme="paper"] .grocer-saved-row,
+:root[data-workshop-theme="starship"] .grocer-saved-row {
+  border-radius: 10px;
+}
+
+:root[data-workshop-theme="paper"] .grocer-saved-row {
+  background: #fdf1dc;
+}
+
+:root[data-workshop-theme="cozy-wood"] .grocer-saved-row {
+  background-color: #3a2412;
+}
+
+:root[data-workshop-theme="starship"] .grocer-saved-row {
+  background-color: rgba(6, 24, 48, 0.97);
+  border-color: rgba(0, 217, 255, 0.4);
+}

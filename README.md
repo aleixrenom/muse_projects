@@ -109,7 +109,10 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    without it, Who paid shows member numbers and the name editor
    explains the missing step. Takeout counts as food but is
    excluded from dashboard totals by default — the Display options
-   "Include Takeout" toggle turns it on. They create
+   "Include Takeout" toggle turns it on. Saved purchases (the
+   button beside Add receipt/Add manually) lists a chosen month's
+   purchases for checking, editing, or deleting; no migration is
+   needed for it. They create
    the tables, row-level security (owner-only), the seeded categories
    (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
    Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;
