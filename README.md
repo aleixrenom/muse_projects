@@ -144,12 +144,12 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    - `GEMINI_API_KEY` — server-only; never prefix it with `VITE_`.
    - `GEMINI_MODELS` — optional extraction model chain,
      comma-separated, tried in order on transient failure
-     (default `gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash`).
+     (default `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash,gemini-3.6-flash`).
      Legacy `GEMINI_MODEL` + `GEMINI_FALLBACK_MODEL` (one model or
      comma list; empty fallback disables) still work when
      `GEMINI_MODELS` is unset.
    - `GEMINI_CHAT_MODELS` — optional chatbot model chain
-     (default `gemini-3.8-flash,gemini-3.6-flash,gemini-4-hydrogen,gemini-3.5-flash-lite`).
+     (default `gemini-3.8-flash,gemini-3.6-flash,gemini-4-hydrogen,gemini-3.5-flash-lite,gemini-3.1-flash-lite`).
      Legacy `GEMINI_CHAT_MODEL` + `GEMINI_CHAT_FALLBACK_MODEL`
      likewise. The whole chain shares a 50s deadline inside the
      60s function budget, each model getting an equal slice of the
