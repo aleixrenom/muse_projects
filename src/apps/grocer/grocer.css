@@ -1499,14 +1499,15 @@ select.grocer-input {
 }
 
 /* ---------- Phase 3: Ask Grocer chatbot ----------
-   Floating bubble bottom-right opening a floating panel:
+   Floating bubble bottom-right opening a floating panel above it
+   (the bubble stays put and becomes the close button):
    near-fullscreen on mobile, ~380px on desktop. The panel is fully
-   opaque (drawer background), no backdrop blur. Z-index 40/45 sits
+   opaque (drawer background), no backdrop blur. Z-index 45/46 sits
    below the photo viewer (50) and drawers/modals (55/60). */
 
 .grocer-chat-bubble {
   position: fixed;
-  z-index: 40;
+  z-index: 46;
   right: calc(16px + env(safe-area-inset-right, 0px));
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   display: flex;
@@ -1536,11 +1537,12 @@ select.grocer-input {
   position: fixed;
   z-index: 45;
   right: calc(8px + env(safe-area-inset-right, 0px));
-  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  /* Above the bubble: 16px inset + 56px button + 12px gap. */
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   left: calc(8px + env(safe-area-inset-left, 0px));
   /* Near-fullscreen on mobile; the visual-viewport hook overrides
      height/bottom inline so the panel rides above the keyboard. */
-  height: calc(100dvh - 16px);
+  height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1557,9 +1559,10 @@ select.grocer-input {
   .grocer-chat-panel {
     left: auto;
     right: calc(20px + env(safe-area-inset-right, 0px));
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    /* Above the bubble: 16px inset + 56px button + 12px gap. */
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     width: 380px;
-    height: min(600px, calc(100dvh - 40px));
+    height: min(600px, calc(100dvh - 104px - env(safe-area-inset-bottom, 0px)));
   }
 }
 
@@ -1614,8 +1617,31 @@ select.grocer-input {
   cursor: default;
 }
 
-.grocer-chat-close:active {
-  transform: scale(0.88) rotate(90deg);
+/* Context is a real button, not a quiet text action: bordered pill
+   so it reads as tappable next to the quieter Clear. */
+.grocer-chat-context-button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm, none);
+  transition: transform 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.grocer-chat-context-button:hover {
+  border-color: var(--app-accent);
+}
+
+.grocer-chat-context-button:active {
+  transform: scale(0.94);
+  background: var(--app-accent-soft);
 }
 
 .grocer-chat-messages {
@@ -1686,6 +1712,39 @@ select.grocer-input {
   color: var(--ink);
   border: 1px solid var(--stroke);
   border-bottom-left-radius: 6px;
+}
+
+/* Assistant markdown (chatMarkdown.ts): modest, chat-sized. */
+.grocer-chat-markdown > * + * {
+  margin-top: 8px;
+}
+
+.grocer-chat-markdown ul,
+.grocer-chat-markdown ol {
+  margin-bottom: 0;
+  padding-left: 20px;
+}
+
+.grocer-chat-markdown li + li {
+  margin-top: 4px;
+}
+
+.grocer-chat-markdown-heading {
+  font-weight: 800;
+}
+
+.grocer-chat-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--drawer-background);
+  border: 1px solid var(--stroke);
+}
+
+.grocer-chat-markdown a {
+  color: var(--app-accent);
+  font-weight: 600;
 }
 
 /* Typing indicator: three pulsing dots, no layout shift. */
@@ -1908,7 +1967,9 @@ select.grocer-input {
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-chat-send,
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
-  .grocer-chat-suggestion {
+  .grocer-chat-suggestion,
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-chat-context-button {
   border-radius: 10px;
   box-shadow: none;
 }

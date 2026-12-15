@@ -17,11 +17,17 @@ import {
   type ChatMessageInput,
   type ContextProposal,
 } from "./chatData";
+import {
+  parseChatMarkdown,
+  type BlockNode,
+  type InlineNode,
+} from "./chatMarkdown";
 
 /**
  * Grocer chatbot (phase 3): a floating button bottom-right opening a
- * floating chat panel — near-fullscreen on mobile, ~380px on
- * desktop. The component stays mounted for the whole signed-in
+ * floating chat panel above it — near-fullscreen on mobile,
+ * ~380px on desktop; while open the bubble becomes the close (X)
+ * button, staying in its corner. The component stays mounted for the whole signed-in
  * session, so closing the panel to check the dashboard and reopening
  * it keeps the conversation exactly as it was. Conversations are
  * never saved; the persistent piece is the context note, edited via
@@ -79,30 +85,39 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
   const bubbleRef = useRef<HTMLButtonElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
 
+  /** Focuses the chat input, but never on touch/small screens. */
+  const focusInputIfDesktop = useCallback(() => {
+    if (window.matchMedia("(pointer: fine) and (min-width: 641px)").matches) {
+      inputRef.current?.focus();
+    }
+  }, []);
+
   // Keep the newest message in view.
   useEffect(() => {
     const element = messagesRef.current;
     if (element !== null) element.scrollTop = element.scrollHeight;
   }, [messages, sending, open]);
 
-  // Focus the input on open; lock page scroll on small screens where
+  // Focus the input on open only where a physical keyboard is
+  // expected — on touch devices autofocus would pop the on-screen
+  // keyboard up uninvited. Lock page scroll on small screens where
   // the panel is near-fullscreen.
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
+    focusInputIfDesktop();
     if (!window.matchMedia("(max-width: 640px)").matches) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [open]);
+  }, [open, focusInputIfDesktop]);
 
   const closePanel = useCallback(() => {
     setOpen(false);
-    // The bubble remounts on close; focus it once it exists again.
-    requestAnimationFrame(() => bubbleRef.current?.focus());
+    bubbleRef.current?.focus();
   }, []);
+
 
   // Escape closes the panel (the context editor handles its own).
   useEffect(() => {
@@ -175,7 +190,7 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
   const clearConversation = () => {
     setMessages([]);
     setSendError(null);
-    inputRef.current?.focus();
+    focusInputIfDesktop();
   };
 
   /** Saves a bot-proposed context note after the user's Save tap. */
@@ -204,18 +219,16 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
 
   return (
     <>
-      {!open && (
-        <button
-          ref={bubbleRef}
-          type="button"
-          className="grocer-chat-bubble"
-          aria-label="Ask Grocer"
-          aria-expanded={false}
-          onClick={() => setOpen(true)}
-        >
-          <ChatIcon />
-        </button>
-      )}
+      <button
+        ref={bubbleRef}
+        type="button"
+        className="grocer-chat-bubble"
+        aria-label={open ? "Close chat" : "Ask Grocer"}
+        aria-expanded={open}
+        onClick={() => (open ? closePanel() : setOpen(true))}
+      >
+        {open ? <CloseIcon /> : <ChatIcon />}
+      </button>
 
       {open && (
         <section
@@ -236,7 +249,7 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
             <div className="grocer-chat-header-actions">
               <button
                 type="button"
-                className="grocer-chat-header-button"
+                className="grocer-chat-context-button"
                 onClick={() => setContextOpen(true)}
               >
                 Context
@@ -251,13 +264,6 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
                   Clear
                 </button>
               )}
-              <IconButton
-                label="Close chat"
-                className="grocer-chat-close"
-                onClick={closePanel}
-              >
-                <CloseIcon />
-              </IconButton>
             </div>
           </header>
 
@@ -294,7 +300,11 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
                 key={message.id}
                 className={`grocer-chat-message grocer-chat-message-${message.role}`}
               >
-                <p>{message.content}</p>
+                {message.role === "assistant" ? (
+                  <ChatMarkdown content={message.content} />
+                ) : (
+                  <p>{message.content}</p>
+                )}
                 {message.proposal !== undefined &&
                   message.proposalState !== "dismissed" && (
                     <div className="grocer-chat-proposal">
@@ -414,7 +424,7 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
           userId={userId}
           onClose={() => {
             setContextOpen(false);
-            inputRef.current?.focus();
+            focusInputIfDesktop();
           }}
         />
       )}
@@ -454,10 +464,14 @@ function useVisualViewport(
         0,
         window.innerHeight - visualViewport.height - visualViewport.offsetTop,
       );
+      // The panel sits above the bubble button (56px + 16px inset
+      // + 12px gap = 84px) with an 8px top margin. With the
+      // keyboard up the bubble is behind it, so the panel only
+      // needs to clear the keyboard itself.
+      const bottom = Math.max(84, keyboardOffset + 8);
       setViewport({
-        // Leave a small margin around the near-fullscreen panel.
-        height: Math.max(280, visualViewport.height - 16),
-        bottom: keyboardOffset + 8,
+        height: Math.max(280, visualViewport.height - (bottom - keyboardOffset) - 8),
+        bottom,
       });
     };
     update();
@@ -470,6 +484,87 @@ function useVisualViewport(
   }, [active]);
 
   return viewport;
+}
+
+/**
+ * Renders an assistant reply's light markdown as React elements
+ * (see chatMarkdown.ts) — never raw HTML.
+ */
+function ChatMarkdown({ content }: { content: string }) {
+  return (
+    <div className="grocer-chat-markdown">
+      {parseChatMarkdown(content).map((block, index) => (
+        <ChatMarkdownBlock key={index} block={block} />
+      ))}
+    </div>
+  );
+}
+
+function ChatMarkdownBlock({ block }: { block: BlockNode }) {
+  if (block.type === "heading") {
+    // Replies are small; every heading renders at one modest size.
+    return (
+      <p className="grocer-chat-markdown-heading">
+        <ChatMarkdownInline nodes={block.content} />
+      </p>
+    );
+  }
+  if (block.type === "list") {
+    const items = block.items.map((item, index) => (
+      <li key={index}>
+        <ChatMarkdownInline nodes={item} />
+      </li>
+    ));
+    return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+  }
+  return (
+    <p>
+      {block.lines.map((line, index) => (
+        <span key={index}>
+          {index > 0 && <br />}
+          <ChatMarkdownInline nodes={line} />
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function ChatMarkdownInline({ nodes }: { nodes: InlineNode[] }) {
+  return (
+    <>
+      {nodes.map((node, index) => {
+        switch (node.type) {
+          case "strong":
+            return (
+              <strong key={index}>
+                <ChatMarkdownInline nodes={node.children} />
+              </strong>
+            );
+          case "emphasis":
+            return (
+              <em key={index}>
+                <ChatMarkdownInline nodes={node.children} />
+              </em>
+            );
+          case "code":
+            return <code key={index}>{node.text}</code>;
+          case "link":
+            return (
+              <a
+                key={index}
+                href={node.href}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                <ChatMarkdownInline nodes={node.children} />
+              </a>
+            );
+          default:
+            return <span key={index}>{node.text}</span>;
+        }
+      })}
+    </>
+  );
 }
 
 interface ContextEditorModalProps {
@@ -517,7 +612,13 @@ function ContextEditorModal({ userId, onClose }: ContextEditorModalProps) {
   }, []);
 
   useEffect(() => {
-    if (state.kind === "ready") textareaRef.current?.focus();
+    // Same rule as the chat input: no surprise keyboard on touch.
+    if (
+      state.kind === "ready" &&
+      window.matchMedia("(pointer: fine) and (min-width: 641px)").matches
+    ) {
+      textareaRef.current?.focus();
+    }
   }, [state.kind]);
 
   useEffect(() => {
