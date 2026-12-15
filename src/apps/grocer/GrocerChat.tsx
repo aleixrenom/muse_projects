@@ -34,8 +34,10 @@ import {
  * the Context button in the panel header and only written on an
  * explicit Save tap (the bot may propose, never write).
  *
- * Z-index sits below drawers/modals (55/60) and the photo viewer
- * (50), so those always open above the chat.
+ * While open, a blurred backdrop dims the page behind the panel
+ * (clicking it closes, keeping the session). Z-index sits below
+ * drawers/modals (55/60) and the photo viewer (50), so those
+ * always open above the chat; the context editor sits higher.
  */
 
 interface GrocerChatProps {
@@ -48,24 +50,38 @@ interface GrocerChatProps {
 /** One message in the session conversation. */
 interface ChatMessage extends ChatMessageInput {
   id: number;
+  /**
+   * The opening welcome message: shown as if the bot already spoke,
+   * but never sent to the model as history.
+   */
+  isWelcome?: boolean;
   /** Bot-proposed context update attached to an assistant reply. */
   proposal?: ContextProposal;
   proposalState?: "pending" | "saving" | "saved" | "dismissed" | "error";
   proposalError?: string;
 }
 
-const SUGGESTED_QUESTIONS = [
-  "How much did we spend on groceries this month?",
-  "Where was oat milk cheapest?",
-  "What are our most expensive products this month?",
-  "How does this month compare with last month?",
-];
+const WELCOME_MESSAGE =
+  "Welcome. Ask me any questions about your grocery spending and I will answer to the best of my ability.";
 
 let nextMessageId = 1;
 
+/** A fresh conversation: just the bot's welcome message. */
+function welcomeConversation(): ChatMessage[] {
+  return [
+    {
+      id: nextMessageId++,
+      role: "assistant",
+      content: WELCOME_MESSAGE,
+      isWelcome: true,
+    },
+  ];
+}
+
 export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] =
+    useState<ChatMessage[]>(welcomeConversation);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -100,12 +116,11 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
 
   // Focus the input on open only where a physical keyboard is
   // expected — on touch devices autofocus would pop the on-screen
-  // keyboard up uninvited. Lock page scroll on small screens where
-  // the panel is near-fullscreen.
+  // keyboard up uninvited. Lock page scroll while open: the blurred
+  // backdrop focuses attention on the chat.
   useEffect(() => {
     if (!open) return;
     focusInputIfDesktop();
-    if (!window.matchMedia("(max-width: 640px)").matches) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -136,7 +151,10 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
       setSendError(null);
       try {
         const answer = await sendGrocerChat(
-          history.map(({ role, content }) => ({ role, content })),
+          // The welcome message is presentation only, not history.
+          history
+            .filter((message) => message.isWelcome !== true)
+            .map(({ role, content }) => ({ role, content })),
           accessToken,
         );
         setMessages([
@@ -188,7 +206,7 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
   };
 
   const clearConversation = () => {
-    setMessages([]);
+    setMessages(welcomeConversation());
     setSendError(null);
     focusInputIfDesktop();
   };
@@ -231,6 +249,14 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
       </button>
 
       {open && (
+        <div
+          className="grocer-chat-backdrop"
+          onClick={closePanel}
+          aria-hidden="true"
+        />
+      )}
+
+      {open && (
         <section
           className="grocer-chat-panel"
           role="dialog"
@@ -254,7 +280,7 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
               >
                 Context
               </button>
-              {messages.length > 0 && (
+              {messages.length > 1 && (
                 <button
                   type="button"
                   className="grocer-chat-header-button"
@@ -274,27 +300,6 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
             aria-live="polite"
             aria-label="Conversation"
           >
-            {messages.length === 0 && (
-              <div className="grocer-chat-empty">
-                <p>
-                  Ask about your grocery spending, prices or stores.
-                  Answers come from your saved receipts.
-                </p>
-                <div className="grocer-chat-suggestions">
-                  {SUGGESTED_QUESTIONS.map((question) => (
-                    <button
-                      key={question}
-                      type="button"
-                      className="grocer-chat-suggestion"
-                      onClick={() => ask(question)}
-                    >
-                      {question}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {messages.map((message) => (
               <div
                 key={message.id}

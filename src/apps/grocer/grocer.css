@@ -1502,8 +1502,33 @@ select.grocer-input {
    Floating bubble bottom-right opening a floating panel above it
    (the bubble stays put and becomes the close button):
    near-fullscreen on mobile, ~380px on desktop. The panel is fully
-   opaque (drawer background), no backdrop blur. Z-index 45/46 sits
-   below the photo viewer (50) and drawers/modals (55/60). */
+   opaque (drawer background); behind it a single blurred backdrop
+   dims the page so attention stays on the chat. Z-index 44/45/46
+   sits below the photo viewer (50) and drawers/modals (55/60). */
+
+/* One static overlay: blur + slight dim. Clicking it closes the
+   panel (session kept). Kept modest (6px) for mobile repaint cost. */
+.grocer-chat-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(12, 18, 30, 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: grocer-chat-backdrop-in 0.2s ease;
+}
+
+@keyframes grocer-chat-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grocer-chat-backdrop {
+    animation: none;
+  }
+}
 
 .grocer-chat-bubble {
   position: fixed;
@@ -1653,37 +1678,6 @@ select.grocer-input {
   flex-direction: column;
   gap: 10px;
   padding: 16px;
-}
-
-.grocer-chat-empty p {
-  margin: 0 0 14px;
-  color: var(--ink-soft);
-  line-height: 1.5;
-}
-
-.grocer-chat-suggestions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.grocer-chat-suggestion {
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-align: left;
-  padding: 10px 14px;
-  border: 1px solid var(--stroke);
-  border-radius: 999px;
-  background: var(--well);
-  color: var(--ink);
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.grocer-chat-suggestion:active {
-  transform: scale(0.97);
 }
 
 .grocer-chat-message {
@@ -1966,8 +1960,6 @@ select.grocer-input {
   .grocer-chat-bubble,
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-chat-send,
-:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
-  .grocer-chat-suggestion,
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-chat-context-button {
   border-radius: 10px;
