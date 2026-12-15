@@ -17,6 +17,12 @@
 export interface AuthenticatedUser {
   id: string;
   email: string | null;
+  /**
+   * The caller's own Supabase access token, so server code can query
+   * PostgREST as that user (row-level security applies). Server-only:
+   * never log it or send it anywhere except Supabase.
+   */
+  accessToken: string;
 }
 
 /** Error with an HTTP status, for API routes to return as-is. */
@@ -85,5 +91,5 @@ export async function requireAuthenticatedUser(
     throw new ApiAuthError(403, "This account is not allowed to use Grocer.");
   }
 
-  return { id: user.id, email: user.email ?? null };
+  return { id: user.id, email: user.email ?? null, accessToken: token };
 }

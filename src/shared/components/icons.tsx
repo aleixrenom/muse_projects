@@ -213,3 +213,15 @@ export function BasketIcon() {
     </svg>
   );
 }
+
+/** Speech bubble: the Grocer chat button. */
+export function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z" />
+      <circle cx="8" cy="11.5" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="12.5" cy="11.5" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="17" cy="11.5" r="1.15" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

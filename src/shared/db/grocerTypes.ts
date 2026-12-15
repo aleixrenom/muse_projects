@@ -91,6 +91,19 @@ export interface ProductAliasRow {
   updated_at: string;
 }
 
+/**
+ * The user's persistent lifestyle/routine note for the chatbot,
+ * one row per user (migration 0004). Loaded into every chat prompt;
+ * the bot may only propose changes, the user saves them.
+ */
+export interface GrocerUserContextRow {
+  owner_id: string;
+  /** Free text, at most 2000 characters (enforced in the database). */
+  context: string;
+  created_at: string;
+  updated_at: string;
+}
+
 /** Table name to row type, for typed Supabase queries. */
 export interface GrocerTables {
   categories: CategoryRow;
@@ -98,4 +111,5 @@ export interface GrocerTables {
   receipts: ReceiptRow;
   receipt_items: ReceiptItemRow;
   product_aliases: ProductAliasRow;
+  grocer_user_context: GrocerUserContextRow;
 }

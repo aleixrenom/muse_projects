@@ -5,6 +5,9 @@
   "functions": {
     "api/extract-receipt.ts": {
       "maxDuration": 60
+    },
+    "api/grocer-chat.ts": {
+      "maxDuration": 60
     }
   },
   "outputDirectory": "dist"
