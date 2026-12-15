@@ -100,10 +100,16 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
    then `0002_grocer_grants.sql`, then `0003_grocer_categories.sql`,
    then `0004_grocer_chat_context.sql`, then
-   `0005_grocer_takeout_category.sql`, and any later ones). The
+   `0005_grocer_takeout_category.sql`, then
+   `0006_grocer_payer_names.sql`, and any later ones). The
    0004 migration adds the chatbot's per-user context note table;
    chat works without it, but the note cannot be saved until it
-   runs. They create
+   runs. The 0006 migration adds who-paid name mappings (member
+   number last-four to a name; several numbers can share a name);
+   without it, Who paid shows member numbers and the name editor
+   explains the missing step. Takeout counts as food but is
+   excluded from dashboard totals by default — the Display options
+   "Include Takeout" toggle turns it on. They create
    the tables, row-level security (owner-only), the seeded categories
    (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
    Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;

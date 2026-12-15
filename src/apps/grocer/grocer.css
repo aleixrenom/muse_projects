@@ -156,6 +156,101 @@ body {
   line-height: 1.45;
 }
 
+/* Receipt-reading progress: a paper receipt with a scan line
+   sweeping down it while its lines fade in, in reading order.
+   Transform/opacity only, so it costs almost nothing on mobile;
+   theme tokens skin it per family, with shape tweaks below. */
+.grocer-reading-card {
+  align-items: center;
+  padding: 34px 22px;
+}
+
+.grocer-reading-receipt {
+  position: relative;
+  width: 148px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 20px 18px 24px;
+  background: var(--well);
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.35);
+  overflow: hidden;
+}
+
+.grocer-reading-line {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--app-ink-soft);
+  opacity: 0.25;
+  animation: grocer-reading-line-in 1.8s ease-in-out infinite;
+}
+
+.grocer-reading-line-title {
+  width: 55%;
+  height: 11px;
+  margin: 0 auto 5px;
+  background: var(--app-accent);
+  animation-delay: 0s;
+}
+
+.grocer-reading-line:nth-child(3) { animation-delay: 0.25s; }
+.grocer-reading-line:nth-child(4) { animation-delay: 0.5s; }
+.grocer-reading-line:nth-child(5) { animation-delay: 0.75s; }
+.grocer-reading-line:nth-child(6) { animation-delay: 1s; }
+.grocer-reading-line:nth-child(7) { animation-delay: 1.25s; }
+
+.grocer-reading-line-short { width: 72%; }
+.grocer-reading-line-shorter { width: 48%; }
+
+.grocer-reading-line-total {
+  width: 62%;
+  margin-left: auto;
+  margin-top: 5px;
+  background: var(--app-accent);
+  animation-delay: 1.5s;
+}
+
+@keyframes grocer-reading-line-in {
+  0%, 100% { opacity: 0.22; }
+  35% { opacity: 0.75; }
+}
+
+.grocer-reading-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--app-accent-soft),
+    transparent
+  );
+  border-bottom: 2px solid var(--app-accent);
+  opacity: 0.85;
+  animation: grocer-reading-scan 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes grocer-reading-scan {
+  0% { transform: translateY(-30px); }
+  100% { transform: translateY(190px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grocer-reading-line,
+  .grocer-reading-scan {
+    animation: none;
+  }
+
+  .grocer-reading-line { opacity: 0.55; }
+  .grocer-reading-scan { display: none; }
+}
+
 /* Review layout: photo strip pinned while the form scrolls (mobile),
    photo pinned beside the form on wide screens. The strip is opaque
    and blur-free so scrolling stays cheap. */
@@ -1156,6 +1251,143 @@ select.grocer-input {
   border-bottom: 0;
 }
 
+/* Who paid header: title left, quiet Names button right. */
+.grocer-split-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.grocer-payer-names-button {
+  min-height: 34px;
+  padding: 6px 10px;
+  margin: -6px -10px -6px 0;
+}
+
+/* Who-paid name editor (modal shell shared with top products). */
+.grocer-payer-names-modal .grocer-note {
+  margin-bottom: 12px;
+}
+
+.grocer-payer-name-group {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.grocer-payer-name-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.grocer-payer-name-head h3,
+.grocer-payer-add-name h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.grocer-payer-name-remove {
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.grocer-payer-name-remove:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.grocer-payer-number-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 0;
+}
+
+.grocer-payer-number-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--app-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grocer-payer-number-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--app-ink-soft);
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.grocer-payer-number-chip button:active {
+  transform: scale(0.88);
+}
+
+.grocer-payer-add-number {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.grocer-payer-number-input {
+  width: 6.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.grocer-payer-add-button {
+  padding: 10px 16px;
+}
+
+.grocer-payer-add-name {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.grocer-payer-add-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.grocer-payer-add-fields .grocer-field {
+  flex: 1 1 160px;
+}
+
+.grocer-payer-names-modal .grocer-warning {
+  margin-top: 14px;
+}
+
+.grocer-payer-names-modal .grocer-error {
+  margin-top: 12px;
+}
+
 .grocer-month-chart {
   border-top: 1px solid var(--panel-border);
   padding-top: 14px;
@@ -1477,6 +1709,11 @@ select.grocer-input {
   border-radius: 14px;
 }
 
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-reading-receipt {
+  border-radius: 6px;
+}
+
 /* ---------- Paper, homebrewery edition: Grocer ---------- */
 :root[data-workshop-theme="paper"] .grocer-card {
   background: #fdf1dc;
@@ -1532,6 +1769,12 @@ select.grocer-input {
   color: #58180d;
 }
 
+:root[data-workshop-theme="paper"] .grocer-reading-receipt {
+  background: #fdf1dc;
+  border: 1px solid #d9b26a;
+  border-radius: 2px;
+}
+
 /* ---------- Wood: Grocer ---------- */
 :root[data-workshop-theme="cozy-wood"] .grocer-card {
   background-color: #3a2412;
@@ -1547,6 +1790,12 @@ select.grocer-input {
 
 :root[data-workshop-theme="cozy-wood"] .grocer-top-products-modal {
   background: var(--wood-page);
+}
+
+:root[data-workshop-theme="cozy-wood"] .grocer-reading-receipt {
+  background-color: #3a2412;
+  background-image: var(--wood-grain);
+  border-radius: 8px;
 }
 
 /* ---------- Starship hologram: Grocer ---------- */
@@ -1586,6 +1835,12 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-top-products-modal {
   background: var(--holo-page);
   background-size: var(--holo-page-size);
+  border: 1px solid rgba(0, 217, 255, 0.4);
+  border-radius: 4px;
+}
+
+:root[data-workshop-theme="starship"] .grocer-reading-receipt {
+  background: rgba(6, 24, 48, 0.88);
   border: 1px solid rgba(0, 217, 255, 0.4);
   border-radius: 4px;
 }

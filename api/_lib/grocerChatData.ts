@@ -63,6 +63,8 @@ export interface GrocerChatData {
   lines: ChatSpendingLine[];
   categories: ChatCategory[];
   receipts: ChatReceipt[];
+  /** Member last-four to configured who-paid name (migration 0006). */
+  payerNames: Map<string, string>;
   /** True when older lines exist beyond {@link MAX_LINES}. */
   linesTruncated: boolean;
 }
@@ -245,7 +247,28 @@ export async function fetchGrocerChatData(
         }))
       : [];
 
-  return { lines, categories, receipts, linesTruncated };
+  // Who-paid names are optional: before migration 0006 the table
+  // is missing and labels fall back to member numbers.
+  const payerNamesResult = await restGet(
+    config,
+    "grocer_payer_names?select=name,member_last4",
+  );
+  const payerNames = new Map<string, string>();
+  if (
+    payerNamesResult.status === 200 &&
+    Array.isArray(payerNamesResult.body)
+  ) {
+    for (const row of payerNamesResult.body as Array<{
+      name?: unknown;
+      member_last4?: unknown;
+    }>) {
+      if (typeof row.name === "string" && typeof row.member_last4 === "string") {
+        payerNames.set(row.member_last4, row.name);
+      }
+    }
+  }
+
+  return { lines, categories, receipts, payerNames, linesTruncated };
 }
 
 /**
@@ -348,7 +371,16 @@ function countedLines(
 }
 
 /** Display label for who paid, matching the dashboard. */
-function payerLabelOf(line: ChatSpendingLine): string {
+function payerLabelOf(
+  line: Pick<ChatSpendingLine, "memberLast4" | "payerLabel">,
+  payerNames?: ReadonlyMap<string, string>,
+): string {
+  if (line.memberLast4 !== null && line.memberLast4 !== "") {
+    const configured = payerNames?.get(line.memberLast4);
+    if (configured !== undefined && configured.trim() !== "") {
+      return configured.trim();
+    }
+  }
   if (line.payerLabel !== null && line.payerLabel.trim() !== "") {
     return line.payerLabel.trim();
   }
@@ -801,7 +833,7 @@ export function payerLocationSplitTool(
   for (const line of countedLines(data, includeNonFood)) {
     if (helsinkiMonth(line.purchasedAt) !== month) continue;
     totalCents += line.lineTotalCents;
-    const payer = payerLabelOf(line);
+    const payer = payerLabelOf(line, data.payerNames);
     byPayer.set(payer, (byPayer.get(payer) ?? 0) + line.lineTotalCents);
     const key = storeGroupKey(line);
     const store = byStore.get(key);
@@ -850,11 +882,7 @@ export function recentReceiptsTool(
         storeLocation: receipt.location,
       }),
       total_eur: euros(receipt.totalCents),
-      payer:
-        receipt.payerLabel ??
-        (receipt.memberLast4 !== null
-          ? `Member ••${receipt.memberLast4}`
-          : "Unknown payer"),
+      payer: payerLabelOf(receipt, data.payerNames),
     })),
   };
 }
