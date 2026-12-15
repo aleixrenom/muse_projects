@@ -46,6 +46,7 @@ insert into public.categories (id, display_name, is_food, sort_order) values
   ('drinks',           'Drinks',                     true,  60),
   ('snacks-and-sweets','Sweets & snacks',            true,  70),
   ('ready-meals',      'Ready meals',                true,  80),
+  ('takeout',          'Takeout',                    true,  85),
   ('household',        'Household',                  false, 90),
   ('pet',              'Pet',                        false, 100),
   ('other',            'Other',                      false, 110)

@@ -99,14 +99,15 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    EU region). In the SQL editor, run the migrations in
    `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
    then `0002_grocer_grants.sql`, then `0003_grocer_categories.sql`,
-   then `0004_grocer_chat_context.sql`, and any later ones). The
+   then `0004_grocer_chat_context.sql`, then
+   `0005_grocer_takeout_category.sql`, and any later ones). The
    0004 migration adds the chatbot's per-user context note table;
    chat works without it, but the note cannot be saved until it
    runs. They create
    the tables, row-level security (owner-only), the seeded categories
    (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
    Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;
-   Household; Pet; Other — no frozen category, frozen food is
+   Takeout; Household; Pet; Other — no frozen category, frozen food is
    categorised by what it is),
    the private `receipt-photos` storage bucket, and the table grants
    the signed-in role needs (without them: "permission denied for
@@ -144,12 +145,12 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    - `GEMINI_API_KEY` — server-only; never prefix it with `VITE_`.
    - `GEMINI_MODELS` — optional extraction model chain,
      comma-separated, tried in order on transient failure
-     (default `gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash`).
+     (default `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash,gemini-3.6-flash`).
      Legacy `GEMINI_MODEL` + `GEMINI_FALLBACK_MODEL` (one model or
      comma list; empty fallback disables) still work when
      `GEMINI_MODELS` is unset.
    - `GEMINI_CHAT_MODELS` — optional chatbot model chain
-     (default `gemini-3.8-flash,gemini-3.6-flash,gemini-4-hydrogen,gemini-3.5-flash-lite`).
+     (default `gemini-3.8-flash,gemini-3.6-flash,gemini-4-hydrogen,gemini-3.5-flash-lite,gemini-3.1-flash-lite`).
      Legacy `GEMINI_CHAT_MODEL` + `GEMINI_CHAT_FALLBACK_MODEL`
      likewise. The whole chain shares a 50s deadline inside the
      60s function budget, each model getting an equal slice of the

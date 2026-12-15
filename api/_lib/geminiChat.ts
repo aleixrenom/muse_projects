@@ -21,8 +21,11 @@ import {
  * order (GEMINI_CHAT_MODELS comma-separated, or legacy
  * GEMINI_CHAT_MODEL + GEMINI_CHAT_FALLBACK_MODEL; defaults
  * gemini-3.8-flash → gemini-3.6-flash → gemini-4-hydrogen →
- * gemini-3.5-flash-lite). A transient failure anywhere in the loop
- * retries the whole loop on the next model: tools are read-only,
+ * gemini-3.5-flash-lite → gemini-3.1-flash-lite; the Flash-Lite
+ * models trail because they are weaker, but each has its own
+ * ~500/day free-tier quota pool vs ~20/day for Flash). A
+ * transient failure anywhere in the loop retries the whole loop
+ * on the next model: tools are read-only,
  * so re-running them is safe. The chain shares one deadline (see
  * runWithModelChain) so later models always get a real chance.
  *
@@ -34,6 +37,7 @@ const DEFAULT_CHAT_FALLBACK_MODELS = [
   "gemini-3.6-flash",
   "gemini-4-hydrogen",
   "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
 ];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 

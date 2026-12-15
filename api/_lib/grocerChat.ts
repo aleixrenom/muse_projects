@@ -155,7 +155,7 @@ export const GROCER_CHAT_TOOLS: ChatToolDeclaration[] = [
   {
     name: "category_breakdown",
     description:
-      "Spend per product category for one month (Fruit & veg, Meat & fish, Dairy eggs & alternatives, Bakery, Dry goods & cooking basics, Drinks, Sweets & snacks, Ready meals, Household, Pet, Other).",
+      "Spend per product category for one month (Fruit & veg, Meat & fish, Dairy eggs & alternatives, Bakery, Dry goods & cooking basics, Drinks, Sweets & snacks, Ready meals, Takeout, Household, Pet, Other).",
     parameters: {
       type: "OBJECT",
       properties: {

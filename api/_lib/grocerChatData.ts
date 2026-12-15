@@ -75,7 +75,7 @@ export interface GrocerContextNote {
 }
 
 /**
- * Fallback categories mirroring the seed after migration 0003, used
+ * Fallback categories mirroring the seed after migration 0005, used
  * only if the categories table cannot be read.
  */
 const FALLBACK_CATEGORIES: ChatCategory[] = [
@@ -87,6 +87,7 @@ const FALLBACK_CATEGORIES: ChatCategory[] = [
   { id: "drinks", displayName: "Drinks", isFood: true, sortOrder: 60 },
   { id: "snacks-and-sweets", displayName: "Sweets & snacks", isFood: true, sortOrder: 70 },
   { id: "ready-meals", displayName: "Ready meals", isFood: true, sortOrder: 80 },
+  { id: "takeout", displayName: "Takeout", isFood: true, sortOrder: 85 },
   { id: "household", displayName: "Household", isFood: false, sortOrder: 90 },
   { id: "pet", displayName: "Pet", isFood: false, sortOrder: 100 },
   { id: "other", displayName: "Other", isFood: false, sortOrder: 110 },

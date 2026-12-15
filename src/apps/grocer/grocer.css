@@ -567,6 +567,97 @@ select.grocer-input {
   padding: 15px 18px;
 }
 
+
+/* Add receipt / Add manually side by side; stacked in the desktop
+   receipts strip's action column. */
+.grocer-add-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.grocer-add-actions .grocer-add-button {
+  flex: 1;
+}
+
+/* Manual entry: no photo column, so the form takes the width. */
+@media (min-width: 900px) {
+  .grocer-main:has(.grocer-review-manual) {
+    max-width: 720px;
+  }
+
+  .grocer-review-manual .grocer-review-layout {
+    display: block;
+  }
+}
+
+/* Product autocomplete (manual entry): opaque dropdown under the
+   name field, above the lines below it. */
+.grocer-autocomplete {
+  position: relative;
+}
+
+.grocer-autocomplete label > span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--app-ink-soft);
+}
+
+.grocer-autocomplete .grocer-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.grocer-autocomplete-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.6);
+  box-shadow: var(--app-shadow);
+  max-height: 264px;
+  overflow-y: auto;
+}
+
+.grocer-autocomplete-option {
+  padding: 11px 12px;
+  border-radius: calc(var(--panel-radius) * 0.45);
+  color: var(--app-ink);
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.grocer-autocomplete-active {
+  background: var(--app-accent-soft);
+}
+
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .grocer-autocomplete-list,
+:root[data-workshop-theme="paper"] .grocer-autocomplete-list,
+:root[data-workshop-theme="starship"] .grocer-autocomplete-list {
+  border-radius: 10px;
+}
+
+:root[data-workshop-theme="paper"] .grocer-autocomplete-list {
+  background: #fdf1dc;
+}
+
+:root[data-workshop-theme="cozy-wood"] .grocer-autocomplete-list {
+  background-color: #3a2412;
+}
+
+:root[data-workshop-theme="starship"] .grocer-autocomplete-list {
+  background-color: rgba(6, 24, 48, 0.97);
+  border-color: rgba(0, 217, 255, 0.4);
+}
+
 /* ---------- Phase 2: spending dashboard ----------
    Category breakdown is the main view; the month chart below it is
    smaller and doubles as the month picker. Bars paint inside fixed
@@ -1233,9 +1324,10 @@ select.grocer-input {
     grid-column: 1;
   }
 
-  .grocer-receipts-card .grocer-add-button {
+  .grocer-receipts-card .grocer-add-actions {
     grid-column: 2;
     grid-row: 1 / span 2;
+    flex-direction: column;
   }
 
   .grocer-receipts-card .grocer-notice,

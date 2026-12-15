@@ -22,9 +22,16 @@
 // gemini-2.5-flash was retired for new users (2026-12); Google's
 // error message pointed at this replacement.
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-// Stronger multimodal models, used only when earlier models are
-// busy or unreachable, so their higher cost rarely applies.
-const DEFAULT_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash"];
+// Fallbacks, used only when earlier models are busy or
+// unreachable. The second Flash-Lite comes next: it has its own
+// free-tier quota pool (~500 requests/day vs ~20 for the Flash
+// models), so it answers when they are exhausted. The stronger
+// Flash models follow for quality when they have capacity.
+const DEFAULT_FALLBACK_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 // The whole chain must fit the 60s Vercel function budget alongside

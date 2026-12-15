@@ -8,6 +8,7 @@ import {
   applyLearnedAliases,
   extractReceipt,
   fetchCategories,
+  fetchProductSuggestions,
   isDuplicateReceipt,
   saveReceipt,
 } from "./grocerData";
@@ -15,13 +16,19 @@ import { GrocerChat } from "./GrocerChat";
 import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
 import { ReviewReceipt } from "./ReviewReceipt";
 import { SpendingDashboard } from "./SpendingDashboard";
-import { draftFromExtraction, type ReceiptDraft } from "./receiptDraft";
+import { validateManualDraft, type ProductSuggestion } from "./manualEntry";
+import {
+  blankManualDraft,
+  draftFromExtraction,
+  type ReceiptDraft,
+} from "./receiptDraft";
 import "./grocer.css";
 
 /**
- * Grocer: photograph a Finnish grocery receipt, review what the AI
- * read, save it to the private database. The home screen is Add
- * receipt plus the spending dashboard, with the Ask Grocer chatbot
+ * Grocer: photograph a Finnish grocery receipt (or type a purchase
+ * in manually), review it, save it to the private database. The
+ * home screen is Add receipt / Add manually plus the spending
+ * dashboard, with the Ask Grocer chatbot
  * floating bottom-right; checking/editing saved receipts comes later.
  */
 export function Grocer() {
@@ -153,13 +160,15 @@ type GrocerView =
   | { kind: "extracting" }
   | {
       kind: "review";
+      /** Manual entry reuses review with a blank draft and no photo. */
+      mode: "receipt" | "manual";
       draft: ReceiptDraft;
-      photo: PreparedPhoto;
+      photo: PreparedPhoto | null;
       /** Downscaled copy for the strip; higher-res copy for the viewer.
        * Both are in-memory blobs: an object URL from the picked File
        * itself can fail to load later on Android. */
-      photoUrl: string;
-      viewerPhotoUrl: string;
+      photoUrl: string | null;
+      viewerPhotoUrl: string | null;
     };
 
 interface SignedInGrocerProps {
@@ -175,6 +184,9 @@ interface SignedInGrocerProps {
 function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   const [view, setView] = useState<GrocerView>({ kind: "home" });
   const [categories, setCategories] = useState<CategoryRow[]>([]);
+  const [productSuggestions, setProductSuggestions] = useState<
+    ProductSuggestion[]
+  >([]);
   const [homeError, setHomeError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -187,6 +199,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
 
   useEffect(() => {
     void fetchCategories().then(setCategories);
+    void fetchProductSuggestions().then(setProductSuggestions);
   }, []);
 
   /** Photo picked: prepare, extract, prefill aliases, open review. */
@@ -203,6 +216,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       setPhotoFailed(false);
       setView({
         kind: "review",
+        mode: "receipt",
         draft,
         photo,
         photoUrl: URL.createObjectURL(photo.blob),
@@ -218,10 +232,28 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
     }
   };
 
+  /** Opens the review screen with a blank manual draft. */
+  const handleAddManually = () => {
+    setHomeError(null);
+    setNotice(null);
+    setReviewError(null);
+    setDuplicateWarning(false);
+    setPhotoFailed(false);
+    setView({
+      kind: "review",
+      mode: "manual",
+      draft: blankManualDraft(),
+      photo: null,
+      photoUrl: null,
+      viewerPhotoUrl: null,
+    });
+  };
+
   const closeReview = () => {
     if (view.kind === "review") {
-      URL.revokeObjectURL(view.photoUrl);
-      URL.revokeObjectURL(view.viewerPhotoUrl);
+      if (view.photoUrl !== null) URL.revokeObjectURL(view.photoUrl);
+      if (view.viewerPhotoUrl !== null)
+        URL.revokeObjectURL(view.viewerPhotoUrl);
     }
     setView({ kind: "home" });
   };
@@ -236,21 +268,30 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
     includePhoto: boolean;
   }) => {
     if (view.kind !== "review" || saving) return;
+    const manual = view.mode === "manual";
     setSaving(true);
     setReviewError(null);
     try {
-      if (!options.allowDuplicate && (await isDuplicateReceipt(view.draft))) {
+      // Manual drafts are validated and totalled from their lines;
+      // the typed draft stays untouched if saving fails.
+      const draft = manual ? validateManualDraft(view.draft) : view.draft;
+      if (
+        !options.allowDuplicate &&
+        (await isDuplicateReceipt(draft, { allowEmptyChain: manual }))
+      ) {
         setDuplicateWarning(true);
         return;
       }
       await saveReceipt({
         ownerId: userId,
-        draft: view.draft,
+        draft,
         photo: options.includePhoto ? view.photo : null,
         allowDuplicate: options.allowDuplicate,
+        allowEmptyChain: manual,
       });
       closeReview();
-      setNotice("Receipt saved.");
+      setNotice(manual ? "Purchase saved." : "Receipt saved.");
+      void fetchProductSuggestions().then(setProductSuggestions);
       setDashboardRefreshKey((key) => key + 1);
     } catch (error) {
       if (error instanceof PhotoUploadError) {
@@ -291,6 +332,8 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       <ReviewReceipt
         draft={view.draft}
         categories={categories}
+        mode={view.mode}
+        productSuggestions={productSuggestions}
         photoUrl={view.photoUrl}
         viewerPhotoUrl={view.viewerPhotoUrl}
         saving={saving}
@@ -334,13 +377,22 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
             if (file !== undefined) void handlePhotoChosen(file);
           }}
         />
-        <button
-          className="grocer-button grocer-add-button"
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          Add receipt
-        </button>
+        <div className="grocer-add-actions">
+          <button
+            className="grocer-button grocer-add-button"
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Add receipt
+          </button>
+          <button
+            className="grocer-button grocer-button-secondary grocer-add-button"
+            type="button"
+            onClick={handleAddManually}
+          >
+            Add manually
+          </button>
+        </div>
         {notice !== null && (
           <p className="grocer-notice" role="status">
             {notice}
