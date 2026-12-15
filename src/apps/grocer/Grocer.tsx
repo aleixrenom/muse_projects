@@ -1,30 +1,27 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
 import { sendMagicLink, signOut } from "../../shared/auth/magicLink";
 import { useSession } from "../../shared/auth/useSession";
-import type { CategoryRow, ReceiptRow } from "../../shared/db/grocerTypes";
+import type { CategoryRow } from "../../shared/db/grocerTypes";
 import {
   PhotoUploadError,
   applyLearnedAliases,
   extractReceipt,
   fetchCategories,
-  fetchReceipts,
   isDuplicateReceipt,
   saveReceipt,
 } from "./grocerData";
 import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
 import { ReviewReceipt } from "./ReviewReceipt";
-import {
-  draftFromExtraction,
-  formatCents,
-  type ReceiptDraft,
-} from "./receiptDraft";
+import { SpendingDashboard } from "./SpendingDashboard";
+import { draftFromExtraction, type ReceiptDraft } from "./receiptDraft";
 import "./grocer.css";
 
 /**
  * Grocer: photograph a Finnish grocery receipt, review what the AI
- * read, save it to the private database. Graphs and the chatbot come
- * in later phases; the home screen lists saved receipts.
+ * read, save it to the private database. The home screen is Add
+ * receipt plus the spending dashboard; checking/editing saved
+ * receipts and the chatbot come later.
  */
 export function Grocer() {
   const sessionState = useSession();
@@ -171,14 +168,12 @@ interface SignedInGrocerProps {
 }
 
 /**
- * The signed-in app: Add receipt + saved receipts list, extraction
+ * The signed-in app: Add receipt + spending dashboard, extraction
  * progress, and the review screen before saving.
  */
 function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   const [view, setView] = useState<GrocerView>({ kind: "home" });
   const [categories, setCategories] = useState<CategoryRow[]>([]);
-  const [receipts, setReceipts] = useState<ReceiptRow[] | null>(null);
-  const [listError, setListError] = useState<string | null>(null);
   const [homeError, setHomeError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -186,23 +181,12 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   const [duplicateWarning, setDuplicateWarning] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const reloadReceipts = useCallback(async () => {
-    try {
-      setReceipts(await fetchReceipts());
-      setListError(null);
-    } catch (error) {
-      setListError(
-        error instanceof Error ? error.message : "Could not load your receipts.",
-      );
-    }
-  }, []);
-
   useEffect(() => {
-    void reloadReceipts();
     void fetchCategories().then(setCategories);
-  }, [reloadReceipts]);
+  }, []);
 
   /** Photo picked: prepare, extract, prefill aliases, open review. */
   const handlePhotoChosen = async (file: File) => {
@@ -266,7 +250,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       });
       closeReview();
       setNotice("Receipt saved.");
-      await reloadReceipts();
+      setDashboardRefreshKey((key) => key + 1);
     } catch (error) {
       if (error instanceof PhotoUploadError) {
         setPhotoFailed(true);
@@ -335,7 +319,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
 
   return (
     <>
-      <section className="grocer-card">
+      <section className="grocer-card grocer-receipts-card">
         <h2>Receipts</h2>
         <p className="grocer-note">
           Photograph a grocery receipt and Grocer reads every item into
@@ -372,51 +356,12 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         )}
       </section>
 
-      <section className="grocer-card" aria-label="Saved receipts">
-        <h2>Saved</h2>
-        {receipts === null && listError === null && (
-          <p className="grocer-note">Loading your receipts…</p>
-        )}
-        {listError !== null && (
-          <>
-            <p className="grocer-error" role="alert">
-              Could not load receipts: {listError}
-            </p>
-            <button
-              className="grocer-button grocer-button-secondary"
-              type="button"
-              onClick={() => void reloadReceipts()}
-            >
-              Try again
-            </button>
-          </>
-        )}
-        {receipts !== null && receipts.length === 0 && (
-          <p className="grocer-note">
-            No receipts yet. Add your first one above.
-          </p>
-        )}
-        {receipts !== null && receipts.length > 0 && (
-          <ul className="grocer-receipt-list">
-            {receipts.map((receipt) => (
-              <li key={receipt.id} className="grocer-receipt-row">
-                <span className="grocer-receipt-store">
-                  {receipt.chain}
-                  {receipt.location !== null && ` ${receipt.location}`}
-                </span>
-                <span className="grocer-receipt-date">
-                  {formatReceiptDate(receipt.purchased_at)}
-                </span>
-                <span className="grocer-receipt-total">
-                  {formatCents(receipt.total_cents)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <SpendingDashboard
+        categories={categories}
+        refreshKey={dashboardRefreshKey}
+      />
 
-      <section className="grocer-card">
+      <section className="grocer-card grocer-account-card">
         <p className="grocer-note">Signed in as {email}.</p>
         <button
           className="grocer-button grocer-button-secondary"
@@ -431,9 +376,3 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   );
 }
 
-/** Short local date for the receipts list: "9.12.2026". */
-function formatReceiptDate(isoTimestamp: string): string {
-  const date = new Date(isoTimestamp);
-  if (Number.isNaN(date.getTime())) return "";
-  return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
-}

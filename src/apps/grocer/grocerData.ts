@@ -2,7 +2,6 @@ import { requireSupabaseClient } from "../../shared/db/supabaseClient";
 import type {
   CategoryRow,
   ProductRow,
-  ReceiptRow,
 } from "../../shared/db/grocerTypes";
 import type { PreparedPhoto } from "./imagePrep";
 import {
@@ -25,7 +24,7 @@ import {
  * names are the plain-English labels (e.g. slug "pantry" shows as
  * "Dry goods & cooking basics"). No frozen category by design.
  */
-const FALLBACK_CATEGORIES: CategoryRow[] = [
+export const FALLBACK_CATEGORIES: CategoryRow[] = [
   { id: "produce", display_name: "Fruit & veg", is_food: true, sort_order: 10 },
   { id: "meat-and-fish", display_name: "Meat & fish", is_food: true, sort_order: 20 },
   { id: "dairy-and-eggs", display_name: "Dairy, eggs & alternatives", is_food: true, sort_order: 30 },
@@ -50,18 +49,6 @@ export async function fetchCategories(): Promise<CategoryRow[]> {
     return FALLBACK_CATEGORIES;
   }
   return data as CategoryRow[];
-}
-
-/** The signed-in user's saved receipts, newest first. */
-export async function fetchReceipts(): Promise<ReceiptRow[]> {
-  const supabase = requireSupabaseClient();
-  const { data, error } = await supabase
-    .from("receipts")
-    .select("*")
-    .order("purchased_at", { ascending: false })
-    .limit(100);
-  if (error !== null) throw new Error(error.message);
-  return (data ?? []) as ReceiptRow[];
 }
 
 /**
