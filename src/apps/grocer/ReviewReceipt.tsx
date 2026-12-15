@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { TrashIcon } from "../../shared/components/icons";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
+import {
+  filterProductSuggestions,
+  type ProductSuggestion,
+} from "./manualEntry";
 import { ReceiptPhotoViewer } from "./ReceiptPhotoViewer";
 import {
   blankDraftItem,
@@ -24,6 +28,14 @@ import {
 interface ReviewReceiptProps {
   draft: ReceiptDraft;
   categories: CategoryRow[];
+  /**
+   * "receipt": extracted draft with photo and total check.
+   * "manual": blank purchase typed by hand — no photo, store/member
+   * optional, total auto-summed, product autocomplete.
+   */
+  mode: "receipt" | "manual";
+  /** Existing products for autocomplete (manual mode). */
+  productSuggestions: ProductSuggestion[];
   /** Downscaled photo preview URL for the sticky strip / pinned panel. */
   photoUrl: string | null;
   /** Higher-res photo URL for the fullscreen viewer (readable print). */
@@ -43,6 +55,7 @@ interface ReviewReceiptProps {
 
 export function ReviewReceipt(props: ReviewReceiptProps) {
   const { draft, categories, saving } = props;
+  const manual = props.mode === "manual";
   const [photoOpen, setPhotoOpen] = useState(false);
   /**
    * Deleted lines, keyed by localId. A deleted line leaves the draft
@@ -61,7 +74,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
   const itemsSumCents = draftItemsSumCents(draft);
   const totalCents = euroInputToCents(draft.total);
   const mismatchCents =
-    totalCents === null ? null : itemsSumCents - totalCents;
+    manual || totalCents === null ? null : itemsSumCents - totalCents;
   const needsCategoryCount = draft.items.filter(
     (item) => item.categoryId === "",
   ).length;
@@ -133,8 +146,13 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
   };
 
   return (
-    <section className="grocer-card grocer-review" aria-label="Review receipt">
-      <h2>Review receipt</h2>
+    <section
+      className={
+        manual ? "grocer-card grocer-review grocer-review-manual" : "grocer-card grocer-review"
+      }
+      aria-label={manual ? "Add purchase manually" : "Review receipt"}
+    >
+      <h2>{manual ? "Add purchase manually" : "Review receipt"}</h2>
       <div className="grocer-review-layout">
         {props.photoUrl !== null && (
           <div className="grocer-review-photo">
@@ -157,7 +175,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
         <div className="grocer-review-form">
           <div className="grocer-review-header">
             <label className="grocer-field">
-              <span>Store</span>
+              <span>{manual ? "Store (optional)" : "Store"}</span>
               <input
                 className="grocer-input"
                 value={draft.chain}
@@ -166,7 +184,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               />
             </label>
             <label className="grocer-field">
-              <span>Location</span>
+              <span>{manual ? "Location (optional)" : "Location"}</span>
               <input
                 className="grocer-input"
                 value={draft.location}
@@ -187,18 +205,40 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
                 }
               />
             </label>
-            <label className="grocer-field">
-              <span>Total (€)</span>
-              <input
-                className="grocer-input"
-                inputMode="decimal"
-                value={draft.total}
-                onChange={(event) => updateDraft({ total: event.target.value })}
-              />
-            </label>
+            {manual ? (
+              <label className="grocer-field">
+                <span>Member last 4 (optional)</span>
+                <input
+                  className="grocer-input"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={4}
+                  placeholder="1234"
+                  value={draft.memberLast4 ?? ""}
+                  onChange={(event) =>
+                    updateDraft({
+                      memberLast4:
+                        event.target.value === "" ? null : event.target.value,
+                    })
+                  }
+                />
+              </label>
+            ) : (
+              <label className="grocer-field">
+                <span>Total (€)</span>
+                <input
+                  className="grocer-input"
+                  inputMode="decimal"
+                  value={draft.total}
+                  onChange={(event) =>
+                    updateDraft({ total: event.target.value })
+                  }
+                />
+              </label>
+            )}
           </div>
 
-          {needsCategoryCount > 0 && (
+          {!manual && needsCategoryCount > 0 && (
             <p className="grocer-warning" role="status">
               {needsCategoryCount === 1
                 ? "1 line needs a category"
@@ -214,6 +254,8 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
                   key={row.item.localId}
                   item={row.item}
                   categories={categories}
+                  manual={manual}
+                  productSuggestions={props.productSuggestions}
                   onChange={(patch) => updateItem(row.item.localId, patch)}
                   onDelete={() => deleteItem(row.item.localId)}
                 />
@@ -232,16 +274,27 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
             className="grocer-button grocer-button-secondary"
             type="button"
             onClick={() =>
-              updateDraft({ items: [...draft.items, blankDraftItem()] })
+              updateDraft({
+                items: [
+                  ...draft.items,
+                  blankDraftItem(manual ? "other" : ""),
+                ],
+              })
             }
           >
             + Add a line
           </button>
 
           <p className="grocer-sum" aria-live="polite">
-            Items sum to {formatCents(itemsSumCents)}
-            {totalCents !== null && (
-              <> · receipt total {formatCents(totalCents)}</>
+            {manual ? (
+              <>Total {formatCents(itemsSumCents)}</>
+            ) : (
+              <>
+                Items sum to {formatCents(itemsSumCents)}
+                {totalCents !== null && (
+                  <> · receipt total {formatCents(totalCents)}</>
+                )}
+              </>
             )}
           </p>
           {mismatchCents !== null && mismatchCents !== 0 && (
@@ -255,8 +308,9 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
           {props.duplicateWarning && (
             <div className="grocer-warning grocer-confirm" role="alert">
               <p>
-                A receipt from this store with the same date and total is
-                already saved. Save this one anyway?
+                {manual
+                  ? "A purchase with the same date and total is already saved. Save this one anyway?"
+                  : "A receipt from this store with the same date and total is already saved. Save this one anyway?"}
               </p>
               <div className="grocer-confirm-actions">
                 <button
@@ -324,7 +378,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               disabled={saving}
               onClick={props.onSave}
             >
-              {saving ? "Saving…" : "Save receipt"}
+              {saving ? "Saving…" : manual ? "Save purchase" : "Save receipt"}
             </button>
           </div>
         </div>
@@ -376,6 +430,8 @@ function DeletedItemRow({ item, onUndo, onDismiss }: DeletedItemRowProps) {
 interface ReviewItemRowProps {
   item: DraftItem;
   categories: CategoryRow[];
+  manual: boolean;
+  productSuggestions: ProductSuggestion[];
   onChange: (patch: Partial<DraftItem>) => void;
   onDelete: () => void;
 }
@@ -384,6 +440,8 @@ interface ReviewItemRowProps {
 function ReviewItemRow({
   item,
   categories,
+  manual,
+  productSuggestions,
   onChange,
   onDelete,
 }: ReviewItemRowProps) {
@@ -396,27 +454,37 @@ function ReviewItemRow({
     >
       <div className="grocer-item-top">
         <div className="grocer-item-name">
-          <p className="grocer-item-raw">
-            {item.rawName === "" ? (
-              "Added by you"
-            ) : (
-              <>
-                On receipt: <strong>{item.rawName}</strong>
-              </>
-            )}
-          </p>
-          <label className="grocer-field">
-            <span>Product name</span>
-            <input
-              className="grocer-input"
-              value={item.productName}
-              placeholder="Product name"
-              onChange={(event) =>
-                onChange({ productName: event.target.value })
-              }
-              autoComplete="off"
+          {!manual && (
+            <p className="grocer-item-raw">
+              {item.rawName === "" ? (
+                "Added by you"
+              ) : (
+                <>
+                  On receipt: <strong>{item.rawName}</strong>
+                </>
+              )}
+            </p>
+          )}
+          {manual ? (
+            <ProductNameAutocomplete
+              item={item}
+              suggestions={productSuggestions}
+              onChange={onChange}
             />
-          </label>
+          ) : (
+            <label className="grocer-field">
+              <span>Product name</span>
+              <input
+                className="grocer-input"
+                value={item.productName}
+                placeholder="Product name"
+                onChange={(event) =>
+                  onChange({ productName: event.target.value })
+                }
+                autoComplete="off"
+              />
+            </label>
+          )}
         </div>
         <button
           className="grocer-item-delete"
@@ -442,7 +510,7 @@ function ReviewItemRow({
                 })
               }
             >
-              <option value="">Needs category</option>
+              {!manual && <option value="">Needs category</option>}
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.display_name}
@@ -483,6 +551,127 @@ function ReviewItemRow({
         </p>
       )}
     </li>
+  );
+}
+
+
+interface ProductNameAutocompleteProps {
+  item: DraftItem;
+  suggestions: ProductSuggestion[];
+  onChange: (patch: Partial<DraftItem>) => void;
+}
+
+/**
+ * Product name field with suggestions from the user's existing
+ * products. Picking one keeps that exact product and prefills its
+ * category; typing again clears the pick. Keyboard (arrows, Enter,
+ * Escape) and touch both work; the dropdown is fully opaque.
+ */
+function ProductNameAutocomplete({
+  item,
+  suggestions,
+  onChange,
+}: ProductNameAutocompleteProps) {
+  const [open, setOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(0);
+  const listboxId = useId();
+  const matches = filterProductSuggestions(suggestions, item.productName);
+  // Closed once the name exactly matches a picked product.
+  const showList =
+    open &&
+    matches.length > 0 &&
+    !(
+      item.productId !== null &&
+      matches.some(
+        (match) =>
+          match.id === item.productId &&
+          match.displayName === item.productName,
+      )
+    );
+
+  const pick = (suggestion: ProductSuggestion) => {
+    onChange({
+      productName: suggestion.displayName,
+      productId: suggestion.id,
+      categoryId: suggestion.categoryId ?? "other",
+      needsCategory: false,
+    });
+    setOpen(false);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!showList) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setHighlighted((index) => Math.min(index + 1, matches.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setHighlighted((index) => Math.max(index - 1, 0));
+    } else if (event.key === "Enter") {
+      const suggestion = matches[highlighted];
+      if (suggestion !== undefined) {
+        event.preventDefault();
+        pick(suggestion);
+      }
+    } else if (event.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="grocer-field grocer-autocomplete">
+      <label htmlFor={`${listboxId}-input`}>
+        <span>Product name</span>
+      </label>
+      <input
+        id={`${listboxId}-input`}
+        className="grocer-input"
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={listboxId}
+        aria-activedescendant={
+          showList ? `${listboxId}-${highlighted}` : undefined
+        }
+        aria-autocomplete="list"
+        value={item.productName}
+        placeholder="Product name"
+        autoComplete="off"
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={handleKeyDown}
+        onChange={(event) => {
+          onChange({ productName: event.target.value, productId: null });
+          setHighlighted(0);
+          setOpen(true);
+        }}
+      />
+      {showList && (
+        <ul className="grocer-autocomplete-list" role="listbox" id={listboxId}>
+          {matches.map((suggestion, index) => (
+            <li
+              key={suggestion.id}
+              id={`${listboxId}-${index}`}
+              role="option"
+              aria-selected={index === highlighted}
+              className={
+                index === highlighted
+                  ? "grocer-autocomplete-option grocer-autocomplete-active"
+                  : "grocer-autocomplete-option"
+              }
+              // mousedown fires before the input blurs, so the pick
+              // lands instead of the list just closing.
+              onMouseDown={(event) => {
+                event.preventDefault();
+                pick(suggestion);
+              }}
+              onMouseEnter={() => setHighlighted(index)}
+            >
+              {suggestion.displayName}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

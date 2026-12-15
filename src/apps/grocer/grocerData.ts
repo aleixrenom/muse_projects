@@ -4,6 +4,7 @@ import type {
   ProductRow,
 } from "../../shared/db/grocerTypes";
 import type { PreparedPhoto } from "./imagePrep";
+import type { ProductSuggestion } from "./manualEntry";
 import {
   euroInputToCents,
   inputToQuantity,
@@ -49,6 +50,27 @@ export async function fetchCategories(): Promise<CategoryRow[]> {
     return FALLBACK_CATEGORIES;
   }
   return data as CategoryRow[];
+}
+
+/**
+ * The user's existing products for manual-entry autocomplete,
+ * alphabetical. Empty on any failure — typing still works.
+ */
+export async function fetchProductSuggestions(): Promise<ProductSuggestion[]> {
+  const supabase = requireSupabaseClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, display_name, category_id")
+    .order("display_name", { ascending: true })
+    .limit(1000);
+  if (error !== null || data === null) return [];
+  return (data as Pick<ProductRow, "id" | "display_name" | "category_id">[]).map(
+    (product) => ({
+      id: product.id,
+      displayName: product.display_name,
+      categoryId: product.category_id,
+    }),
+  );
 }
 
 /**
@@ -165,8 +187,11 @@ interface ParsedDraft {
  *
  * @throws With a user-readable message when something is missing.
  */
-async function parseDraftHeader(draft: ReceiptDraft): Promise<ParsedDraft> {
-  if (draft.chain.trim() === "") {
+async function parseDraftHeader(
+  draft: ReceiptDraft,
+  options: { allowEmptyChain?: boolean } = {},
+): Promise<ParsedDraft> {
+  if (draft.chain.trim() === "" && options.allowEmptyChain !== true) {
     throw new Error("Add the store chain before saving.");
   }
   const purchasedAt = new Date(draft.purchasedAtLocal);
@@ -194,8 +219,9 @@ async function parseDraftHeader(draft: ReceiptDraft): Promise<ParsedDraft> {
  */
 export async function isDuplicateReceipt(
   draft: ReceiptDraft,
+  options: { allowEmptyChain?: boolean } = {},
 ): Promise<boolean> {
-  const { fingerprint } = await parseDraftHeader(draft);
+  const { fingerprint } = await parseDraftHeader(draft, options);
   const supabase = requireSupabaseClient();
   const { data, error } = await supabase
     .from("receipts")
@@ -224,6 +250,28 @@ async function resolveProductForItem(
   const cacheKey = displayName.toLowerCase();
 
   let productId = productCache.get(cacheKey);
+  if (productId === undefined && item.productId !== null) {
+    // Picked from autocomplete: keep that exact product identity,
+    // updating its category if the user changed it in the form.
+    const { data: picked } = await supabase
+      .from("products")
+      .select("id, category_id")
+      .eq("id", item.productId)
+      .limit(1);
+    const pickedProduct = (picked ?? [])[0] as
+      | Pick<ProductRow, "id" | "category_id">
+      | undefined;
+    if (pickedProduct !== undefined) {
+      productId = pickedProduct.id;
+      if (pickedProduct.category_id !== item.categoryId) {
+        await supabase
+          .from("products")
+          .update({ category_id: item.categoryId })
+          .eq("id", productId);
+      }
+      productCache.set(cacheKey, productId);
+    }
+  }
   if (productId === undefined) {
     const { data: existing } = await supabase
       .from("products")
@@ -296,6 +344,8 @@ export interface SaveReceiptOptions {
   photo: PreparedPhoto | null;
   /** Save even though the fingerprint already exists. */
   allowDuplicate: boolean;
+  /** Manual entry: the store chain may be left empty. */
+  allowEmptyChain?: boolean;
 }
 
 /**
@@ -309,8 +359,10 @@ export interface SaveReceiptOptions {
 export async function saveReceipt(options: SaveReceiptOptions): Promise<void> {
   const { ownerId, draft, photo, allowDuplicate } = options;
   const supabase = requireSupabaseClient();
-  const { purchasedAtIso, totalCents, fingerprint } =
-    await parseDraftHeader(draft);
+  const { purchasedAtIso, totalCents, fingerprint } = await parseDraftHeader(
+    draft,
+    { allowEmptyChain: options.allowEmptyChain },
+  );
 
   const productCache = new Map<string, string>();
   const productIds: Array<string | null> = [];

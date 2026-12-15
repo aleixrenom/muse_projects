@@ -10,6 +10,8 @@
 export interface ExtractedItem {
   rawName: string;
   productName: string;
+  /** Existing product picked from autocomplete; exact identity on save. */
+  productId: string | null;
   categorySlug: string;
   quantity: number;
   unit: string;
@@ -39,6 +41,8 @@ export interface DraftItem {
   localId: string;
   rawName: string;
   productName: string;
+  /** Existing product picked from autocomplete; exact identity on save. */
+  productId: string | null;
   /** Category slug, or "" when it still needs categorising. */
   categoryId: string;
   quantity: string;
@@ -129,6 +133,7 @@ export function draftFromExtraction(extracted: ExtractedReceipt): ReceiptDraft {
       localId: newDraftItemId(),
       rawName: item.rawName,
       productName: item.productName,
+      productId: null,
       categoryId: item.needsCategory ? "" : item.categorySlug,
       quantity: quantityToInput(item.quantity),
       unit: item.unit,
@@ -142,13 +147,18 @@ export function draftFromExtraction(extracted: ExtractedReceipt): ReceiptDraft {
   };
 }
 
-/** A blank line for "add a missing line" in review. */
-export function blankDraftItem(): DraftItem {
+/**
+ * A blank line for "add a missing line" in review. Manual entry
+ * passes "other" so the category is preselected and never blocks
+ * saving; receipt review leaves it unset (needs categorising).
+ */
+export function blankDraftItem(defaultCategoryId = ""): DraftItem {
   return {
     localId: newDraftItemId(),
     rawName: "",
     productName: "",
-    categoryId: "",
+    productId: null,
+    categoryId: defaultCategoryId,
     quantity: "1",
     unit: "pcs",
     lineTotal: "",
@@ -156,7 +166,24 @@ export function blankDraftItem(): DraftItem {
     discountCents: 0,
     depositCents: 0,
     vatRate: null,
-    needsCategory: true,
+    needsCategory: defaultCategoryId === "",
+  };
+}
+
+/**
+ * A blank draft for manual entry: dated now, store and member
+ * optional, one empty line with "Other" preselected. The total is
+ * auto-summed from the lines at save time (see validateManualDraft).
+ */
+export function blankManualDraft(now: Date = new Date()): ReceiptDraft {
+  return {
+    chain: "",
+    location: "",
+    purchasedAtLocal: toLocalInputValue(now.toISOString()),
+    total: "0,00",
+    currency: "EUR",
+    memberLast4: null,
+    items: [blankDraftItem("other")],
   };
 }
 
