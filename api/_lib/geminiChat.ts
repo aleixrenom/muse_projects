@@ -1,4 +1,10 @@
-import { GeminiError } from "./gemini.js";
+import {
+  GeminiError,
+  MODEL_CHAIN_DEADLINE_MS,
+  attemptTimeoutMs,
+  readModelChain,
+  runWithModelChain,
+} from "./gemini.js";
 
 /**
  * Server-only Gemini client for the Grocer chatbot: a function-
@@ -11,23 +17,25 @@ import { GeminiError } from "./gemini.js";
  * thoughtSignature that must survive the round trip or the follow-up
  * request is rejected.
  *
- * Model choice is chat-specific: a stronger flash model by default
- * (GEMINI_CHAT_MODEL, default gemini-3.8-flash) with the extraction
- * model as transient fallback (GEMINI_CHAT_FALLBACK_MODEL, default
- * gemini-3.5-flash-lite; set empty to disable). A transient failure
- * anywhere in the loop retries the whole loop once on the fallback:
- * tools are read-only, so re-running them is safe.
+ * Model choice is chat-specific: a chain of flash models tried in
+ * order (GEMINI_CHAT_MODELS comma-separated, or legacy
+ * GEMINI_CHAT_MODEL + GEMINI_CHAT_FALLBACK_MODEL; defaults
+ * gemini-3.8-flash → gemini-3.6-flash → gemini-4-hydrogen →
+ * gemini-3.5-flash-lite). A transient failure anywhere in the loop
+ * retries the whole loop on the next model: tools are read-only,
+ * so re-running them is safe. The chain shares one deadline (see
+ * runWithModelChain) so later models always get a real chance.
  *
  * Never import this from browser code (`src/`).
  */
 
 const DEFAULT_CHAT_MODEL = "gemini-3.8-flash";
-const DEFAULT_CHAT_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_CHAT_FALLBACK_MODELS = [
+  "gemini-3.6-flash",
+  "gemini-4-hydrogen",
+  "gemini-3.5-flash-lite",
+];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
-
-// Each attempt gets its own timeout; a full loop (a few tool rounds)
-// plus one fallback retry must fit the 60s function budget.
-const ATTEMPT_TIMEOUT_MS = 20_000;
 
 // Same transient set as the structured-output client: busy/rate-
 // limited/unavailable statuses worth one retry on another model.
@@ -72,6 +80,12 @@ export interface GeminiChatOptions {
   executeTool: ChatToolExecutor;
   /** Maximum tool rounds before the model must answer in text. */
   maxToolRounds?: number;
+  /**
+   * Absolute deadline for the whole model chain (epoch ms). The
+   * caller sets it from the request start so auth/data loading
+   * counts against the same 60s function budget.
+   */
+  deadlineAt?: number;
 }
 
 /** A raw Gemini content part, echoed back exactly as received. */
@@ -90,22 +104,15 @@ interface GeminiChatResponse {
   error?: { message?: string };
 }
 
-interface ChatModelConfig {
-  primary: string;
-  /** Null when the fallback is disabled or equals the primary. */
-  fallback: string | null;
-}
-
-function readChatModelConfig(): ChatModelConfig {
-  const primary = process.env.GEMINI_CHAT_MODEL?.trim() || DEFAULT_CHAT_MODEL;
-  const fallbackEnv = process.env.GEMINI_CHAT_FALLBACK_MODEL;
-  // Unset means "use the default fallback"; explicitly empty disables
-  // it (same convention as GEMINI_FALLBACK_MODEL for extraction).
-  const fallback =
-    fallbackEnv === undefined
-      ? DEFAULT_CHAT_FALLBACK_MODEL
-      : fallbackEnv.trim() || null;
-  return { primary, fallback: fallback === primary ? null : fallback };
+/** Chat model chain; see readModelChain in gemini.ts. */
+function readChatModelChain(): string[] {
+  return readModelChain({
+    listEnv: "GEMINI_CHAT_MODELS",
+    primaryEnv: "GEMINI_CHAT_MODEL",
+    fallbackEnv: "GEMINI_CHAT_FALLBACK_MODEL",
+    defaultPrimary: DEFAULT_CHAT_MODEL,
+    defaultFallbacks: DEFAULT_CHAT_FALLBACK_MODELS,
+  });
 }
 
 function readApiKey(): string {
@@ -126,9 +133,13 @@ async function requestModelTurn(
   options: GeminiChatOptions,
   contents: GeminiContent[],
   allowTools: boolean,
+  sliceDeadlineAt: number,
 ): Promise<GeminiPart[]> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    attemptTimeoutMs(sliceDeadlineAt),
+  );
   let response: Response;
   try {
     response = await fetch(
@@ -160,6 +171,7 @@ async function requestModelTurn(
         ? "Gemini took too long to respond. Please try again."
         : "Could not reach Gemini. Please try again.",
       true,
+      timedOut ? "timeout" : "unreachable",
     );
   } finally {
     clearTimeout(timeout);
@@ -173,6 +185,7 @@ async function requestModelTurn(
       502,
       payload.error?.message ?? `Gemini request failed (${response.status}).`,
       TRANSIENT_STATUSES.has(response.status),
+      TRANSIENT_STATUSES.has(response.status) ? "busy" : "unavailable",
     );
   }
   const parts = payload.candidates?.[0]?.content?.parts;
@@ -215,6 +228,7 @@ async function runChatLoop(
   apiKey: string,
   model: string,
   options: GeminiChatOptions,
+  sliceDeadlineAt: number,
 ): Promise<string> {
   const maxToolRounds = options.maxToolRounds ?? 4;
   // Merge consecutive same-role turns (e.g. a question retried after
@@ -237,6 +251,7 @@ async function runChatLoop(
       options,
       contents,
       round < maxToolRounds,
+      sliceDeadlineAt,
     );
     const calls = toolCallsIn(parts);
     if (calls.length === 0) {
@@ -270,8 +285,9 @@ async function runChatLoop(
 
 /**
  * Runs a chat question through the tool loop and returns the reply
- * text. On a transient failure the whole loop is retried once on the
- * fallback model (tools are read-only, so this is safe).
+ * text. On a transient failure the whole loop is retried on the
+ * next model in the chain (tools are read-only, so this is safe),
+ * within one overall deadline.
  *
  * @throws {GeminiError} On missing env, HTTP failure, or an
  *   empty/blocked response.
@@ -280,32 +296,9 @@ export async function runGeminiChat(
   options: GeminiChatOptions,
 ): Promise<string> {
   const apiKey = readApiKey();
-  const { primary, fallback } = readChatModelConfig();
-
-  try {
-    return await runChatLoop(apiKey, primary, options);
-  } catch (error) {
-    if (!(error instanceof GeminiError) || !error.transient || !fallback) {
-      throw error;
-    }
-    try {
-      return await runChatLoop(apiKey, fallback, options);
-    } catch (fallbackError) {
-      if (fallbackError instanceof GeminiError && fallbackError.transient) {
-        throw new GeminiError(
-          502,
-          "Both Gemini models are busy or unavailable right now. " +
-            "Please try again later.",
-          true,
-        );
-      }
-      if (fallbackError instanceof GeminiError) {
-        throw new GeminiError(
-          fallbackError.status,
-          `Fallback model ${fallback} failed: ${fallbackError.message}`,
-        );
-      }
-      throw fallbackError;
-    }
-  }
+  const models = readChatModelChain();
+  const deadlineAt = options.deadlineAt ?? Date.now() + MODEL_CHAIN_DEADLINE_MS;
+  return runWithModelChain(models, deadlineAt, (model, sliceDeadlineAt) =>
+    runChatLoop(apiKey, model, options, sliceDeadlineAt),
+  );
 }

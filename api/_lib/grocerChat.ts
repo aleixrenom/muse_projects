@@ -282,6 +282,9 @@ export async function answerGrocerChat(
   turns: ChatTurn[],
 ): Promise<GrocerChatResult> {
   const today = helsinkiToday();
+  // One deadline for data loading + the whole model chain, sized to
+  // the 60s function budget with room for auth/serialisation.
+  const deadlineAt = Date.now() + 50_000;
   const [contextNote, data] = await Promise.all([
     fetchGrocerContextNote(accessToken),
     fetchGrocerChatData(accessToken),
@@ -309,7 +312,11 @@ export async function answerGrocerChat(
     turns,
     tools: GROCER_CHAT_TOOLS,
     executeTool,
-    maxToolRounds: 4,
+    // Three tool rounds cover purpose questions (parallel ingredient
+    // lookups in one round) while keeping slow-model loops inside
+    // their slice of the chain deadline.
+    maxToolRounds: 3,
+    deadlineAt,
   });
 
   return proposal === undefined ? { reply } : { reply, contextProposal: proposal };

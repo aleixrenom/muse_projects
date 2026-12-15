@@ -142,15 +142,18 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
      security protects the data.)
    - `AUTH_ALLOWED_EMAILS` — `aleixrenom@gmail.com`
    - `GEMINI_API_KEY` — server-only; never prefix it with `VITE_`.
-   - `GEMINI_MODEL` — optional override (default
-     `gemini-3.5-flash-lite`).
-   - `GEMINI_FALLBACK_MODEL` — optional; retried once when the
-     primary model is busy or unreachable (default
-     `gemini-3.8-flash`; set empty to disable).
-   - `GEMINI_CHAT_MODEL` — optional chatbot model (default
-     `gemini-3.8-flash`, stronger for reasoning).
-   - `GEMINI_CHAT_FALLBACK_MODEL` — optional chatbot fallback
-     (default `gemini-3.5-flash-lite`; set empty to disable).
+   - `GEMINI_MODELS` — optional extraction model chain,
+     comma-separated, tried in order on transient failure
+     (default `gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash`).
+     Legacy `GEMINI_MODEL` + `GEMINI_FALLBACK_MODEL` (one model or
+     comma list; empty fallback disables) still work when
+     `GEMINI_MODELS` is unset.
+   - `GEMINI_CHAT_MODELS` — optional chatbot model chain
+     (default `gemini-3.8-flash,gemini-3.6-flash,gemini-4-hydrogen,gemini-3.5-flash-lite`).
+     Legacy `GEMINI_CHAT_MODEL` + `GEMINI_CHAT_FALLBACK_MODEL`
+     likewise. The whole chain shares a 50s deadline inside the
+     60s function budget, each model getting an equal slice of the
+     remaining time.
 5. Redeploy (push any commit, or Vercel → Deployments → Redeploy) so
    the build picks up the `VITE_` values, then open Grocer and sign
    in with the magic link.

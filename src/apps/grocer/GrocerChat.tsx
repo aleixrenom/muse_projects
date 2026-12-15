@@ -144,9 +144,16 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [open, contextOpen, closePanel]);
 
-  /** Sends a history ending in a user question; appends the reply. */
+  /**
+   * Sends a history ending in a user question; appends the reply.
+   * The history is put on screen first (optimistic send): the user's
+   * message and the typing indicator appear immediately, before any
+   * network wait. Retry passes the already-shown history, so it
+   * never duplicates the question.
+   */
   const askWithHistory = useCallback(
     async (history: ChatMessage[]) => {
+      setMessages(history);
       setSending(true);
       setSendError(null);
       try {
@@ -157,8 +164,10 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
             .map(({ role, content }) => ({ role, content })),
           accessToken,
         );
-        setMessages([
-          ...history,
+        // Append functionally so state changes made while waiting
+        // (e.g. saving an earlier context proposal) survive.
+        setMessages((current) => [
+          ...current,
           {
             id: nextMessageId++,
             role: "assistant",
@@ -172,7 +181,7 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
           },
         ]);
       } catch (error) {
-        setMessages(history);
+        // The question stays on screen; Retry resends this history.
         setSendError(
           error instanceof Error ? error.message : "Grocer chat failed. Try again.",
         );
@@ -187,10 +196,14 @@ export function GrocerChat({ userId, accessToken, hidden }: GrocerChatProps) {
     const trimmed = question.trim();
     if (trimmed === "" || sending) return;
     setDraft("");
-    void askWithHistory([
+    const history = [
       ...messages,
-      { id: nextMessageId++, role: "user", content: trimmed },
-    ]);
+      { id: nextMessageId++, role: "user" as const, content: trimmed },
+    ];
+    // Show the question right away; askWithHistory re-asserts the
+    // same history, which is also what makes Retry duplication-free.
+    setMessages(history);
+    void askWithHistory(history);
   };
 
   const handleSubmit = (event: FormEvent) => {
