@@ -436,7 +436,7 @@ interface ReviewItemRowProps {
   onDelete: () => void;
 }
 
-/** One editable receipt line: product name, category, quantity, price. */
+/** One editable line: product name, category, quantity, line total. */
 function ReviewItemRow({
   item,
   categories,
@@ -530,7 +530,7 @@ function ReviewItemRow({
           />
         </label>
         <label className="grocer-field grocer-item-price">
-          <span>Price (€)</span>
+          <span>Line total (€)</span>
           <input
             className="grocer-input"
             inputMode="decimal"

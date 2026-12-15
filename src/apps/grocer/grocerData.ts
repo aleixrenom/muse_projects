@@ -8,6 +8,7 @@ import type { ProductSuggestion } from "./manualEntry";
 import {
   euroInputToCents,
   inputToQuantity,
+  unitPriceCentsForSave,
   type DraftItem,
   type ExtractedReceipt,
   type ReceiptDraft,
@@ -411,7 +412,9 @@ export async function saveReceipt(options: SaveReceiptOptions): Promise<void> {
     raw_name: item.rawName.trim() || item.productName.trim(),
     quantity: inputToQuantity(item.quantity) ?? 1,
     unit: item.unit.trim() || "pcs",
-    unit_price_cents: item.unitPriceCents,
+    // Derived from line total ÷ quantity when extraction gave none
+    // (manual lines); an extracted unit price is never overwritten.
+    unit_price_cents: unitPriceCentsForSave(item),
     line_total_cents: euroInputToCents(item.lineTotal) ?? 0,
     discount_cents: item.discountCents,
     deposit_cents: item.depositCents,

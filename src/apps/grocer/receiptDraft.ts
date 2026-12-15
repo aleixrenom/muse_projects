@@ -187,6 +187,21 @@ export function blankManualDraft(now: Date = new Date()): ReceiptDraft {
   };
 }
 
+/**
+ * The unit price to store for a line. An extracted unit price is kept
+ * as-is; when there is none (manual entry, or a line added by hand
+ * during review) it is derived from the line total and quantity, so
+ * price history includes those purchases too. Null when the quantity
+ * or line total cannot be parsed.
+ */
+export function unitPriceCentsForSave(item: DraftItem): number | null {
+  if (item.unitPriceCents !== null) return item.unitPriceCents;
+  const quantity = inputToQuantity(item.quantity);
+  const lineTotalCents = euroInputToCents(item.lineTotal);
+  if (quantity === null || lineTotalCents === null) return null;
+  return Math.round(lineTotalCents / quantity);
+}
+
 /** Sum of the draft's line totals in cents (unparseable lines count 0). */
 export function draftItemsSumCents(draft: ReceiptDraft): number {
   return draft.items.reduce(

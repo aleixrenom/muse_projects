@@ -79,7 +79,7 @@ export function validateManualDraft(draft: ReceiptDraft): ReceiptDraft {
     }
     const lineTotalCents = euroInputToCents(item.lineTotal);
     if (lineTotalCents === null || lineTotalCents < 0) {
-      throw new Error(`Add a price for “${productName}”.`);
+      throw new Error(`Add a line total for “${productName}”.`);
     }
     if (inputToQuantity(item.quantity) === null) {
       throw new Error(`Check the quantity for “${productName}”.`);
