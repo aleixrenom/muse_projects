@@ -25,6 +25,7 @@ export const CATEGORY_SLUGS = [
   "drinks",
   "snacks-and-sweets",
   "ready-meals",
+  "takeout",
   "household",
   "pet",
   "other",
@@ -154,7 +155,8 @@ Items:
   - pantry (Dry goods & cooking basics): pasta, rice, flour, oats, breakfast cereals, oils, vinegar, sauces, spices, sugar, jam, honey, peanut butter, canned or dried beans and lentils.
   - drinks (Drinks): juice, fizzy and energy drinks, water, beer and cider, smoothies, coffee, tea. Milk and plant drinks are dairy-and-eggs, not drinks.
   - snacks-and-sweets (Sweets & snacks): chocolate, sweets, crisps, biscuits, snack bars, popcorn, snack nuts, ice cream and frozen desserts.
-  - ready-meals (Ready meals): prepared food ready to eat or just heat up — sandwiches, salads, sushi, soups, ready dishes, frozen pizza and lasagne.
+  - ready-meals (Ready meals): prepared food bought in a grocery store, ready to eat or just heat up — sandwiches, salads, sushi, soups, ready dishes, frozen pizza and lasagne.
+  - takeout (Takeout): food from a restaurant, café or fast-food place, eaten as-is — pizza delivery, burgers, sushi takeaway, café lunch. The same dish bought in a grocery store is ready-meals, not takeout.
   - household (Household): non-food home goods — paper goods, cleaning, laundry, hygiene and personal care, bags, batteries.
   - pet (Pet): pet food, treats, litter and other pet supplies.
   - other (Other): anything that does not fit, or is not clear yet.

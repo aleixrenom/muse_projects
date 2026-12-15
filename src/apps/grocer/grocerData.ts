@@ -22,7 +22,7 @@ import {
 
 /**
  * Fallback categories if the table cannot be read (mirrors the seed
- * after migration 0003). Slugs are stable historical names; display
+ * after migration 0005). Slugs are stable historical names; display
  * names are the plain-English labels (e.g. slug "pantry" shows as
  * "Dry goods & cooking basics"). No frozen category by design.
  */
@@ -35,6 +35,7 @@ export const FALLBACK_CATEGORIES: CategoryRow[] = [
   { id: "drinks", display_name: "Drinks", is_food: true, sort_order: 60 },
   { id: "snacks-and-sweets", display_name: "Sweets & snacks", is_food: true, sort_order: 70 },
   { id: "ready-meals", display_name: "Ready meals", is_food: true, sort_order: 80 },
+  { id: "takeout", display_name: "Takeout", is_food: true, sort_order: 85 },
   { id: "household", display_name: "Household", is_food: false, sort_order: 90 },
   { id: "pet", display_name: "Pet", is_food: false, sort_order: 100 },
   { id: "other", display_name: "Other", is_food: false, sort_order: 110 },

@@ -99,14 +99,15 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    EU region). In the SQL editor, run the migrations in
    `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
    then `0002_grocer_grants.sql`, then `0003_grocer_categories.sql`,
-   then `0004_grocer_chat_context.sql`, and any later ones). The
+   then `0004_grocer_chat_context.sql`, then
+   `0005_grocer_takeout_category.sql`, and any later ones). The
    0004 migration adds the chatbot's per-user context note table;
    chat works without it, but the note cannot be saved until it
    runs. They create
    the tables, row-level security (owner-only), the seeded categories
    (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
    Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;
-   Household; Pet; Other — no frozen category, frozen food is
+   Takeout; Household; Pet; Other — no frozen category, frozen food is
    categorised by what it is),
    the private `receipt-photos` storage bucket, and the table grants
    the signed-in role needs (without them: "permission denied for
