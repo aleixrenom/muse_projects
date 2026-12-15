@@ -99,7 +99,10 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    EU region). In the SQL editor, run the migrations in
    `supabase/migrations/` in order (`0001_grocer_foundation.sql`,
    then `0002_grocer_grants.sql`, then `0003_grocer_categories.sql`,
-   and any later ones). They create
+   then `0004_grocer_chat_context.sql`, and any later ones). The
+   0004 migration adds the chatbot's per-user context note table;
+   chat works without it, but the note cannot be saved until it
+   runs. They create
    the tables, row-level security (owner-only), the seeded categories
    (Fruit & veg; Meat & fish; Dairy, eggs & alternatives; Bakery;
    Dry goods & cooking basics; Drinks; Sweets & snacks; Ready meals;
@@ -144,6 +147,10 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    - `GEMINI_FALLBACK_MODEL` — optional; retried once when the
      primary model is busy or unreachable (default
      `gemini-3.8-flash`; set empty to disable).
+   - `GEMINI_CHAT_MODEL` — optional chatbot model (default
+     `gemini-3.8-flash`, stronger for reasoning).
+   - `GEMINI_CHAT_FALLBACK_MODEL` — optional chatbot fallback
+     (default `gemini-3.5-flash-lite`; set empty to disable).
 5. Redeploy (push any commit, or Vercel → Deployments → Redeploy) so
    the build picks up the `VITE_` values, then open Grocer and sign
    in with the magic link.
@@ -151,6 +158,12 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
 Code layout for the backend: `src/shared/db/` (browser Supabase
 client + Grocer row types), `src/shared/auth/` (magic-link sign-in +
 session hook), and `api/_lib/` (server-only: JWT verification +
-allowlist, rate limiter, Gemini structured-output client). API routes
-under `api/` must verify the caller with `requireAuthenticatedUser`
-and rate-limit anything that spends money.
+allowlist, rate limiter, Gemini structured-output client for
+extraction, Gemini function-calling client + read-only aggregate
+tools for the chatbot). API routes under `api/` must verify the
+caller with `requireAuthenticatedUser` and rate-limit anything that
+spends money. The chatbot answers from tool aggregates over the
+user's own rows (queried with their JWT, so RLS applies), never from
+a database dump; conversations are session-only, and its one
+persistent state is the per-user context note, which the bot may
+only propose changes to — the user saves them.

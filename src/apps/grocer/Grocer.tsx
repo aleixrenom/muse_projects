@@ -11,6 +11,7 @@ import {
   isDuplicateReceipt,
   saveReceipt,
 } from "./grocerData";
+import { GrocerChat } from "./GrocerChat";
 import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
 import { ReviewReceipt } from "./ReviewReceipt";
 import { SpendingDashboard } from "./SpendingDashboard";
@@ -20,8 +21,8 @@ import "./grocer.css";
 /**
  * Grocer: photograph a Finnish grocery receipt, review what the AI
  * read, save it to the private database. The home screen is Add
- * receipt plus the spending dashboard; checking/editing saved
- * receipts and the chatbot come later.
+ * receipt plus the spending dashboard, with the Ask Grocer chatbot
+ * floating bottom-right; checking/editing saved receipts comes later.
  */
 export function Grocer() {
   const sessionState = useSession();
@@ -275,19 +276,18 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
     }
   };
 
-  if (view.kind === "extracting") {
-    return (
+  // One return with the chat mounted alongside every view, so its
+  // session conversation survives home <-> review switches. The
+  // bubble hides during extraction/review (it would cover actions).
+  const viewContent =
+    view.kind === "extracting" ? (
       <section className="grocer-card" aria-busy="true">
         <h2>Reading your receipt…</h2>
         <p className="grocer-note">
           The AI is reading every line. This usually takes a few seconds.
         </p>
       </section>
-    );
-  }
-
-  if (view.kind === "review") {
-    return (
+    ) : view.kind === "review" ? (
       <ReviewReceipt
         draft={view.draft}
         categories={categories}
@@ -314,10 +314,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         }}
         onCancel={closeReview}
       />
-    );
-  }
-
-  return (
+    ) : (
     <>
       <section className="grocer-card grocer-receipts-card">
         <h2>Receipts</h2>
@@ -372,6 +369,17 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
           {signingOut ? "Signing out…" : "Sign out"}
         </button>
       </section>
+    </>
+    );
+
+  return (
+    <>
+      {viewContent}
+      <GrocerChat
+        userId={userId}
+        accessToken={accessToken}
+        hidden={view.kind !== "home"}
+      />
     </>
   );
 }
