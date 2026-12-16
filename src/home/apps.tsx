@@ -87,13 +87,13 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
     id: "grocer",
     shortName: "Grocer",
     title: "Grocer",
-    tagline: "Your grocery receipts, understood.",
+    tagline: "Grocery finance tracker.",
     description:
-      "Photograph a Finnish grocery receipt and Grocer reads every item into your private database, so you can see what you spend and where.",
+      "Choose between automatic receipt reading or manual entry and your purchase is stored in the database. Track your spending through time.",
     points: [
-      "Snap a receipt; check the items, then save.",
-      "Monthly spend and categories at a glance.",
-      "Ask questions about your grocery finances.",
+      "Your grocery spending information clearly displayed.",
+      "Products are divided into logical categories.",
+      "Use the chatbot to ask any questions about your data.",
     ],
     tintClass: "tint-mint",
     icon: <BasketIcon />,

@@ -48,15 +48,7 @@ export function Grocer() {
             <p className="grocer-note">Checking your session…</p>
           </section>
         )}
-        {sessionState.status === "signed-out" && (
-          <>
-            <p className="grocer-intro">
-              Photograph a grocery receipt and Grocer reads every item into
-              your private database.
-            </p>
-            <SignInCard />
-          </>
-        )}
+        {sessionState.status === "signed-out" && <SignInCard />}
         {sessionState.status === "signed-in" && (
           <SignedInGrocer
             userId={sessionState.user.id}
@@ -114,8 +106,7 @@ function SignInCard() {
       <section className="grocer-card">
         <h2>Check your email</h2>
         <p className="grocer-note">
-          A sign-in link is on its way to {email.trim()}. Tap it on this
-          device and you will land back here, signed in.
+          A sign-in link is on its way to {email.trim()}.
         </p>
       </section>
     );
@@ -124,9 +115,6 @@ function SignInCard() {
   return (
     <section className="grocer-card">
       <h2>Sign in</h2>
-      <p className="grocer-note">
-        No password: we email you a one-time sign-in link.
-      </p>
       <form className="grocer-form" onSubmit={handleSubmit}>
         <label className="grocer-label" htmlFor="grocer-email">
           Email
@@ -413,10 +401,6 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
             Saved purchases
           </QuietActionButton>
         </div>
-        <p className="grocer-note">
-          Photograph a grocery receipt and Grocer reads every item into
-          your private database.
-        </p>
         <input
           ref={fileInputRef}
           className="grocer-file-input"

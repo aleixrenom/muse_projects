@@ -307,7 +307,7 @@ export function PayerNamesEditor({
                       className="grocer-input"
                       autoComplete="off"
                       maxLength={60}
-                      placeholder="e.g. Aleix"
+                      placeholder="e.g. Sam"
                       value={newName}
                       onChange={(event) => setNewName(event.target.value)}
                     />

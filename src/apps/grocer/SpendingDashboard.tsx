@@ -228,7 +228,6 @@ export function SpendingDashboard({
           <h2>Spending</h2>
           <p className="grocer-dashboard-month">
             {monthLabel(inspectedMonth)}
-            {inspectedMonth === months[months.length - 1] && " (this month)"}
           </p>
         </div>
         <div className="grocer-dashboard-total">
