@@ -3,7 +3,7 @@ import { requireSupabaseClient } from "../../shared/db/supabaseClient";
 /**
  * Who-paid name configuration: a name for each loyalty member
  * number last-four, so the dashboard (and chat) can say who paid
- * instead of "Member ••1234". Several numbers can share one name
+ * instead of "Card ••1234". Several numbers can share one name
  * (e.g. two cards for the same person); a number maps to at most
  * one name, enforced by the table's primary key.
  *
@@ -28,7 +28,7 @@ export interface PayerNamesState {
 /** Mappings grouped by name, for the editor list. */
 export interface PayerNameGroup {
   name: string;
-  /** Member last-fours for this name, sorted. */
+  /** Card last-fours for this name, sorted. */
   numbers: string[];
 }
 
@@ -46,7 +46,7 @@ function isMissingPayerNamesTable(message: string): boolean {
   );
 }
 
-/** Member last-four → name, for aggregation labels. */
+/** Card last-four → name, for aggregation labels. */
 export function payerNameMap(
   mappings: PayerNameMapping[],
 ): Map<string, string> {
@@ -141,7 +141,7 @@ export async function savePayerName(
   }
 }
 
-/** Removes one number's mapping; its spend falls back to Member ••. */
+/** Removes one number's mapping; its spend falls back to Card ••. */
 export async function removePayerNumber(
   userId: string,
   memberLast4: string,

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
+import { QuietActionButton } from "../../shared/components/QuietActionButton";
+import { ReceiptIcon } from "../../shared/components/icons";
 import { sendMagicLink, signOut } from "../../shared/auth/magicLink";
 import { useSession } from "../../shared/auth/useSession";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
@@ -397,7 +399,20 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
     ) : (
     <>
       <section className="grocer-card grocer-receipts-card">
-        <h2>Receipts</h2>
+        <div className="grocer-receipts-head">
+          <h2>Receipts</h2>
+          <QuietActionButton
+            className="grocer-saved-button"
+            icon={<ReceiptIcon />}
+            onClick={() => {
+              setHomeError(null);
+              setNotice(null);
+              setView({ kind: "saved" });
+            }}
+          >
+            Saved purchases
+          </QuietActionButton>
+        </div>
         <p className="grocer-note">
           Photograph a grocery receipt and Grocer reads every item into
           your private database.
@@ -428,17 +443,6 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
             onClick={handleAddManually}
           >
             Add manually
-          </button>
-          <button
-            className="grocer-button grocer-button-secondary grocer-add-button grocer-saved-button"
-            type="button"
-            onClick={() => {
-              setHomeError(null);
-              setNotice(null);
-              setView({ kind: "saved" });
-            }}
-          >
-            Saved purchases
           </button>
         </div>
         {notice !== null && (

@@ -66,6 +66,67 @@ button {
   transform: scale(0.88);
 }
 
+/* ---------- Quiet action button ----------
+ * The staple secondary action: borderless muted label + small icon,
+ * no fill until hover. Trailing icon is the default; the leading
+ * variant mirrors the padding for left/right button pairs. */
+.ws-quiet-action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 4px 8px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--app-ink-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.ws-quiet-action-button-leading {
+  padding: 8px 10px 8px 4px;
+}
+.ws-quiet-action-button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.ws-quiet-action-button:hover {
+  background: var(--well);
+  color: var(--app-ink);
+}
+.ws-quiet-action-button:active {
+  transform: scale(0.92);
+}
+.ws-quiet-action-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+/* Both labels of a pair share one line even on narrow phones. */
+@media (max-width: 380px) {
+  .ws-quiet-action-button {
+    gap: 5px;
+    font-size: 0.82rem;
+  }
+  .ws-quiet-action-button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* Family shapes: Studio/Paper/Starship square the corners off. */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .ws-quiet-action-button {
+  border-radius: 10px;
+}
+:root[data-workshop-theme="paper"] .ws-quiet-action-button,
+:root[data-workshop-theme="starship"] .ws-quiet-action-button {
+  border-radius: 4px;
+}
+
 /* ---------- App header bar ---------- */
 .ws-app-bar {
   position: sticky;

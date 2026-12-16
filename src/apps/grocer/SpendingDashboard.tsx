@@ -6,7 +6,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { ListIcon, SlidersIcon } from "../../shared/components/icons";
+import { ListIcon, PersonIcon, SlidersIcon } from "../../shared/components/icons";
+import { QuietActionButton } from "../../shared/components/QuietActionButton";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { readStoredJson, writeStoredJson } from "../../shared/lib/storage";
 import { TopProductsModal } from "./CategoryExamplesModal";
@@ -94,7 +95,7 @@ export function SpendingDashboard({
     try {
       setPayerNames(await fetchPayerNames());
     } catch {
-      // Names are a label nicety: on failure keep member numbers.
+      // Names are a label nicety: on failure keep card numbers.
       setPayerNames({ mappings: [], available: false });
     }
   }, []);
@@ -240,28 +241,25 @@ export function SpendingDashboard({
         </div>
       </div>
       <div className="grocer-options-row">
-        <button
+        <QuietActionButton
           ref={topProductsButtonRef}
-          type="button"
-          className="grocer-options-button grocer-top-products-button"
+          icon={<ListIcon />}
+          iconPosition="leading"
           aria-haspopup="dialog"
           aria-expanded={topProductsOpen}
           onClick={() => setTopProductsOpen(true)}
         >
-          <ListIcon />
           Top products
-        </button>
-        <button
+        </QuietActionButton>
+        <QuietActionButton
           ref={optionsButtonRef}
-          type="button"
-          className="grocer-options-button"
+          icon={<SlidersIcon />}
           aria-haspopup="dialog"
           aria-expanded={optionsOpen}
           onClick={() => setOptionsOpen(true)}
         >
           Display options
-          <SlidersIcon />
-        </button>
+        </QuietActionButton>
       </div>
       <DisplayOptionsDrawer
         open={optionsOpen}
@@ -371,16 +369,16 @@ export function SpendingDashboard({
           <section className="grocer-card grocer-split-card" aria-label="Who paid">
             <div className="grocer-split-card-head">
               <h2>Who paid</h2>
-              <button
+              <QuietActionButton
                 ref={payerNamesButtonRef}
-                type="button"
-                className="grocer-options-button grocer-payer-names-button"
+                className="grocer-payer-names-button"
+                icon={<PersonIcon />}
                 aria-haspopup="dialog"
                 aria-expanded={payerNamesOpen}
                 onClick={() => setPayerNamesOpen(true)}
               >
                 Names
-              </button>
+              </QuietActionButton>
             </div>
             {payers.length === 0 ? (
               <p className="grocer-note">Nothing to split this month.</p>

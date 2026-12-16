@@ -104,13 +104,13 @@ Vercel (and Supabase) yourself — never share secret values in chat.**
    `0006_grocer_payer_names.sql`, and any later ones). The
    0004 migration adds the chatbot's per-user context note table;
    chat works without it, but the note cannot be saved until it
-   runs. The 0006 migration adds who-paid name mappings (member
-   number last-four to a name; several numbers can share a name);
-   without it, Who paid shows member numbers and the name editor
+   runs. The 0006 migration adds who-paid name mappings (payment
+   card last-four to a name; several numbers can share a name);
+   without it, Who paid shows card numbers and the name editor
    explains the missing step. Takeout counts as food but is
    excluded from dashboard totals by default — the Display options
-   "Include Takeout" toggle turns it on. Saved purchases (the
-   button beside Add receipt/Add manually) lists a chosen month's
+   "Include Takeout" toggle turns it on. Saved purchases (the quiet
+   button at the top right of the Receipts box) lists a chosen month's
    purchases for checking, editing, or deleting; no migration is
    needed for it. They create
    the tables, row-level security (owner-only), the seeded categories

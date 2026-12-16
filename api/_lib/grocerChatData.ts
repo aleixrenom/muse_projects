@@ -63,7 +63,7 @@ export interface GrocerChatData {
   lines: ChatSpendingLine[];
   categories: ChatCategory[];
   receipts: ChatReceipt[];
-  /** Member last-four to configured who-paid name (migration 0006). */
+  /** Card last-four to configured who-paid name (migration 0006). */
   payerNames: Map<string, string>;
   /** True when older lines exist beyond {@link MAX_LINES}. */
   linesTruncated: boolean;
@@ -385,7 +385,7 @@ function payerLabelOf(
     return line.payerLabel.trim();
   }
   if (line.memberLast4 !== null && line.memberLast4 !== "") {
-    return `Member ••${line.memberLast4}`;
+    return `Card ••${line.memberLast4}`;
   }
   return "Unknown payer";
 }

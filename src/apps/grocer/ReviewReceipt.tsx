@@ -30,13 +30,13 @@ interface ReviewReceiptProps {
   categories: CategoryRow[];
   /**
    * "receipt": extracted draft with photo and total check.
-   * "manual": blank purchase typed by hand — no photo, store/member
+   * "manual": blank purchase typed by hand — no photo, store/card
    * optional, total auto-summed, product autocomplete.
    */
   mode: "receipt" | "manual";
   /**
    * Editing a saved purchase (saved-purchases submenu): same form,
-   * "Edit purchase" heading, member field beside the total,
+   * "Edit purchase" heading, card field beside the total,
    * autocomplete on every line, Back / Save changes actions.
    */
   editing?: boolean;
@@ -228,7 +228,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
             </label>
             {manual ? (
               <label className="grocer-field">
-                <span>Member last 4 (optional)</span>
+                <span>Card last 4 (optional)</span>
                 <input
                   className="grocer-input"
                   inputMode="numeric"
@@ -259,7 +259,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
             )}
             {editing && !manual && (
               <label className="grocer-field">
-                <span>Member last 4 (optional)</span>
+                <span>Card last 4 (optional)</span>
                 <input
                   className="grocer-input"
                   inputMode="numeric"
@@ -413,7 +413,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               disabled={saving}
               onClick={props.onCancel}
             >
-              {editing ? "Back" : "Discard"}
+              Back
             </button>
             <button
               className="grocer-button"

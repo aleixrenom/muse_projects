@@ -206,7 +206,7 @@ export async function parseDraftHeader(
   }
   const memberLast4 = (draft.memberLast4 ?? "").trim();
   if (memberLast4 !== "" && !/^\d{4}$/.test(memberLast4)) {
-    throw new Error("Member number must be exactly 4 digits, or left empty.");
+    throw new Error("Card number must be exactly 4 digits, or left empty.");
   }
   if (draft.items.length === 0) {
     throw new Error("Add at least one item line before saving.");

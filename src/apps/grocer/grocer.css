@@ -149,6 +149,20 @@ body {
   padding: 16px 18px;
 }
 
+/* Receipts header: title left, quiet Saved purchases action in the
+   box's top-right corner. Negative margins pull the button's hit
+   area toward the corner without moving the title. */
+.grocer-receipts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.grocer-receipts-head .grocer-saved-button {
+  margin: -8px -6px -8px 0;
+}
+
 .grocer-notice {
   margin: 0;
   color: var(--app-ink);
@@ -652,14 +666,41 @@ select.grocer-input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Back / Save float at the bottom of the screen in review, manual
+   entry and edit, so they are always reachable however long the
+   line list is. Fully opaque themed bar (no blur); the page gets
+   matching bottom clearance below so the last line, warnings and
+   the delete card can always scroll clear of it. */
 .grocer-review-actions {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: min(calc(100vw - 32px), 880px);
+  box-sizing: border-box;
   display: flex;
   gap: 10px;
+  padding: 10px;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--app-shadow);
 }
 
 .grocer-review-actions .grocer-button {
   flex: 1;
   padding: 15px 18px;
+}
+
+/* Clearance for the floating bar (bar height + its bottom offset). */
+.grocer-main:has(.grocer-review) {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Focused fields scroll clear of the bar too. */
+:root:has(.grocer-review) {
+  scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
 }
 
 
@@ -802,66 +843,15 @@ select.grocer-input {
   min-height: 2.5em;
 }
 
-/* Quiet borderless buttons under the header, between the total
-   and the bars: top products at the far left, display
-   options at the far right. Their panels (modal, drawer) hold the
-   detail so the card stays clean. */
+/* Quiet action buttons (shared QuietActionButton) under the
+   header, between the total and the bars: top products at the far
+   left, display options at the far right. Their panels (modal,
+   drawer) hold the detail so the card stays clean. */
 .grocer-options-row {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   margin: -6px 0 -4px;
-}
-
-.grocer-options-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 8px 4px 8px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--app-ink-soft);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.grocer-options-button svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-}
-
-/* Mirror of the display-options button: icon before the label. */
-.grocer-top-products-button {
-  padding: 8px 10px 8px 4px;
-  white-space: nowrap;
-}
-
-/* Both labels share one line even on narrow phones. */
-@media (max-width: 380px) {
-  .grocer-options-button {
-    gap: 5px;
-    font-size: 0.82rem;
-  }
-
-  .grocer-options-button svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.grocer-options-button:hover {
-  background: var(--well);
-  color: var(--app-ink);
-}
-
-.grocer-options-button:active {
-  transform: scale(0.92);
 }
 
 /* Display-options drawer: same right-hand pattern as the theme
@@ -1261,8 +1251,9 @@ select.grocer-input {
 
 .grocer-payer-names-button {
   min-height: 34px;
-  padding: 6px 10px;
-  margin: -6px -10px -6px 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  margin: -6px -6px -6px 0;
 }
 
 /* Who-paid name editor (modal shell shared with top products). */
@@ -1551,14 +1542,18 @@ select.grocer-input {
     padding: 24px 30px;
   }
 
-  .grocer-receipts-card h2,
+  /* Header row spans the box so Saved purchases sits in its
+     top-right corner; note and Add actions share the row below. */
+  .grocer-receipts-head {
+    grid-column: 1 / -1;
+  }
+
   .grocer-receipts-card .grocer-note {
     grid-column: 1;
   }
 
   .grocer-receipts-card .grocer-add-actions {
     grid-column: 2;
-    grid-row: 1 / span 2;
     flex-direction: column;
   }
 
@@ -1695,8 +1690,6 @@ select.grocer-input {
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-button,
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
-  .grocer-options-button,
-:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-month-bar-button,
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .grocer-item-delete {
@@ -1736,6 +1729,12 @@ select.grocer-input {
 
 :root[data-workshop-theme="paper"] .grocer-item,
 :root[data-workshop-theme="paper"] .grocer-warning {
+  border-radius: 2px;
+}
+
+:root[data-workshop-theme="paper"] .grocer-review-actions {
+  background: #fdf1dc;
+  border: 1px solid #c9ad6a;
   border-radius: 2px;
 }
 
@@ -1788,6 +1787,11 @@ select.grocer-input {
   background: var(--wood-page);
 }
 
+:root[data-workshop-theme="cozy-wood"] .grocer-review-actions {
+  background-color: #3a2412;
+  background-image: var(--wood-grain);
+}
+
 :root[data-workshop-theme="cozy-wood"] .grocer-top-products-modal {
   background: var(--wood-page);
 }
@@ -1817,8 +1821,15 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-button,
 :root[data-workshop-theme="starship"] .grocer-item-delete,
 :root[data-workshop-theme="starship"] .grocer-item,
-:root[data-workshop-theme="starship"] .grocer-warning {
+:root[data-workshop-theme="starship"] .grocer-warning,
+:root[data-workshop-theme="starship"] .grocer-review-actions {
   border-radius: 4px;
+}
+
+:root[data-workshop-theme="starship"] .grocer-review-actions {
+  background-color: rgba(6, 24, 48, 0.97);
+  background-image: var(--holo-scanlines);
+  border-color: rgba(0, 217, 255, 0.4);
 }
 
 :root[data-workshop-theme="starship"] .grocer-options-drawer {
@@ -2356,24 +2367,6 @@ select.grocer-input {
 /* ---------- Saved purchases submenu ----------
    Month/year pickers, search, and tappable purchase rows; editing
    reuses the review form. Theme tokens skin it per family. */
-
-/* Quiet third action under Add receipt / Add manually on mobile;
-   in the desktop strip's action column it stacks with the others. */
-.grocer-add-actions {
-  flex-wrap: wrap;
-}
-
-.grocer-add-actions .grocer-saved-button {
-  flex-basis: 100%;
-  font-size: 0.98rem;
-  padding: 12px 18px;
-}
-
-@media (min-width: 1024px) {
-  .grocer-add-actions .grocer-saved-button {
-    flex-basis: auto;
-  }
-}
 
 .grocer-saved-head {
   display: flex;

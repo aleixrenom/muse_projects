@@ -176,7 +176,7 @@ export function monthShortLabel(key: MonthKey): string {
  * Display label for who paid a line: the configured name for its
  * member number when one exists (several numbers can share a name,
  * so their spend aggregates under it), else a stored payer label,
- * else "Member ••1234", else "Unknown payer".
+ * else "Card ••1234", else "Unknown payer".
  */
 export function payerDisplayLabel(
   line: SpendingLine,
@@ -192,7 +192,7 @@ export function payerDisplayLabel(
     return line.payerLabel.trim();
   }
   if (line.memberLast4 !== null && line.memberLast4 !== "") {
-    return `Member ••${line.memberLast4}`;
+    return `Card ••${line.memberLast4}`;
   }
   return "Unknown payer";
 }

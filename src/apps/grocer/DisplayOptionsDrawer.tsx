@@ -103,7 +103,7 @@ export function DisplayOptionsDrawer({
         />
         <OptionSwitch
           label="Payer split"
-          description="Show who paid, by name or member number"
+          description="Show who paid, by name or card number"
           checked={toggles.showPayerSplit}
           onToggle={() =>
             onChange({ ...toggles, showPayerSplit: !toggles.showPayerSplit })
