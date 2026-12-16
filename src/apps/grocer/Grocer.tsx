@@ -106,8 +106,7 @@ function SignInCard() {
       <section className="grocer-card">
         <h2>Check your email</h2>
         <p className="grocer-note">
-          A sign-in link is on its way to {email.trim()}. Tap it on this
-          device and you will land back here, signed in.
+          A sign-in link is on its way to {email.trim()}.
         </p>
       </section>
     );
