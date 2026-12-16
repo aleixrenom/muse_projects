@@ -810,11 +810,10 @@ select.grocer-input {
   margin: 3px 0 0;
   color: var(--app-ink-soft);
   font-weight: 700;
-  /* Reserve two lines: "December 2026 (this month)" wraps on
-     mobile while other months do not, and the header must not
-     change height when the inspected month changes. */
+  /* Reserve one line so the header height stays put when the
+     inspected month changes. */
   line-height: 1.25;
-  min-height: 2.5em;
+  min-height: 1.25em;
 }
 
 .grocer-dashboard-total {
@@ -1543,18 +1542,13 @@ select.grocer-input {
   }
 
   /* Header row spans the box so Saved purchases sits in its
-     top-right corner; note and Add actions share the row below. */
+     top-right corner; Add actions span the row below. */
   .grocer-receipts-head {
     grid-column: 1 / -1;
   }
 
-  .grocer-receipts-card .grocer-note {
-    grid-column: 1;
-  }
-
   .grocer-receipts-card .grocer-add-actions {
-    grid-column: 2;
-    flex-direction: column;
+    grid-column: 1 / -1;
   }
 
   .grocer-receipts-card .grocer-notice,

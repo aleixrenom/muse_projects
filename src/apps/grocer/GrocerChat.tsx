@@ -705,13 +705,8 @@ function ContextEditorModal({ userId, onClose }: ContextEditorModalProps) {
         )}
         {available && (
           <>
-            <p className="grocer-note">
-              What Grocer should know about your household and routine.
-              It is included in every chat, and the bot can only
-              propose changes — you approve them.
-            </p>
             <label className="grocer-label" htmlFor="grocer-context-note">
-              Routine and lifestyle note
+              Household's routine and lifestyle
             </label>
             <textarea
               ref={textareaRef}
@@ -720,7 +715,7 @@ function ContextEditorModal({ userId, onClose }: ContextEditorModalProps) {
               rows={9}
               maxLength={MAX_CONTEXT_CHARS}
               placeholder={
-                "e.g. Two adults and a cat. Same breakfast and lunch every day, dinners from recipes, pizza on Fridays. Snacks and iltapala most evenings."
+                "e.g. Two adults. We cook most dinners at home, buy lunch ingredients for workdays, and keep snacks for evenings and weekends."
               }
               value={draft}
               onChange={(event) => setDraft(event.target.value)}

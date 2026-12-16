@@ -413,10 +413,6 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
             Saved purchases
           </QuietActionButton>
         </div>
-        <p className="grocer-note">
-          Photograph a grocery receipt and Grocer reads every item into
-          your private database.
-        </p>
         <input
           ref={fileInputRef}
           className="grocer-file-input"
