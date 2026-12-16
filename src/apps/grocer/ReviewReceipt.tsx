@@ -30,10 +30,16 @@ interface ReviewReceiptProps {
   categories: CategoryRow[];
   /**
    * "receipt": extracted draft with photo and total check.
-   * "manual": blank purchase typed by hand — no photo, store/member
+   * "manual": blank purchase typed by hand — no photo, store/card
    * optional, total auto-summed, product autocomplete.
    */
   mode: "receipt" | "manual";
+  /**
+   * Editing a saved purchase (saved-purchases submenu): same form,
+   * "Edit purchase" heading, card field beside the total,
+   * autocomplete on every line, Back / Save changes actions.
+   */
+  editing?: boolean;
   /** Existing products for autocomplete (manual mode). */
   productSuggestions: ProductSuggestion[];
   /** Downscaled photo preview URL for the sticky strip / pinned panel. */
@@ -51,11 +57,14 @@ interface ReviewReceiptProps {
   onSaveAnyway: () => void;
   onSaveWithoutPhoto: () => void;
   onCancel: () => void;
+  /** Dismisses the duplicate warning without leaving (editing). */
+  onDismissDuplicate?: () => void;
 }
 
 export function ReviewReceipt(props: ReviewReceiptProps) {
   const { draft, categories, saving } = props;
   const manual = props.mode === "manual";
+  const editing = props.editing === true;
   const [photoOpen, setPhotoOpen] = useState(false);
   /**
    * Deleted lines, keyed by localId. A deleted line leaves the draft
@@ -150,9 +159,21 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
       className={
         manual ? "grocer-card grocer-review grocer-review-manual" : "grocer-card grocer-review"
       }
-      aria-label={manual ? "Add purchase manually" : "Review receipt"}
+      aria-label={
+        editing
+          ? "Edit purchase"
+          : manual
+            ? "Add purchase manually"
+            : "Review receipt"
+      }
     >
-      <h2>{manual ? "Add purchase manually" : "Review receipt"}</h2>
+      <h2>
+        {editing
+          ? "Edit purchase"
+          : manual
+            ? "Add purchase manually"
+            : "Review receipt"}
+      </h2>
       <div className="grocer-review-layout">
         {props.photoUrl !== null && (
           <div className="grocer-review-photo">
@@ -207,7 +228,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
             </label>
             {manual ? (
               <label className="grocer-field">
-                <span>Member last 4 (optional)</span>
+                <span>Card last 4 (optional)</span>
                 <input
                   className="grocer-input"
                   inputMode="numeric"
@@ -236,6 +257,25 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
                 />
               </label>
             )}
+            {editing && !manual && (
+              <label className="grocer-field">
+                <span>Card last 4 (optional)</span>
+                <input
+                  className="grocer-input"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={4}
+                  placeholder="1234"
+                  value={draft.memberLast4 ?? ""}
+                  onChange={(event) =>
+                    updateDraft({
+                      memberLast4:
+                        event.target.value === "" ? null : event.target.value,
+                    })
+                  }
+                />
+              </label>
+            )}
           </div>
 
           {!manual && needsCategoryCount > 0 && (
@@ -255,6 +295,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
                   item={row.item}
                   categories={categories}
                   manual={manual}
+                  editing={editing}
                   productSuggestions={props.productSuggestions}
                   onChange={(patch) => updateItem(row.item.localId, patch)}
                   onDelete={() => deleteItem(row.item.localId)}
@@ -277,7 +318,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               updateDraft({
                 items: [
                   ...draft.items,
-                  blankDraftItem(manual ? "other" : ""),
+                  blankDraftItem(manual || editing ? "other" : ""),
                 ],
               })
             }
@@ -308,9 +349,11 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
           {props.duplicateWarning && (
             <div className="grocer-warning grocer-confirm" role="alert">
               <p>
-                {manual
-                  ? "A purchase with the same date and total is already saved. Save this one anyway?"
-                  : "A receipt from this store with the same date and total is already saved. Save this one anyway?"}
+                {editing
+                  ? "Another purchase with the same store, date and total is already saved. Save these changes anyway?"
+                  : manual
+                    ? "A purchase with the same date and total is already saved. Save this one anyway?"
+                    : "A receipt from this store with the same date and total is already saved. Save this one anyway?"}
               </p>
               <div className="grocer-confirm-actions">
                 <button
@@ -325,9 +368,9 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
                   className="grocer-button grocer-button-secondary"
                   type="button"
                   disabled={saving}
-                  onClick={props.onCancel}
+                  onClick={props.onDismissDuplicate ?? props.onCancel}
                 >
-                  Discard
+                  {editing ? "Keep editing" : "Discard"}
                 </button>
               </div>
             </div>
@@ -370,7 +413,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               disabled={saving}
               onClick={props.onCancel}
             >
-              Discard
+              Back
             </button>
             <button
               className="grocer-button"
@@ -378,7 +421,13 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               disabled={saving}
               onClick={props.onSave}
             >
-              {saving ? "Saving…" : manual ? "Save purchase" : "Save receipt"}
+              {saving
+                ? "Saving…"
+                : editing
+                  ? "Save changes"
+                  : manual
+                    ? "Save purchase"
+                    : "Save receipt"}
             </button>
           </div>
         </div>
@@ -431,6 +480,7 @@ interface ReviewItemRowProps {
   item: DraftItem;
   categories: CategoryRow[];
   manual: boolean;
+  editing: boolean;
   productSuggestions: ProductSuggestion[];
   onChange: (patch: Partial<DraftItem>) => void;
   onDelete: () => void;
@@ -441,6 +491,7 @@ function ReviewItemRow({
   item,
   categories,
   manual,
+  editing,
   productSuggestions,
   onChange,
   onDelete,
@@ -465,7 +516,7 @@ function ReviewItemRow({
               )}
             </p>
           )}
-          {manual ? (
+          {manual || editing ? (
             <ProductNameAutocomplete
               item={item}
               suggestions={productSuggestions}
@@ -676,7 +727,7 @@ function ProductNameAutocomplete({
 }
 
 /** Chevron marking the category field as a dropdown. */
-function ChevronDownIcon() {
+export function ChevronDownIcon() {
   return (
     <svg
       className="grocer-select-chevron"

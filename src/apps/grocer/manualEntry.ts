@@ -50,7 +50,7 @@ export function isEmptyDraftItem(item: DraftItem): boolean {
 
 /**
  * Validates a manual draft and returns the normalised copy to save:
- * empty lines dropped, names trimmed, member fragment checked, and
+ * empty lines dropped, names trimmed, card fragment checked, and
  * the total replaced by the auto-summed line total.
  *
  * Category friction is kept low: lines start preselected as "Other"
@@ -67,7 +67,7 @@ export function validateManualDraft(draft: ReceiptDraft): ReceiptDraft {
 
   const memberLast4 = (draft.memberLast4 ?? "").trim();
   if (memberLast4 !== "" && !/^\d{4}$/.test(memberLast4)) {
-    throw new Error("Member number must be exactly 4 digits, or left empty.");
+    throw new Error("Card number must be exactly 4 digits, or left empty.");
   }
 
   const items: DraftItem[] = [];

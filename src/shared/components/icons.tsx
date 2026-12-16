@@ -225,3 +225,23 @@ export function ChatIcon() {
     </svg>
   );
 }
+
+/** Receipt with item lines: saved purchases. */
+export function ReceiptIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z" />
+      <path d="M9 8h6M9 12h6" />
+    </svg>
+  );
+}
+
+/** Person: who-paid names. */
+export function PersonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
+    </svg>
+  );
+}

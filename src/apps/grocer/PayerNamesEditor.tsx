@@ -172,7 +172,7 @@ export function PayerNamesEditor({
           ) : (
             <>
               <p className="grocer-note">
-                Give each member number a name. Several numbers can
+                Give each payment card number a name. Several numbers can
                 share one name; their spending adds up under it.
               </p>
 
@@ -314,7 +314,7 @@ export function PayerNamesEditor({
                   </div>
                   <div className="grocer-field">
                     <label className="grocer-label" htmlFor="payer-new-number">
-                      Member number (last 4)
+                      Card number (last 4)
                     </label>
                     <input
                       id="payer-new-number"

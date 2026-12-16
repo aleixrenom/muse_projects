@@ -62,7 +62,11 @@ export interface ExtractedReceipt {
   purchasedAt: string;
   totalCents: number;
   currency: string;
-  /** Loyalty member number's last four digits, or null. */
+  /**
+   * Payment card's last four digits, or null. The field keeps its
+   * legacy name (the database column is member_last4); it is the
+   * "Card" payment field, never a loyalty/membership number.
+   */
   memberLast4: string | null;
   items: ExtractedItem[];
 }
@@ -77,6 +81,7 @@ export const RECEIPT_RESPONSE_SCHEMA: Record<string, unknown> = {
     totalCents: { type: "INTEGER" },
     currency: { type: "STRING" },
     memberLast4: { type: "STRING", nullable: true },
+    memberLast4Source: { type: "STRING", nullable: true },
     items: {
       type: "ARRAY",
       items: {
@@ -119,6 +124,7 @@ export const RECEIPT_RESPONSE_SCHEMA: Record<string, unknown> = {
     "totalCents",
     "currency",
     "memberLast4",
+    "memberLast4Source",
     "items",
   ],
 };
@@ -135,7 +141,12 @@ Header:
 - purchasedAt: date and time of purchase as an ISO 8601 local timestamp, e.g. "2026-12-09T16:35:00". Finnish receipts print dates as d.m.yyyy.
 - totalCents: the final total paid ("YHTEENSÄ" / "MAKSETTAVA" / card payment amount), in euro cents as an integer.
 - currency: "EUR" unless clearly something else.
-- memberLast4: if a loyalty/member number (e.g. S-Etukortti, K-Plussa) is printed partially masked, give ONLY its last four digits. Never output a full card or member number. Null if none is printed.
+- memberLast4: the PAYMENT card's last four digits ONLY. This identifies who paid. Use this candidate hierarchy, strongest first:
+  1. A masked card number printed as groups ending in four digits — e.g. "xxxx xxxx xxxx 1234" or "**** **** **** 1234" — IS the payment card, with or without a label (Lidl prints it unlabelled). Take its final four digits.
+  2. Otherwise, the payment field labelled "Card", or an unambiguous payment-terminal card line (e.g. "Visa ****1234", "Maksukortti").
+  3. NEVER a number on a line labelled "Jäsennumero" (membership number), "Kortti: plussa-kortti" / K-Plussa, S-Etukortti, or any bonus/loyalty/member label — even if it looks masked. The word "Kortti" on its own proves nothing, since loyalty lines use it too.
+  If only loyalty/membership-labelled numbers exist, memberLast4 is null. An ambiguous unlabelled bare four digits with no mask and no payment context is also null — do not guess, and never fall back to a loyalty number. Never output more than the last four digits.
+- memberLast4Source: evidence for where memberLast4 came from, copied from the receipt: the masked pattern itself (e.g. "xxxx xxxx xxxx 1234"), or the exact printed label (e.g. "Card", "Visa"). Null when memberLast4 is null. This is checked server-side: masked-card and payment-label sources are accepted; a source naming a membership/loyalty field causes the number to be discarded.
 
 Money and numbers:
 - Finnish receipts use decimal commas: "15,04" means 15.04 euros = 1504 cents. All money fields are integer cents.
@@ -252,6 +263,89 @@ function validateItem(raw: unknown): ExtractedItem | null {
 }
 
 /**
+ * Source labels that mean loyalty/membership, never payment. Checked
+ * first, so "Plussa card" or "Kortti: plussa-kortti" is rejected even
+ * though it mentions a card. Diacritics are stripped before matching,
+ * so "Jäsennumero" and "Jasennumero" both hit.
+ */
+const LOYALTY_SOURCE_PATTERNS = [
+  "jasennumero",
+  "plussa",
+  "etukortti",
+  "loyalty",
+  "membership",
+  "member",
+  "bonus",
+  "kanta-asiakas",
+  "kanta asiakas",
+  "asiakasnumero",
+  "asiakaskortti",
+];
+
+/**
+ * Source evidence that unambiguously means the payment card: a
+ * masked card pattern ("xxxx xxxx xxxx 1234", Lidl-style, label or
+ * not — the strongest signal) or a payment-card label. A bare
+ * "Kortti" is deliberately absent: loyalty lines ("Kortti:
+ * plussa-kortti") use that word too, so it proves nothing. Loyalty
+ * labels are rejected before this list is consulted, so a masked
+ * number on a Jäsennumero/Plussa line still loses.
+ */
+const PAYMENT_SOURCE_PATTERNS = [
+  // Masked groups: xxxx / **** / •••• repeated, or the word "masked".
+  /(?:x{2,}|\*{2,}|•{2,})[\s-]*(?:x{2,}|\*{2,}|•{2,})/,
+  /\bmasked\b/,
+  /\bcard\b/,
+  /\bmaksukortti\b/,
+  /\bpankkikortti\b/,
+  /\bdebit\b/,
+  /\bcredit\b/,
+  /\bvisa\b/,
+  /\bmastercard\b/,
+  /\bmaestro\b/,
+  /\bamex\b/,
+  /american express/,
+  /\bcontactless\b/,
+  /\blahimaksu\b/,
+];
+
+/** Lowercases and strips diacritics so Finnish labels match plainly. */
+function normaliseSourceLabel(source: string): string {
+  return source
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+/**
+ * The payment-card last four to trust, or null. The model must name
+ * the printed field it read the number from (`memberLast4Source`);
+ * the number survives only when that source is a masked card
+ * pattern or an unambiguous payment-card label, and names no
+ * loyalty/membership field. A
+ * missing or ambiguous source discards the number rather than
+ * risking a membership fragment posing as the payer.
+ */
+export function trustedPaymentCardLast4(
+  memberLast4: unknown,
+  memberLast4Source: unknown,
+): string | null {
+  const digits = cleanNullableString(memberLast4, 20);
+  if (digits === null || !/^[0-9]{4}$/.test(digits)) return null;
+  const source = cleanNullableString(memberLast4Source, 120);
+  if (source === null) return null;
+  const normalised = normaliseSourceLabel(source);
+  if (
+    LOYALTY_SOURCE_PATTERNS.some((pattern) => normalised.includes(pattern))
+  ) {
+    return null;
+  }
+  return PAYMENT_SOURCE_PATTERNS.some((pattern) => pattern.test(normalised))
+    ? digits
+    : null;
+}
+
+/**
  * Sanitises raw model output into an {@link ExtractedReceipt}.
  *
  * @throws {ReceiptValidationError} When there is nothing usable
@@ -285,18 +379,19 @@ export function validateExtractedReceipt(raw: unknown): ExtractedReceipt {
       ? new Date().toISOString()
       : new Date(purchasedAtRaw).toISOString();
 
-  const memberLast4 = cleanNullableString(receipt.memberLast4, 20);
-
   return {
     chain,
     location: cleanNullableString(receipt.location, 100),
     purchasedAt,
     totalCents: Math.max(0, cleanCents(receipt.totalCents, 0)),
     currency: cleanString(receipt.currency, 3).toUpperCase() || "EUR",
-    memberLast4:
-      memberLast4 !== null && /^[0-9]{4}$/.test(memberLast4)
-        ? memberLast4
-        : null,
+    // Evidence-checked: only a payment "Card" source survives, so a
+    // Jäsennumero/Plussa fragment can never pose as the payer. The
+    // source itself is not returned to the client.
+    memberLast4: trustedPaymentCardLast4(
+      receipt.memberLast4,
+      receipt.memberLast4Source,
+    ),
     items,
   };
 }
