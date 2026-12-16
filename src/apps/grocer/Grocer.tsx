@@ -48,15 +48,7 @@ export function Grocer() {
             <p className="grocer-note">Checking your session…</p>
           </section>
         )}
-        {sessionState.status === "signed-out" && (
-          <>
-            <p className="grocer-intro">
-              Photograph a grocery receipt and Grocer reads every item into
-              your private database.
-            </p>
-            <SignInCard />
-          </>
-        )}
+        {sessionState.status === "signed-out" && <SignInCard />}
         {sessionState.status === "signed-in" && (
           <SignedInGrocer
             userId={sessionState.user.id}
@@ -124,9 +116,6 @@ function SignInCard() {
   return (
     <section className="grocer-card">
       <h2>Sign in</h2>
-      <p className="grocer-note">
-        No password: we email you a one-time sign-in link.
-      </p>
       <form className="grocer-form" onSubmit={handleSubmit}>
         <label className="grocer-label" htmlFor="grocer-email">
           Email

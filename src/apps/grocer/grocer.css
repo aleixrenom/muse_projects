@@ -46,14 +46,6 @@ body {
   box-sizing: border-box;
 }
 
-.grocer-intro {
-  margin: 0;
-  text-align: center;
-  color: var(--app-ink-soft);
-  font-size: 1.02rem;
-  line-height: 1.5;
-}
-
 .grocer-card {
   background: var(--panel-solid);
   border: 1px solid var(--panel-border);
