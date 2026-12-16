@@ -141,8 +141,12 @@ Header:
 - purchasedAt: date and time of purchase as an ISO 8601 local timestamp, e.g. "2026-12-09T16:35:00". Finnish receipts print dates as d.m.yyyy.
 - totalCents: the final total paid ("YHTEENSÄ" / "MAKSETTAVA" / card payment amount), in euro cents as an integer.
 - currency: "EUR" unless clearly something else.
-- memberLast4: the PAYMENT card's last four digits ONLY, taken from the payment field labelled "Card" (or an unambiguous payment-terminal card line such as "Visa ****1234" / "Maksukortti"). This identifies who paid. Finnish receipts print several other four-digit fragments that are NOT the payment card — never use them: "Jäsennumero" (membership number), "Kortti: plussa-kortti" / K-Plussa, S-Etukortti, bonus/loyalty/member numbers of any kind. The word "Kortti" on its own is not enough, since loyalty lines use it too. If no payment "Card" field is visible, memberLast4 is null — do not fall back to a loyalty or membership number. Never output more than the last four digits.
-- memberLast4Source: the exact printed label of the field you took memberLast4 from, copied verbatim (e.g. "Card", "Card ****1234", "Visa"). Null when memberLast4 is null. This is evidence for a server-side check: a source naming a membership/loyalty field causes the number to be discarded.
+- memberLast4: the PAYMENT card's last four digits ONLY. This identifies who paid. Use this candidate hierarchy, strongest first:
+  1. A masked card number printed as groups ending in four digits — e.g. "xxxx xxxx xxxx 1234" or "**** **** **** 1234" — IS the payment card, with or without a label (Lidl prints it unlabelled). Take its final four digits.
+  2. Otherwise, the payment field labelled "Card", or an unambiguous payment-terminal card line (e.g. "Visa ****1234", "Maksukortti").
+  3. NEVER a number on a line labelled "Jäsennumero" (membership number), "Kortti: plussa-kortti" / K-Plussa, S-Etukortti, or any bonus/loyalty/member label — even if it looks masked. The word "Kortti" on its own proves nothing, since loyalty lines use it too.
+  If only loyalty/membership-labelled numbers exist, memberLast4 is null. An ambiguous unlabelled bare four digits with no mask and no payment context is also null — do not guess, and never fall back to a loyalty number. Never output more than the last four digits.
+- memberLast4Source: evidence for where memberLast4 came from, copied from the receipt: the masked pattern itself (e.g. "xxxx xxxx xxxx 1234"), or the exact printed label (e.g. "Card", "Visa"). Null when memberLast4 is null. This is checked server-side: masked-card and payment-label sources are accepted; a source naming a membership/loyalty field causes the number to be discarded.
 
 Money and numbers:
 - Finnish receipts use decimal commas: "15,04" means 15.04 euros = 1504 cents. All money fields are integer cents.
@@ -279,11 +283,18 @@ const LOYALTY_SOURCE_PATTERNS = [
 ];
 
 /**
- * Source labels that unambiguously mean the payment card. A bare
+ * Source evidence that unambiguously means the payment card: a
+ * masked card pattern ("xxxx xxxx xxxx 1234", Lidl-style, label or
+ * not — the strongest signal) or a payment-card label. A bare
  * "Kortti" is deliberately absent: loyalty lines ("Kortti:
- * plussa-kortti") use that word too, so it proves nothing.
+ * plussa-kortti") use that word too, so it proves nothing. Loyalty
+ * labels are rejected before this list is consulted, so a masked
+ * number on a Jäsennumero/Plussa line still loses.
  */
 const PAYMENT_SOURCE_PATTERNS = [
+  // Masked groups: xxxx / **** / •••• repeated, or the word "masked".
+  /(?:x{2,}|\*{2,}|•{2,})[\s-]*(?:x{2,}|\*{2,}|•{2,})/,
+  /\bmasked\b/,
   /\bcard\b/,
   /\bmaksukortti\b/,
   /\bpankkikortti\b/,
@@ -309,8 +320,9 @@ function normaliseSourceLabel(source: string): string {
 /**
  * The payment-card last four to trust, or null. The model must name
  * the printed field it read the number from (`memberLast4Source`);
- * the number survives only when that source is an unambiguous
- * payment-card label and names no loyalty/membership field. A
+ * the number survives only when that source is a masked card
+ * pattern or an unambiguous payment-card label, and names no
+ * loyalty/membership field. A
  * missing or ambiguous source discards the number rather than
  * risking a membership fragment posing as the payer.
  */
