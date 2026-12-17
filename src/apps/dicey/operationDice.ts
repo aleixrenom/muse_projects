@@ -66,13 +66,17 @@ export function maxAnswerDigitsFor(dice: DieFaces[]): number {
   return String(largestTotal).length;
 }
 
-/** Rolls every die in the operation, avoiding an exact repeat. */
+/**
+ * Rolls every die in the operation, avoiding an exact repeat.
+ * `random` is injectable so tests can roll deterministically.
+ */
 export function rollOperation(
   dice: DieFaces[],
   previousRolls: number[] | null = null,
+  random: () => number = Math.random,
 ): number[] {
   const rollAll = () =>
-    dice.map((faces) => Math.floor(Math.random() * faces) + 1);
+    dice.map((faces) => Math.floor(random() * faces) + 1);
   let next = rollAll();
   let attempts = 0;
   while (
