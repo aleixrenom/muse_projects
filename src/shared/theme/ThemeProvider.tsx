@@ -14,6 +14,7 @@ import {
   writeStoredValue,
 } from "../lib/storage";
 import { ThemeDrawer } from "../components/ThemeDrawer";
+import { consumeThemeLinkFromAddressBar } from "./themeLink";
 import { findTheme, normaliseThemeId, type ThemeId } from "./themes";
 import "./themes.css";
 import "../components/shared.css";
@@ -74,12 +75,20 @@ function systemThemeId(): ThemeId {
 
 /**
  * Finds the theme to start with, in priority order:
- *   1. the workshop-wide saved theme;
- *   2. a theme saved by the vanilla Divvy inside `divvy:v1` (migrated, so
+ *   1. a theme link (`?theme=…` in the address bar), which also saves
+ *      the theme workshop-wide and strips the parameter;
+ *   2. the workshop-wide saved theme;
+ *   3. a theme saved by the vanilla Divvy inside `divvy:v1` (migrated, so
  *      existing users keep the theme they picked there);
- *   3. the system light/dark setting.
+ *   4. the system light/dark setting.
  */
 function initialThemeId(): ThemeId {
+  const linkedTheme = consumeThemeLinkFromAddressBar();
+  if (linkedTheme !== null) {
+    writeStoredValue(THEME_STORAGE_KEY, linkedTheme);
+    return linkedTheme;
+  }
+
   const savedTheme = normaliseThemeId(readStoredValue(THEME_STORAGE_KEY));
   if (savedTheme !== null) return savedTheme;
 
