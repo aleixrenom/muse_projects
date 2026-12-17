@@ -24,7 +24,8 @@ export type ThemeId =
   | "blossom"
   | "paper"
   | "starship"
-  | "cozy-wood";
+  | "cozy-wood"
+  | "kaamos";
 
 /** Theme families, in the order their subheaders appear in the drawer. */
 export type ThemeFamilyId = "studio" | "glass" | "character";
@@ -127,6 +128,18 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
     colorScheme: "dark",
     sphereBackground:
       "linear-gradient(135deg, #eda33a 0%, #8a4a1c 55%, #3a2311 100%)",
+  },
+  {
+    id: "kaamos",
+    name: "Kaamos",
+    family: "character",
+    colorScheme: "dark",
+    sphereBackground:
+      "linear-gradient(160deg, #5fc7a5 0%, #14313a 42%, #08141a 72%, #e0a458 135%)",
+    sphereStyle: {
+      border: "1px solid rgba(190, 225, 220, 0.45)",
+      boxShadow: "inset 0 -6px 10px rgba(224, 164, 88, 0.35)",
+    },
   },
 ];
 

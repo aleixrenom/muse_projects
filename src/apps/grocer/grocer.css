@@ -27,6 +27,10 @@ body {
   background-size: var(--holo-page-size);
 }
 
+:root[data-workshop-theme="kaamos"] body {
+  background: var(--kaamos-page);
+}
+
 .grocer-page {
   min-height: 100vh;
   min-height: 100dvh;
@@ -784,6 +788,11 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-autocomplete-list {
   background-color: rgba(6, 24, 48, 0.97);
   border-color: rgba(0, 217, 255, 0.4);
+}
+
+:root[data-workshop-theme="kaamos"] .grocer-autocomplete-list {
+  background-color: rgba(13, 24, 30, 0.98);
+  border-color: rgba(190, 225, 220, 0.20);
 }
 
 /* ---------- Phase 2: spending dashboard ----------
@@ -2518,4 +2527,40 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-saved-row {
   background-color: rgba(6, 24, 48, 0.97);
   border-color: rgba(0, 217, 255, 0.4);
+}
+
+/* ---------- Kaamos polar night: Grocer ---------- */
+:root[data-workshop-theme="kaamos"] .grocer-card {
+  background-color: rgba(16, 28, 34, 0.94);
+  background-image: linear-gradient(180deg, rgba(190, 225, 220, 0.05), transparent 45%);
+  border: 1px solid rgba(190, 225, 220, 0.18);
+  box-shadow: var(--app-shadow), inset 0 1px 0 rgba(210, 240, 235, 0.10);
+}
+:root[data-workshop-theme="kaamos"] .grocer-card h2 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+:root[data-workshop-theme="kaamos"] .grocer-options-drawer {
+  background: var(--kaamos-page);
+  border-left: 1px solid rgba(190, 225, 220, 0.20);
+}
+:root[data-workshop-theme="kaamos"] .grocer-review-actions {
+  background-color: rgba(13, 24, 30, 0.98);
+  border: 1px solid rgba(190, 225, 220, 0.20);
+}
+:root[data-workshop-theme="kaamos"] .grocer-top-products-modal {
+  background: var(--kaamos-page);
+  border: 1px solid rgba(190, 225, 220, 0.20);
+}
+:root[data-workshop-theme="kaamos"] .grocer-reading-receipt {
+  background-color: rgba(16, 28, 34, 0.94);
+  border: 1px solid rgba(190, 225, 220, 0.20);
+}
+:root[data-workshop-theme="kaamos"] .grocer-chat-panel {
+  background: var(--kaamos-page);
+  border: 1px solid rgba(190, 225, 220, 0.20);
+}
+:root[data-workshop-theme="kaamos"] .grocer-saved-row {
+  background-color: rgba(16, 28, 34, 0.94);
+  border-color: rgba(190, 225, 220, 0.18);
 }

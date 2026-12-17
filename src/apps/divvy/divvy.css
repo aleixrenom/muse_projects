@@ -510,3 +510,26 @@ main {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+/* ---------- Kaamos polar night: Divvy ---------- */
+:root[data-workshop-theme="kaamos"] body {
+  background: var(--kaamos-page);
+}
+:root[data-workshop-theme="kaamos"] .blob {
+  display: none;
+}
+:root[data-workshop-theme="kaamos"] .panel {
+  background-color: rgba(16, 28, 34, 0.94);
+  background-image: linear-gradient(180deg, rgba(190, 225, 220, 0.05), transparent 45%);
+  border: 1px solid rgba(190, 225, 220, 0.18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--app-shadow), inset 0 1px 0 rgba(210, 240, 235, 0.10);
+}
+:root[data-workshop-theme="kaamos"] .team {
+  border-radius: 12px;
+}
+:root[data-workshop-theme="kaamos"] .team-name {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}

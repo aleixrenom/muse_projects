@@ -117,7 +117,7 @@ button {
     height: 16px;
   }
 }
-/* Family shapes: Studio/Paper/Starship square the corners off. */
+/* Family shapes: Studio/Paper/Starship/Kaamos square the corners off. */
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .ws-quiet-action-button {
   border-radius: 10px;
@@ -125,6 +125,9 @@ button {
 :root[data-workshop-theme="paper"] .ws-quiet-action-button,
 :root[data-workshop-theme="starship"] .ws-quiet-action-button {
   border-radius: 4px;
+}
+:root[data-workshop-theme="kaamos"] .ws-quiet-action-button {
+  border-radius: 12px;
 }
 
 /* ---------- App header bar ---------- */
@@ -398,7 +401,7 @@ button {
     transform: translate(-50%, 4px);
   }
 }
-/* Family shapes: Studio/Paper/Starship/Wood square the toast off. */
+/* Family shapes: Studio/Paper/Starship/Wood/Kaamos square the toast off. */
 :root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
   .ws-theme-toast {
   border-radius: 10px;
@@ -409,6 +412,9 @@ button {
 }
 :root[data-workshop-theme="cozy-wood"] .ws-theme-toast {
   border-radius: 10px;
+}
+:root[data-workshop-theme="kaamos"] .ws-theme-toast {
+  border-radius: 12px;
 }
 /* Reduced motion: no fade — the toast simply appears and is removed
    by its timer. (The global reduced-motion rule would otherwise
@@ -627,4 +633,45 @@ button {
 :root[data-workshop-theme="starship"] .ws-pill {
   border-radius: 4px;
   box-shadow: 0 0 10px -4px rgba(0, 212, 255, 0.5);
+}
+
+/* ---------- Kaamos polar night: shared chrome ---------- */
+:root[data-workshop-theme="kaamos"] .ws-app-bar {
+  background: rgba(10, 22, 28, 0.96);
+  border-bottom: 1px solid rgba(190, 225, 220, 0.16);
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.7);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="kaamos"] .ws-app-name {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+:root[data-workshop-theme="kaamos"] .ws-icon-button {
+  background: rgba(16, 28, 34, 0.92);
+  border-color: rgba(190, 225, 220, 0.20);
+  border-radius: 12px;
+}
+:root[data-workshop-theme="kaamos"] .ws-theme-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="kaamos"] .ws-theme-drawer {
+  background: var(--kaamos-page);
+  border-left: 1px solid rgba(190, 225, 220, 0.20);
+}
+:root[data-workshop-theme="kaamos"] .ws-theme-family {
+  font-family: var(--font-display);
+  color: #8fd8bd;
+  letter-spacing: 0.06em;
+}
+:root[data-workshop-theme="kaamos"] .ws-theme-pill {
+  background-color: rgba(16, 28, 34, 0.92);
+  border: 1px solid rgba(190, 225, 220, 0.18);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(210, 240, 235, 0.08);
+}
+:root[data-workshop-theme="kaamos"] .ws-pill {
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(210, 240, 235, 0.08);
 }

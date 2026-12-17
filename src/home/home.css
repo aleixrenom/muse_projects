@@ -70,7 +70,7 @@ h1 .grad {
   transform: translateY(-0.42em);
   margin-bottom: -0.42em;
 }
-:root:is([data-workshop-theme="paper"], [data-workshop-theme="cozy-wood"]) h1 .grad {
+:root:is([data-workshop-theme="paper"], [data-workshop-theme="cozy-wood"], [data-workshop-theme="kaamos"]) h1 .grad {
   transform: translateY(-0.36em);
   margin-bottom: -0.36em;
 }
@@ -160,15 +160,19 @@ h1 .grad {
 .tint-rose   { background: rgba(217, 93, 40, 0.14); color: #c24e1f; }
 :root[data-workshop-theme="midnight"] .tint-mint,
 :root[data-workshop-theme="starship"] .tint-mint,
+:root[data-workshop-theme="kaamos"] .tint-mint,
 :root[data-workshop-theme="cozy-wood"] .tint-mint { color: #6ee7a8; }
 :root[data-workshop-theme="midnight"] .tint-sky,
 :root[data-workshop-theme="starship"] .tint-sky,
+:root[data-workshop-theme="kaamos"] .tint-sky,
 :root[data-workshop-theme="cozy-wood"] .tint-sky { color: #7dd3fc; }
 :root[data-workshop-theme="midnight"] .tint-violet,
 :root[data-workshop-theme="starship"] .tint-violet,
+:root[data-workshop-theme="kaamos"] .tint-violet,
 :root[data-workshop-theme="cozy-wood"] .tint-violet { color: #c4b5fd; }
 :root[data-workshop-theme="midnight"] .tint-rose,
 :root[data-workshop-theme="starship"] .tint-rose,
+:root[data-workshop-theme="kaamos"] .tint-rose,
 :root[data-workshop-theme="cozy-wood"] .tint-rose { color: #ff9d6b; }
 :root[data-workshop-theme="cozy-wood"] .tint-mint { color: #a8d88a; background: rgba(168,216,138,0.16); }
 :root[data-workshop-theme="cozy-wood"] .tint-sky { color: #f2c879; background: rgba(242,200,121,0.16); }
@@ -279,7 +283,7 @@ h1 .grad {
 .theme-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .theme-btn:active { transform: scale(0.92); }
 .theme-btn svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
-/* ---------- Theme character: Paper / Starship / Wood ---------- */
+/* ---------- Theme character: Paper / Starship / Wood / Kaamos ---------- */
 .card h3, .app-modal h3 { font-family: var(--font-display); }
 .search input { font-family: var(--font-body); }
 
@@ -446,6 +450,64 @@ h1 .grad {
 }
 :root[data-workshop-theme="cozy-wood"] .theme-btn {
   background: rgba(52, 32, 16, 0.92);
+}
+
+/* KAAMOS — polar night: aurora wash, frost borders, candlelight */
+:root[data-workshop-theme="kaamos"] body {
+  background: var(--kaamos-page);
+}
+:root[data-workshop-theme="kaamos"] .ambient {
+  display: none;
+}
+:root[data-workshop-theme="kaamos"] .backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="kaamos"] h1 {
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  color: #e9f1f2;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 3px 26px rgba(95, 199, 165, 0.20);
+}
+:root[data-workshop-theme="kaamos"] h1 .grad {
+  background: linear-gradient(92deg, #eec27f, #e0a458 45%, #5fc7a5);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root[data-workshop-theme="kaamos"] .search,
+:root[data-workshop-theme="kaamos"] .card,
+:root[data-workshop-theme="kaamos"] .app-modal {
+  background-color: rgba(16, 28, 34, 0.92);
+  background-image: linear-gradient(180deg, rgba(190, 225, 220, 0.06), transparent 45%);
+  border: 1px solid rgba(190, 225, 220, 0.20);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-workshop-theme="kaamos"] .card {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(210, 240, 235, 0.10);
+}
+:root[data-workshop-theme="kaamos"] .card h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+:root[data-workshop-theme="kaamos"] .icon {
+  border-radius: 14px;
+  border: 1px solid rgba(190, 225, 220, 0.20);
+  box-shadow: inset 0 1px 0 rgba(210, 240, 235, 0.10),
+    0 6px 14px -6px rgba(0, 0, 0, 0.6);
+}
+:root[data-workshop-theme="kaamos"] .card .shine {
+  background: linear-gradient(115deg, transparent 30%, rgba(210, 240, 235, 0.14) 48%, transparent 62%);
+}
+:root[data-workshop-theme="kaamos"] .app-modal-cta {
+  background: linear-gradient(120deg, #eec27f, #d99a4e);
+  color: #2a1a08;
+  box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.65),
+    0 0 22px -6px rgba(224, 164, 88, 0.45),
+    inset 0 1px 0 rgba(255, 240, 210, 0.5);
+}
+:root[data-workshop-theme="kaamos"] .theme-btn {
+  background: rgba(16, 28, 34, 0.92);
 }
 
 /* ---------- Studio family: homepage ----------
