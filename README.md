@@ -68,9 +68,28 @@ Live at https://museprojects.vercel.app/
 npm install
 npm run dev        # local dev server with hot reload
 npm run typecheck  # TypeScript check
+npm test           # unit tests (Vitest, run once)
 npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build locally
 ```
+
+## Testing
+
+`npm test` runs the Vitest suite once (config: `vitest.config.ts`).
+Tests cover **pure logic only** — the places where a wrong answer is
+silent: Grocer aggregation/month bucketing and its display toggles,
+the payment-card payer guard and extraction sanitising, Cycle's date
+and phase maths, Dicey's rolls, Divvy's shuffle, theme-link parsing.
+There are deliberately no UI or snapshot tests: look and feel are
+judged on the branch preview, and snapshots would break on every
+tweak.
+
+Tests live next to the code they cover — `src/apps/<name>/*.test.ts`
+for each mini-app, shared logic under `src/shared/`, server logic
+under `api/`. When adding logic with a right and wrong answer, add
+its test beside it; randomness and clocks are injected or faked so
+tests stay deterministic. Run `npm test` alongside typecheck and
+build before pushing.
 
 ## Workflow
 
