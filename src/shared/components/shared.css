@@ -351,6 +351,74 @@ button {
 :root[data-workshop-theme="paper"] .ws-theme-check {
   background: linear-gradient(120deg, #8b1e1e, #6d1717);
 }
+/* The drawer's one quiet action, pinned to its foot when there is room. */
+.ws-theme-link-row {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+/* Fading confirmation after copying a theme link. Fixed overlay, so
+   it never shifts the page or the drawer; fully opaque like the
+   drawer, in the current theme's tokens. */
+.ws-theme-toast {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--drawer-background);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  animation: ws-theme-toast-fade 2.4s ease forwards;
+}
+@keyframes ws-theme-toast-fade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  8% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+/* Family shapes: Studio/Paper/Starship/Wood square the toast off. */
+:root:is([data-workshop-theme="studio-light"], [data-workshop-theme="studio-dark"])
+  .ws-theme-toast {
+  border-radius: 10px;
+}
+:root[data-workshop-theme="paper"] .ws-theme-toast,
+:root[data-workshop-theme="starship"] .ws-theme-toast {
+  border-radius: 4px;
+}
+:root[data-workshop-theme="cozy-wood"] .ws-theme-toast {
+  border-radius: 10px;
+}
+/* Reduced motion: no fade — the toast simply appears and is removed
+   by its timer. (The global reduced-motion rule would otherwise
+   collapse the fade to its invisible final frame.) */
+@media (prefers-reduced-motion: reduce) {
+  .ws-theme-toast {
+    animation: none;
+    transform: translateX(-50%);
+  }
+}
 
 /* ---------- Pill ---------- */
 .ws-pill {

@@ -22,7 +22,8 @@ Live at https://museprojects.vercel.app/
   `/apps/<name>/`. Direct links and refreshes work because each app is a
   real page, not a client-side route.
 - `src/home/` — the Workshop shelf: header, search, app cards, app modal.
-  The catalogue of apps lives in `src/home/apps.tsx`.
+  `src/home/apps.tsx` is the registry assembling each app's own card
+  config (`src/apps/<name>/workshopApp.tsx`) in display order.
 - `src/apps/<name>/` — each mini-app's components and styles.
   Divvy (`src/apps/divvy/`) randomly divides players into teams;
   Dicey Sums (`src/apps/dicey/`) practises quick d20 + d10 addition;
@@ -37,11 +38,15 @@ Live at https://museprojects.vercel.app/
     `ThemeProvider`/`useTheme` and the theme tokens live in
     `themes.css`. The chosen theme persists
     workshop-wide in `localStorage`; until one is picked, the site
-    follows the system light/dark setting.
+    follows the system light/dark setting. The drawer's "Theme link"
+    action copies a shareable `?theme=…` link that applies and saves
+    that theme for whoever opens it, then strips the parameter
+    (`src/shared/theme/themeLink.ts`).
   - `components/` — `AppHeader` (thin bar: back arrow, app name, theme
     button), `ThemeDrawer`, `IconButton`, `Pill`, `InlineNameField`,
     and the shared SVG icons.
-  - `lib/` — small shared helpers, currently guarded localStorage access.
+  - `lib/` — small shared helpers: guarded localStorage access and
+    clipboard copying with a legacy fallback.
 - `vite.config.ts` — multi-page inputs; `vercel.json` — Vercel build config.
 
 ## Adding an app
@@ -50,7 +55,9 @@ Live at https://museprojects.vercel.app/
    script path) and `src/apps/<name>/main.tsx` mounting your app inside
    `<ThemeProvider>`, with `<AppHeader appName="…" />` at the top.
 2. Add the new HTML file to the `input` map in `vite.config.ts`.
-3. Add a catalogue entry in `src/home/apps.tsx` so it appears on the shelf.
+3. Give it a homepage card: create `src/apps/<name>/workshopApp.tsx`
+   with its card entry (copy an existing app's) and add one line for
+   it in the registry in `src/home/apps.tsx`, in display order.
 4. Work on a fresh feature branch and iterate against its Vercel
    preview; open a pull request from that same branch when it is ready
    for review.

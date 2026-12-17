@@ -245,3 +245,13 @@ export function PersonIcon() {
     </svg>
   );
 }
+
+/** Chain link: copy a theme link. */
+export function LinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 14a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.4 5.5" />
+      <path d="M14 10a5 5 0 0 0-7.1 0L4.1 12.8a5 5 0 0 0 7.1 7.1l1.4-1.4" />
+    </svg>
+  );
+}

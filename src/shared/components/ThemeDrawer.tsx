@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { copyTextToClipboard } from "../lib/clipboard";
+import { buildThemeLink } from "../theme/themeLink";
 import { THEME_FAMILIES, WORKSHOP_THEMES, type ThemeId } from "../theme/themes";
-import { CheckIcon, CloseIcon } from "./icons";
+import { CheckIcon, CloseIcon, LinkIcon } from "./icons";
 import { IconButton } from "./IconButton";
+import { QuietActionButton } from "./QuietActionButton";
 
 /** Props for {@link ThemeDrawer}. */
 export interface ThemeDrawerProps {
@@ -21,7 +24,9 @@ export interface ThemeDrawerProps {
  * sphere on the left and the theme name on the right.
  *
  * Deliberately has no description under the header and no footer text;
- * the "Themes" header and the close button sit on the same line.
+ * the "Themes" header and the close button sit on the same line. The
+ * one addition is a quiet "Theme link" action at the bottom, copying
+ * a shareable link that opens this page in the current theme.
  * Rendered once by ThemeProvider — pages open it via `useTheme()`.
  */
 export function ThemeDrawer({
@@ -34,6 +39,29 @@ export function ThemeDrawer({
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // The fading confirmation after copying a theme link. The id makes
+  // each copy restart the fade, even when the message is the same.
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(
+    null,
+  );
+  const toastTimerRef = useRef<number | null>(null);
+
+  /** Shows the toast, replacing any still fading, then removes it. */
+  const showToast = (message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast((current) => ({ id: (current?.id ?? 0) + 1, message }));
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2400);
+  };
+
+  /** Copies a link that opens this page in the current theme. */
+  const copyThemeLink = async () => {
+    const copied = await copyTextToClipboard(
+      buildThemeLink(window.location.href, activeThemeId),
+    );
+    showToast(copied ? "Theme link copied." : "Couldn't copy the theme link.");
+  };
 
   useEffect(() => {
     if (open) {
@@ -59,6 +87,16 @@ export function ThemeDrawer({
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [open, onClose]);
+
+  // Don't leave a toast timer running after the drawer unmounts.
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    },
+    [],
+  );
 
   if (!mounted) return null;
 
@@ -121,7 +159,17 @@ export function ThemeDrawer({
             </ul>
           </section>
         ))}
+        <div className="ws-theme-link-row">
+          <QuietActionButton icon={<LinkIcon />} onClick={copyThemeLink}>
+            Theme link
+          </QuietActionButton>
+        </div>
       </aside>
+      {toast !== null && (
+        <div key={toast.id} className="ws-theme-toast" role="status">
+          {toast.message}
+        </div>
+      )}
     </>
   );
 }
