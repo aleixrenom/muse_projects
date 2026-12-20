@@ -35,7 +35,7 @@ export const CATEGORY_SLUGS = [
 export interface ExtractedItem {
   /** Exactly as printed, e.g. "TONNIKALA MOUSSE". */
   rawName: string;
-  /** Human-readable product name the model proposes. */
+  /** Generic kind-of-item name the model proposes, e.g. "Sipsit". */
   productName: string;
   /** Proposed category slug (one of {@link CATEGORY_SLUGS}). */
   categorySlug: string;
@@ -157,7 +157,12 @@ Money and numbers:
 Items:
 - One entry per purchased product line. If the same product appears twice (e.g. once full price, once discounted), emit two entries.
 - rawName: the name exactly as printed, including abbreviations (e.g. "RASVATON MAUSTAMATON JOG."). Do not expand or translate it.
-- productName: a clear human-readable product name in the receipt's language, expanding abbreviations, e.g. "Rasvaton maustamaton jogurtti". Keep brand names.
+- productName: the generic KIND of item, in the item's own language — not the branded product. Strip the brand, weight/volume, pack count and marketing claims ("sokeriton", "luomu", "uutuus", fat percentages). Keep a flavour or type only when it defines what the item is; drop it when it is merely a variant of a kind that already has a plain name. Examples:
+  - "Pirkka voicroissant 6kpl/330g" -> "Croissants"
+  - "Valio vadelmakeitto 1kg sokeriton" -> "Vadelmakeitto" (the raspberry defines it; brand, size and sugar-free claim go)
+  - "Estrella Rustiikka Voi & Valkosipuli 275g" -> "Sipsit" (butter-and-garlic is just a crisps flavour)
+  - "RASVATON MAUSTAMATON JOG." -> "Jogurtti"
+  Use the plain everyday word a person would say, capitalised, expanding abbreviations. Prefer these anchor names when they fit, so the same kind always lands under one name: "Sipsit" (crisps, not "Perunalastut"), "Karkit", "Suklaa", "Keksit", "Jäätelö", "Maito", "Kaurajuoma", "Jogurtti", "Juusto", "Leipä", "Sämpylät", "Kahvi", "Tee", "Mehu", "Olut", "Kananmunat", "Jauheliha", "Kana", "Lohi", "Pasta", "Riisi", "Perunat", "Tomaatit", "Kurkku", "Banaanit", "Omenat", "Kissanruoka", "Koiranruoka", "Vessapaperi", "Pyykinpesuaine". If you cannot tell what kind of item it is, stay close to the printed name (expanded) and flag it under Ambiguity below instead of inventing a generic name.
 - categorySlug: pick the best category by what the product IS, not how it is stored. There is no frozen category: frozen food goes where it would belong unfrozen. The categories (slug = meaning):
   - produce (Fruit & veg): fresh, frozen or canned fruit and vegetables, herbs, mushrooms; fries and potato products.
   - meat-and-fish (Meat & fish): meat, poultry, fish and seafood — fresh, chilled, frozen or canned (canned tuna here); sausages, bacon, sliced deli meats.
