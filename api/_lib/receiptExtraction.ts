@@ -161,8 +161,7 @@ Items:
   - "Pirkka voicroissant 6kpl/330g" -> "Croissants"
   - "Valio vadelmakeitto 1kg sokeriton" -> "Vadelmakeitto" (the raspberry defines it; brand, size and sugar-free claim go)
   - "Estrella Rustiikka Voi & Valkosipuli 275g" -> "Sipsit" (butter-and-garlic is just a crisps flavour)
-  - "RASVATON MAUSTAMATON JOG." -> "Jogurtti"
-  Use the plain everyday word a person would say, capitalised, expanding abbreviations. Prefer these anchor names when they fit, so the same kind always lands under one name: "Sipsit" (crisps, not "Perunalastut"), "Karkit", "Suklaa", "Keksit", "Jäätelö", "Maito", "Kaurajuoma", "Jogurtti", "Juusto", "Leipä", "Sämpylät", "Kahvi", "Tee", "Mehu", "Olut", "Kananmunat", "Jauheliha", "Kana", "Lohi", "Pasta", "Riisi", "Perunat", "Tomaatit", "Kurkku", "Banaanit", "Omenat", "Kissanruoka", "Koiranruoka", "Vessapaperi", "Pyykinpesuaine". If you cannot tell what kind of item it is, stay close to the printed name (expanded) and flag it under Ambiguity below instead of inventing a generic name.
+  Use the plain everyday word, capitalised, expanding abbreviations. If you cannot tell what kind of item it is, stay close to the printed name and flag it under Ambiguity below.
 - categorySlug: pick the best category by what the product IS, not how it is stored. There is no frozen category: frozen food goes where it would belong unfrozen. The categories (slug = meaning):
   - produce (Fruit & veg): fresh, frozen or canned fruit and vegetables, herbs, mushrooms; fries and potato products.
   - meat-and-fish (Meat & fish): meat, poultry, fish and seafood — fresh, chilled, frozen or canned (canned tuna here); sausages, bacon, sliced deli meats.
