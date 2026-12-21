@@ -118,11 +118,15 @@ export function teamColumnsFor(teamCount: number, wideLayout: boolean): number {
  *
  * Fisher–Yates shuffle, then deal round-robin so team sizes differ by at
  * most one. Returns the new player-id -> team-index assignment.
+ * `random` is injectable so tests can shuffle deterministically.
  */
-export function shuffledTeamAssignment(state: DivvyState): Record<number, number> {
+export function shuffledTeamAssignment(
+  state: DivvyState,
+  random: () => number = Math.random,
+): Record<number, number> {
   const order = [...state.players];
   for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
   const teamOf: Record<number, number> = {};
