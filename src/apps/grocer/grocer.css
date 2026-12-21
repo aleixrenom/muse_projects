@@ -640,10 +640,35 @@ select.grocer-input {
   transform: scale(0.94);
 }
 
+/* On mobile the category gets its own full-width line so more of
+   its name is readable; quantity and line total share the row
+   below. Wider screens keep all three on one row. */
 .grocer-item-fields {
   display: grid;
-  grid-template-columns: 1fr 76px 92px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "category category"
+    "quantity price";
   gap: 8px;
+}
+
+.grocer-item-category {
+  grid-area: category;
+}
+
+.grocer-item-quantity {
+  grid-area: quantity;
+}
+
+.grocer-item-price {
+  grid-area: price;
+}
+
+@media (min-width: 641px) {
+  .grocer-item-fields {
+    grid-template-columns: 1fr 76px 92px;
+    grid-template-areas: "category quantity price";
+  }
 }
 
 .grocer-item-meta {
