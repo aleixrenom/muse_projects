@@ -19,6 +19,8 @@ import type { CSSProperties } from "react";
 export type ThemeId =
   | "studio-light"
   | "studio-dark"
+  | "swiss-light"
+  | "swiss-dark"
   | "daybreak"
   | "midnight"
   | "blossom"
@@ -27,7 +29,7 @@ export type ThemeId =
   | "cozy-wood";
 
 /** Theme families, in the order their subheaders appear in the drawer. */
-export type ThemeFamilyId = "studio" | "glass" | "character";
+export type ThemeFamilyId = "studio" | "swiss" | "glass" | "character";
 
 /** One theme family: a design language with one or more palettes. */
 export interface ThemeFamily {
@@ -39,6 +41,7 @@ export interface ThemeFamily {
 /** All families, in drawer order. */
 export const THEME_FAMILIES: ThemeFamily[] = [
   { id: "studio", name: "Studio" },
+  { id: "swiss", name: "Swiss" },
   { id: "glass", name: "Glass" },
   { id: "character", name: "Character" },
 ];
@@ -74,6 +77,22 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
     colorScheme: "dark",
     sphereBackground: "linear-gradient(135deg, #3f3f46 0%, #18181b 60%, #2563eb 140%)",
     sphereStyle: { border: "1px solid #3f3f46" },
+  },
+  {
+    id: "swiss-light",
+    name: "Light",
+    family: "swiss",
+    colorScheme: "light",
+    sphereBackground: "linear-gradient(135deg, #ffffff 50%, #e2001a 50%)",
+    sphereStyle: { border: "2px solid #000000", borderRadius: 0 },
+  },
+  {
+    id: "swiss-dark",
+    name: "Dark",
+    family: "swiss",
+    colorScheme: "dark",
+    sphereBackground: "linear-gradient(135deg, #000000 50%, #e2001a 50%)",
+    sphereStyle: { border: "2px solid #ffffff", borderRadius: 0 },
   },
   {
     id: "daybreak",

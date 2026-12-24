@@ -2544,3 +2544,65 @@ select.grocer-input {
   background-color: rgba(6, 24, 48, 0.97);
   border-color: rgba(0, 217, 255, 0.4);
 }
+
+/* ---------- Swiss brutalist: Grocer ----------
+ * Square corners across every Grocer component; thick rules via
+ * border-box borders and inset shadows so nothing shifts. */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) [class*="grocer-"] {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-card,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-split-card {
+  border: 2px solid var(--app-ink);
+  box-shadow: 5px 5px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-add-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-month-bar-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-send,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-bubble {
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-input,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-select,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-input,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-context-input {
+  border: 2px solid var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-label,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-option-label,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-dashboard-month,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-input-label {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-top-products-modal,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-confirm-modal,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-payer-names-modal,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-context-modal,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-panel,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-options-drawer {
+  border: 3px solid var(--app-ink);
+  box-shadow: 8px 8px 0 var(--app-accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-saved-row,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-item,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-autocomplete-list {
+  border: 2px solid var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-breakdown-bar,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-month-bar {
+  background: var(--app-accent);
+}
+

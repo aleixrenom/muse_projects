@@ -839,3 +839,37 @@ body {
   border: 1px solid rgba(0, 217, 255, 0.45);
   border-radius: 4px;
 }
+
+/* ---------- Swiss brutalist: Dicey ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-blob {
+  display: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-key {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customise-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-go {
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser {
+  border: 3px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--app-accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-operation,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-history-entry,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-answer-slot {
+  border-radius: 0;
+}
+

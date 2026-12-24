@@ -628,3 +628,86 @@ button {
   border-radius: 4px;
   box-shadow: 0 0 10px -4px rgba(0, 212, 255, 0.5);
 }
+
+/* ---------- Swiss brutalist: shared chrome ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-icon-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-pill,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-sphere,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-check,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-pill,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-quiet-action-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-toast,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-drawer {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-app-bar {
+  background: var(--panel-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-app-name {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-icon-button {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-drawer {
+  background: var(--drawer-background);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-drawer-head h2,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-family {
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-family {
+  color: var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-pill {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-pill:hover {
+  transform: none;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-sphere {
+  box-shadow: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-check {
+  background: var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-pill {
+  font-weight: 700;
+  box-shadow: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-toast {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+

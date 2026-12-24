@@ -510,3 +510,47 @@ main {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+/* ---------- Swiss brutalist: Divvy ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .blob {
+  display: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .panel {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 5px 5px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .team {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  border-style: solid;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .team-name,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .lbl,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .modal-title {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .step-btn,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .shuffle-btn,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .add-btn,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .reset-btn,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .modal-btn,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-pill {
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .modal {
+  border: 3px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--app-accent);
+}
+

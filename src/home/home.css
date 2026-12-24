@@ -669,3 +669,110 @@ h1 .grad {
   text-transform: uppercase;
   box-shadow: 0 2px 5px rgba(88, 54, 20, 0.35);
 }
+
+/* ---------- Swiss brutalist: homepage ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ambient,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .card .shine {
+  display: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) h1 {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) h1 .grad {
+  background: none;
+  -webkit-text-fill-color: var(--accent);
+  color: var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .search {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .search:focus-within {
+  transform: none;
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .search .clear {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .card {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .card:hover {
+  transform: none;
+  box-shadow: 8px 8px 0 var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .icon {
+  border-radius: 0;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .card:hover .icon {
+  transform: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .card h3 {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .app-modal {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .app-modal h3 {
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .app-modal-close {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .app-modal li::before {
+  border-radius: 0;
+  background: var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .app-modal-cta {
+  border-radius: 0;
+  background: var(--accent);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .app-modal-cta:hover {
+  transform: none;
+  filter: none;
+}
+

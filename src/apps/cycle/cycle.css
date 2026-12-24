@@ -676,3 +676,37 @@ body {
 :root[data-workshop-theme="starship"] .cycle-stepper {
   border-radius: 4px;
 }
+
+/* ---------- Swiss brutalist: Cycle ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-blob {
+  display: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-card {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-legend-pill,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper button {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-button-primary {
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper-label,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-legend-pill,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-centre-season {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
