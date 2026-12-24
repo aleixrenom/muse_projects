@@ -1,4 +1,5 @@
 import { cycleWorkshopApp } from "../apps/cycle/workshopApp";
+import { diceRollerWorkshopApp } from "../apps/dice-roller/workshopApp";
 import { diceyWorkshopApp } from "../apps/dicey/workshopApp";
 import { divvyWorkshopApp } from "../apps/divvy/workshopApp";
 import { grocerWorkshopApp } from "../apps/grocer/workshopApp";
@@ -22,4 +23,5 @@ export const WORKSHOP_APPS: WorkshopApp[] = [
   diceyWorkshopApp,
   cycleWorkshopApp,
   grocerWorkshopApp,
+  diceRollerWorkshopApp,
 ];

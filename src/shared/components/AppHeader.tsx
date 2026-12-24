@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTheme } from "../theme/ThemeProvider";
 import { BackArrowIcon, PaletteIcon } from "./icons";
 import { IconButton } from "./IconButton";
@@ -11,6 +12,11 @@ export interface AppHeaderProps {
    * relative to an app living at `/apps/<name>/`.
    */
   homeHref?: string;
+  /**
+   * Optional app actions shown at the top right, just left of the
+   * theme button (e.g. Dice roller's Edit toggle).
+   */
+  actions?: ReactNode;
 }
 
 /**
@@ -18,7 +24,7 @@ export interface AppHeaderProps {
  * to the homepage, the app name immediately to its right, and the theme
  * (palette) button at the far right.
  */
-export function AppHeader({ appName, homeHref = "../../" }: AppHeaderProps) {
+export function AppHeader({ appName, homeHref = "../../", actions }: AppHeaderProps) {
   const { openThemeDrawer } = useTheme();
 
   return (
@@ -32,6 +38,7 @@ export function AppHeader({ appName, homeHref = "../../" }: AppHeaderProps) {
           <BackArrowIcon />
         </a>
         <span className="ws-app-name">{appName}</span>
+        {actions && <span className="ws-header-actions">{actions}</span>}
         <IconButton
           label="Choose a theme"
           className="ws-bar-button ws-theme-button"

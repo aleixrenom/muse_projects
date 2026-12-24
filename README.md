@@ -29,7 +29,11 @@ Live at https://museprojects.vercel.app/
   Dicey Sums (`src/apps/dicey/`) practises quick d20 + d10 addition;
   Cycle (`src/apps/cycle/`) teaches the menstrual cycle as four
   seasons, estimating today's phase from the latest period's first
-  day (stored only in the device's `localStorage`).
+  day (stored only in the device's `localStorage`); Dice roller
+  (`src/apps/dice-roller/`) rolls configured tabletop roll lines —
+  D&D-style totals, Blades-style pools, percentile roll-under — in
+  categories and accordion groups, installable as a PWA with offline
+  support scoped to `/apps/dice-roller/`.
 - `src/shared/` — the design system every page shares:
   - `theme/` — the Workshop themes in three families: Studio (Light,
     Dark — the very default design language), Glass (Daybreak,

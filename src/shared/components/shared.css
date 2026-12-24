@@ -187,6 +187,17 @@ button {
   margin-left: auto;
   color: var(--app-accent);
 }
+/* Optional app actions (AppHeader `actions`) sit at the top right,
+   just left of the theme button. */
+.ws-header-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-header-actions + .ws-theme-button {
+  margin-left: 6px;
+}
 .ws-theme-button:hover {
   background: var(--app-accent-soft);
 }

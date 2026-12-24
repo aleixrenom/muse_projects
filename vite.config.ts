@@ -15,6 +15,7 @@ export default defineConfig({
         dicey: resolve(import.meta.dirname, "apps/dicey/index.html"),
         cycle: resolve(import.meta.dirname, "apps/cycle/index.html"),
         grocer: resolve(import.meta.dirname, "apps/grocer/index.html"),
+        diceRoller: resolve(import.meta.dirname, "apps/dice-roller/index.html"),
       },
     },
   },
