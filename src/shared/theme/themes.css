@@ -28,8 +28,7 @@
   --danger-ink: #ffffff;
 }
 
-/* ---------- Daybreak (also the default before a theme is applied) ---------- */
-:root,
+/* ---------- Daybreak ---------- */
 :root[data-workshop-theme="daybreak"] {
   color-scheme: light;
   --ink: #17222f; --ink-soft: #5b6d80;
@@ -223,6 +222,7 @@
  * borders, one blue accent, no blobs, no blur, no gradients. Component
  * styling for the family lives at the foot of each CSS file, scoped to
  * these two theme ids. */
+:root:not([data-workshop-theme]),
 :root[data-workshop-theme="studio-light"],
 :root[data-workshop-theme="studio-dark"] {
   --radius: 12px; --panel-radius: 10px; --blur: 0px;
@@ -232,6 +232,7 @@
   --blob-opacity: 0;
 }
 
+:root:not([data-workshop-theme]),
 :root[data-workshop-theme="studio-light"] {
   color-scheme: light;
   --ink: #18181b; --ink-soft: #5f5f66;
@@ -276,4 +277,92 @@
   --app-blob-a: transparent; --app-blob-b: transparent; --app-blob-c: transparent;
   --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Bare <html> before the pre-paint script / provider runs follows the
+   system scheme within Studio, matching the new-visitor default. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-workshop-theme]) {
+    color-scheme: dark;
+    --ink: #f4f4f5; --ink-soft: #a1a1aa;
+    --glass: #1c1c1f; --glass-strong: #1c1c1f;
+    --drawer-background: #17171a;
+    --stroke: #2e2e33; --stroke-soft: #2e2e33;
+    --field: #1c1c1f;
+    --accent: #60a5fa; --accent-2: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.14);
+    --overlay-backdrop: rgba(0, 0, 0, 0.6);
+    --bg-1: #111113; --bg-2: #111113; --bg-3: #111113;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --bg: #111113; --app-ink: #f4f4f5; --app-ink-soft: #a1a1aa;
+    --panel: #1c1c1f; --panel-solid: #1c1c1f;
+    --panel-border: #2e2e33; --well: rgba(255, 255, 255, 0.06);
+    --app-accent: #2563eb; --accent-ink: #ffffff;
+    --app-accent-soft: rgba(96, 165, 250, 0.14);
+    --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---------- Swiss family: Swiss brutalist ----------
+ * Stark black/white, signal red, square corners, thick rules painted
+ * inside existing space (inset shadows / border-box borders, so no
+ * layout shift), Helvetica grotesque, flat: no gradients, blur or
+ * soft shadows — hard offset shadows only. Component styling lives
+ * at the foot of each CSS file, scoped to these two theme ids. */
+:root[data-workshop-theme="swiss-light"],
+:root[data-workshop-theme="swiss-dark"] {
+  --radius: 0px; --panel-radius: 0px; --blur: 0px;
+  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-app: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --blob-opacity: 0;
+  --danger: #b00020;
+}
+
+:root[data-workshop-theme="swiss-light"] {
+  color-scheme: light;
+  --ink: #000000; --ink-soft: #444444;
+  --glass: #ffffff; --glass-strong: #ffffff;
+  --drawer-background: #ffffff;
+  --stroke: #000000; --stroke-soft: #d9d9d9;
+  --field: #ffffff;
+  --accent: #e2001a; --accent-2: #000000; --accent-soft: rgba(226, 0, 26, 0.08);
+  --blob-a: transparent; --blob-b: transparent; --blob-c: transparent;
+  --overlay-backdrop: rgba(0, 0, 0, 0.55);
+  --bg-1: #ffffff; --bg-2: #ffffff; --bg-3: #ffffff;
+  --shadow: 5px 5px 0 #000000;
+  --shadow-lift: 8px 8px 0 #e2001a;
+
+  --bg: #ffffff; --app-ink: #000000; --app-ink-soft: #444444;
+  --panel: #ffffff; --panel-solid: #ffffff;
+  --panel-border: #000000; --well: #eeeeec;
+  --app-accent: #e2001a; --accent-ink: #ffffff; --app-accent-soft: rgba(226, 0, 26, 0.08);
+  --app-blob-a: transparent; --app-blob-b: transparent; --app-blob-c: transparent;
+  --app-shadow: 5px 5px 0 #000000;
+  --shadow-sm: 3px 3px 0 #000000;
+}
+
+:root[data-workshop-theme="swiss-dark"] {
+  color-scheme: dark;
+  --ink: #ffffff; --ink-soft: #bdbdbd;
+  --glass: #0a0a0a; --glass-strong: #0a0a0a;
+  --drawer-background: #0a0a0a;
+  --stroke: #ffffff; --stroke-soft: #3a3a3a;
+  --field: #111111;
+  --accent: #ff2a1f; --accent-2: #ffffff; --accent-soft: rgba(255, 42, 31, 0.14);
+  --blob-a: transparent; --blob-b: transparent; --blob-c: transparent;
+  --overlay-backdrop: rgba(0, 0, 0, 0.72);
+  --bg-1: #000000; --bg-2: #000000; --bg-3: #000000;
+  --shadow: 5px 5px 0 #e2001a;
+  --shadow-lift: 8px 8px 0 #e2001a;
+  --danger: #ff5a4d;
+
+  --bg: #000000; --app-ink: #ffffff; --app-ink-soft: #bdbdbd;
+  --panel: #0d0d0d; --panel-solid: #0d0d0d;
+  --panel-border: #ffffff; --well: #1a1a1a;
+  --app-accent: #e2001a; --accent-ink: #ffffff; --app-accent-soft: rgba(255, 42, 31, 0.14);
+  --app-blob-a: transparent; --app-blob-b: transparent; --app-blob-c: transparent;
+  --app-shadow: 5px 5px 0 #e2001a;
+  --shadow-sm: 3px 3px 0 #e2001a;
 }

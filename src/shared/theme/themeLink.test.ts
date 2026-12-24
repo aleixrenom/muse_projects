@@ -14,6 +14,11 @@ describe("reading a theme link", () => {
     expect(readThemeLinkParam("theme=paper").themeId).toBe("paper");
   });
 
+  it("reads the Swiss theme ids", () => {
+    expect(readThemeLinkParam("?theme=swiss-light").themeId).toBe("swiss-light");
+    expect(readThemeLinkParam("?theme=swiss-dark").themeId).toBe("swiss-dark");
+  });
+
   it("accepts legacy theme spellings like saved themes do", () => {
     expect(readThemeLinkParam("?theme=tavern").themeId).toBe("cozy-wood");
     expect(readThemeLinkParam("?theme=cozywood").themeId).toBe("cozy-wood");

@@ -839,3 +839,73 @@ body {
   border: 1px solid rgba(0, 217, 255, 0.45);
   border-radius: 4px;
 }
+
+/* ---------- Swiss brutalist: Dicey ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-blob {
+  display: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-key {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customise-button {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  box-shadow: 3px 3px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-go-badge {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--app-accent);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-timer-bar,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-timer-bar-fill {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-close,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-die,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-add,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-clear,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-done {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-add,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-clear,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-done {
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-add:disabled,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser-clear:disabled {
+  box-shadow: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-customiser {
+  border: 3px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--app-accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-operation,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-history-entry,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .dicey-answer-slot {
+  border-radius: 0;
+}
+

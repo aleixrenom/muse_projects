@@ -676,3 +676,86 @@ body {
 :root[data-workshop-theme="starship"] .cycle-stepper {
   border-radius: 4px;
 }
+
+/* ---------- Swiss brutalist: Cycle ---------- */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-blob {
+  display: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-card {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-legend-pill,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-button,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper button {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-button-primary {
+  box-shadow: 3px 3px 0 var(--app-ink);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper-label,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-legend-pill,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-centre-season {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+
+/* Steppers as segmented bars, matching Divvy: flat segments divided
+   by rules inside one square outline, no grey pill behind them. */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper {
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: var(--panel-solid);
+  border: 2px solid var(--app-ink);
+  box-shadow: 3px 3px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper button {
+  width: 42px;
+  height: auto;
+  min-height: 42px;
+  background: transparent;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper button:hover:not(:disabled) {
+  background: var(--app-accent-soft);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-stepper-value {
+  min-width: 80px;
+  padding: 4px 8px;
+  border-left: 2px solid var(--app-ink);
+  border-right: 2px solid var(--app-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-button-quiet {
+  border: 2px solid var(--app-ink);
+  box-shadow: 3px 3px 0 var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-legend-pill {
+  border: 2px solid var(--app-ink);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-date-row input[type="date"],
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-watch-out,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .cycle-reset-confirm {
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+}

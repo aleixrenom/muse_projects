@@ -28,8 +28,8 @@ import "../components/shared.css";
  *   - persistence, so the chosen theme follows the user across pages;
  *   - the theme drawer, opened through {@link ThemeContextValue.openThemeDrawer}.
  *
- * Until the user picks a theme, the site follows the system setting:
- * Midnight for dark, Daybreak for light.
+ * Until the user picks a theme, the site follows the system setting
+ * within the default Studio family: Dark for dark, Light for light.
  */
 
 /** localStorage key holding the chosen theme id (workshop-wide). */
@@ -69,8 +69,8 @@ export function useTheme(): ThemeContextValue {
 /** The theme matching the operating system's light/dark setting. */
 function systemThemeId(): ThemeId {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "midnight"
-    : "daybreak";
+    ? "studio-dark"
+    : "studio-light";
 }
 
 /**
