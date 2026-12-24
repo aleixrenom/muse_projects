@@ -648,15 +648,35 @@ button {
   box-shadow: inset 0 -3px 0 var(--ink);
 }
 
+/* Header: square buttons sit flush in the bar — no offset shadow to
+   collide with the thick bottom rule or the screen edge — with a
+   wider, even gap so the title clears the back button. Family-level
+   component spacing only; other themes keep the base 6px/4px. */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-app-bar-inner {
+  padding: 8px 14px;
+  gap: 12px;
+}
+
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-app-name {
   font-weight: 800;
   letter-spacing: 0.08em;
+  line-height: 1;
+  padding-left: 0;
   text-transform: uppercase;
 }
 
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-icon-button {
   border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--accent);
+  background: var(--panel-solid, var(--field));
+  box-shadow: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-bar-button:hover {
+  background: var(--accent-soft);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) :focus-visible {
+  border-radius: 0;
 }
 
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .ws-theme-backdrop {

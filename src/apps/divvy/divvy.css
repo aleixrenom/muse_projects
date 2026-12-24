@@ -538,7 +538,6 @@ main {
   text-transform: uppercase;
 }
 
-:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .step-btn,
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .shuffle-btn,
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .add-btn,
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .reset-btn,
@@ -554,3 +553,58 @@ main {
   box-shadow: 8px 8px 0 var(--app-accent);
 }
 
+
+/* Teams stepper as one segmented bar: flat - / count / + segments
+   divided by rules inside a single square outline, instead of grey
+   boxes floating in a rounded pill. Same overall height as the
+   shuffle button beside it. */
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .stepper {
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: var(--panel-solid);
+  border: 2px solid var(--app-ink);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--app-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .step-btn {
+  width: 48px;
+  height: auto;
+  min-height: 52px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .step-btn:hover:not(:disabled) {
+  background: var(--app-accent-soft);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .step-count {
+  min-width: 80px;
+  padding: 4px 8px;
+  border-left: 2px solid var(--app-ink);
+  border-right: 2px solid var(--app-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .shuffle-btn:disabled {
+  box-shadow: none;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .team-dot,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .team-name,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .team-count {
+  border-radius: 0;
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .team-count {
+  background: transparent;
+  border: 1.5px solid var(--app-ink);
+}

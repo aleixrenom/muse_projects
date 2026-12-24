@@ -776,3 +776,20 @@ h1 .grad {
   filter: none;
 }
 
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .theme-btn {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--drawer-background);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .theme-btn:hover {
+  transform: none;
+  box-shadow: 5px 5px 0 var(--accent);
+}
+
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .empty {
+  border: 2px dashed var(--ink);
+  border-radius: 0;
+}
