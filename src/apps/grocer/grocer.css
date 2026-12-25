@@ -2606,3 +2606,155 @@ select.grocer-input {
   background: var(--app-accent);
 }
 
+
+/* ---------- Cyber neon arcade: Grocer ----------
+ * Cut corners and glow across every Grocer component; drawers and
+ * modals stay fully opaque cabinet glass. */
+:root[data-workshop-theme="cyber"] body {
+  background: var(--cyber-page);
+  background-size: var(--cyber-page-size);
+}
+:root[data-workshop-theme="cyber"] [class*="grocer-"] {
+  border-radius: 2px;
+}
+:root[data-workshop-theme="cyber"] .grocer-card,
+:root[data-workshop-theme="cyber"] .grocer-split-card {
+  background-color: rgba(8, 20, 34, 0.92);
+  background-image: var(--cyber-scanlines),
+    linear-gradient(180deg, rgba(255, 45, 149, 0.07), transparent 45%);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.08),
+    0 0 18px -6px rgba(0, 229, 255, 0.45);
+}
+:root[data-workshop-theme="cyber"] .grocer-card h2,
+:root[data-workshop-theme="cyber"] .grocer-options-head h2,
+:root[data-workshop-theme="cyber"] .grocer-chat-header h2,
+:root[data-workshop-theme="cyber"] .grocer-confirm-modal h2 {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #eafcff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
+}
+:root[data-workshop-theme="cyber"] .grocer-button {
+  background: linear-gradient(120deg, #ff2d95, #7c3aed 60%, #00b8d9);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow: 0 0 20px -6px rgba(255, 45, 149, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-workshop-theme="cyber"] .grocer-button-secondary {
+  background: rgba(0, 229, 255, 0.07);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  color: #aef6ff;
+  box-shadow: none;
+}
+:root[data-workshop-theme="cyber"] .grocer-button:disabled {
+  box-shadow: none;
+}
+:root[data-workshop-theme="cyber"] .grocer-input,
+:root[data-workshop-theme="cyber"] .grocer-select,
+:root[data-workshop-theme="cyber"] .grocer-chat-input,
+:root[data-workshop-theme="cyber"] .grocer-chat-context-input {
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  background: rgba(5, 7, 13, 0.85);
+  color: #eafcff;
+  color-scheme: dark;
+}
+:root[data-workshop-theme="cyber"] .grocer-input:focus-visible {
+  border-color: #ff2d95;
+  box-shadow: 0 0 0 3px rgba(255, 45, 149, 0.25),
+    0 0 14px -4px rgba(255, 45, 149, 0.7);
+}
+:root[data-workshop-theme="cyber"] .grocer-label,
+:root[data-workshop-theme="cyber"] .grocer-option-label,
+:root[data-workshop-theme="cyber"] .grocer-dashboard-month,
+:root[data-workshop-theme="cyber"] .grocer-chat-input-label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ff8ac2;
+}
+:root[data-workshop-theme="cyber"] .grocer-switch {
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  background: rgba(5, 7, 13, 0.85);
+}
+:root[data-workshop-theme="cyber"] .grocer-switch-thumb {
+  background: #8fd8e8;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+}
+:root[data-workshop-theme="cyber"] .grocer-switch-on {
+  background: linear-gradient(120deg, #ff2d95, #7c3aed);
+  border-color: rgba(255, 95, 176, 0.8);
+  box-shadow: 0 0 14px -4px rgba(255, 45, 149, 0.8);
+}
+:root[data-workshop-theme="cyber"] .grocer-switch-on .grocer-switch-thumb {
+  background: #ffffff;
+}
+:root[data-workshop-theme="cyber"] .grocer-breakdown-bar {
+  background: linear-gradient(90deg, #00e5ff, #ff2d95);
+  box-shadow: 0 0 10px rgba(255, 45, 149, 0.55);
+}
+:root[data-workshop-theme="cyber"] .grocer-month-bar {
+  background: rgba(0, 229, 255, 0.25);
+}
+:root[data-workshop-theme="cyber"] .grocer-month-bar-selected {
+  border-color: rgba(255, 45, 149, 0.65);
+  background: rgba(255, 45, 149, 0.10);
+}
+:root[data-workshop-theme="cyber"] .grocer-month-bar-selected .grocer-month-bar {
+  background: linear-gradient(180deg, #ffc93c, #ff2d95);
+  box-shadow: 0 0 14px -4px rgba(255, 45, 149, 0.8);
+}
+:root[data-workshop-theme="cyber"] .grocer-options-drawer {
+  background: var(--cyber-page);
+  background-size: var(--cyber-page-size);
+  border-left: 1px solid rgba(255, 45, 149, 0.55);
+}
+:root[data-workshop-theme="cyber"] .grocer-top-products-modal,
+:root[data-workshop-theme="cyber"] .grocer-confirm-modal,
+:root[data-workshop-theme="cyber"] .grocer-payer-names-modal,
+:root[data-workshop-theme="cyber"] .grocer-chat-context-modal,
+:root[data-workshop-theme="cyber"] .grocer-chat-panel {
+  background: #070b16;
+  background-image: var(--cyber-scanlines);
+  border: 1px solid rgba(255, 45, 149, 0.55);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: 0 0 28px -8px rgba(255, 45, 149, 0.65);
+}
+:root[data-workshop-theme="cyber"] .grocer-review-actions {
+  background-color: rgba(5, 7, 13, 0.97);
+  background-image: var(--cyber-scanlines);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+}
+:root[data-workshop-theme="cyber"] .grocer-saved-row,
+:root[data-workshop-theme="cyber"] .grocer-item,
+:root[data-workshop-theme="cyber"] .grocer-autocomplete-list {
+  background-color: rgba(8, 20, 34, 0.95);
+  border-color: rgba(0, 229, 255, 0.4);
+}
+:root[data-workshop-theme="cyber"] .grocer-autocomplete-active {
+  background: rgba(255, 45, 149, 0.18);
+}
+:root[data-workshop-theme="cyber"] .grocer-reading-receipt {
+  background: rgba(8, 20, 34, 0.95);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  box-shadow: 0 0 20px -6px rgba(0, 229, 255, 0.65);
+}
+:root[data-workshop-theme="cyber"] .grocer-chat-bubble {
+  background: linear-gradient(135deg, #ff2d95, #7c3aed);
+  border: 1px solid rgba(255, 95, 176, 0.8);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  box-shadow: 0 0 22px -6px rgba(255, 45, 149, 0.85);
+  color: #ffffff;
+}
+:root[data-workshop-theme="cyber"] .grocer-chat-send {
+  background: linear-gradient(120deg, #ff2d95, #7c3aed);
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-workshop-theme="cyber"] .grocer-warning {
+  border: 1px solid rgba(255, 201, 60, 0.55);
+  background: rgba(255, 201, 60, 0.08);
+}

@@ -909,3 +909,98 @@ body {
   border-radius: 0;
 }
 
+
+/* ---------- Cyber neon arcade: Dicey ---------- */
+:root[data-workshop-theme="cyber"] .dicey-page {
+  --dicey-good: #39ff88;
+  --dicey-bad: #ff3b3b;
+}
+:root[data-workshop-theme="cyber"] body {
+  background: var(--cyber-page);
+  background-size: var(--cyber-page-size);
+}
+:root[data-workshop-theme="cyber"] .dicey-blob {
+  display: none;
+}
+:root[data-workshop-theme="cyber"] .dicey-equation {
+  font-family: var(--font-display);
+  color: #eafcff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.85),
+    0 0 28px rgba(255, 45, 149, 0.45);
+}
+:root[data-workshop-theme="cyber"] .dicey-history-entry.correct {
+  color: #39ff88;
+  text-shadow: 0 0 10px rgba(57, 255, 136, 0.7);
+}
+:root[data-workshop-theme="cyber"] .dicey-history-entry.wrong {
+  color: #ff6b6b;
+  text-shadow: 0 0 10px rgba(255, 59, 59, 0.7);
+}
+:root[data-workshop-theme="cyber"] .dicey-timer-bar {
+  background: rgba(0, 229, 255, 0.18);
+  border-radius: 0;
+}
+:root[data-workshop-theme="cyber"] .dicey-timer-bar-fill {
+  background: linear-gradient(90deg, #00e5ff, #ff2d95, #ffc93c);
+  border-radius: 0;
+  box-shadow: 0 0 10px rgba(255, 45, 149, 0.7);
+}
+:root[data-workshop-theme="cyber"] .dicey-go-badge {
+  background: linear-gradient(120deg, #ff2d95, #ffc93c);
+  color: #1a0212;
+  border-radius: 2px;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  box-shadow: 0 0 18px -4px rgba(255, 201, 60, 0.8);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+:root[data-workshop-theme="cyber"] .dicey-key {
+  background-color: rgba(8, 20, 34, 0.88);
+  background-image: var(--cyber-scanlines);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  border-radius: 2px;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow: inset 0 0 16px rgba(0, 229, 255, 0.14),
+    0 0 14px -4px rgba(0, 229, 255, 0.55);
+  color: #eafcff;
+  font-family: var(--font-display);
+}
+:root[data-workshop-theme="cyber"] .dicey-key:active {
+  border-color: #ff2d95;
+  box-shadow: inset 0 0 18px rgba(255, 45, 149, 0.3),
+    0 0 16px -4px rgba(255, 45, 149, 0.75);
+}
+:root[data-workshop-theme="cyber"] .dicey-key.send {
+  background: linear-gradient(135deg, #ff2d95, #7c3aed);
+  border-color: rgba(255, 95, 176, 0.8);
+  box-shadow: 0 0 24px -4px rgba(255, 45, 149, 0.85);
+  color: #ffffff;
+}
+:root[data-workshop-theme="cyber"] .dicey-customise-button {
+  border-radius: 2px;
+  border: 1px solid rgba(255, 201, 60, 0.6);
+  background: rgba(8, 20, 34, 0.92);
+  color: #ffc93c;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+:root[data-workshop-theme="cyber"] .dicey-customiser {
+  background-color: #070b16;
+  background-image: var(--cyber-scanlines);
+  border: 1px solid rgba(255, 45, 149, 0.55);
+  border-radius: 2px;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: 0 0 28px -8px rgba(255, 45, 149, 0.7);
+}
+:root[data-workshop-theme="cyber"] .dicey-customiser-close,
+:root[data-workshop-theme="cyber"] .dicey-customiser-die,
+:root[data-workshop-theme="cyber"] .dicey-customiser-add,
+:root[data-workshop-theme="cyber"] .dicey-customiser-clear,
+:root[data-workshop-theme="cyber"] .dicey-customiser-done {
+  border-radius: 2px;
+}
+:root[data-workshop-theme="cyber"] .dicey-customiser-done {
+  background: linear-gradient(120deg, #ff2d95, #7c3aed);
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

@@ -759,3 +759,87 @@ body {
   border: 2px solid var(--app-ink);
   border-radius: 0;
 }
+
+/* ---------- Cyber neon arcade: Cycle ---------- */
+:root[data-workshop-theme="cyber"] .cycle-page {
+  --cycle-winter: #00e5ff;
+  --cycle-spring: #39ff88;
+  --cycle-summer: #ffc93c;
+  --cycle-autumn: #ff5fb0;
+  --cycle-estrogen: #ff2d95;
+  --cycle-progesterone: #00e5ff;
+}
+:root[data-workshop-theme="cyber"] body {
+  background: var(--cyber-page);
+  background-size: var(--cyber-page-size);
+}
+:root[data-workshop-theme="cyber"] .cycle-blob {
+  display: none;
+}
+:root[data-workshop-theme="cyber"] .cycle-card {
+  background-color: rgba(8, 20, 34, 0.88);
+  background-image: var(--cyber-scanlines),
+    linear-gradient(180deg, rgba(255, 45, 149, 0.08), transparent 45%);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 2px;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.10),
+    0 0 18px -6px rgba(0, 229, 255, 0.5);
+}
+:root[data-workshop-theme="cyber"] .cycle-centre-season {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px currentColor;
+}
+:root[data-workshop-theme="cyber"] .cycle-legend-pill,
+:root[data-workshop-theme="cyber"] .cycle-button,
+:root[data-workshop-theme="cyber"] .cycle-stepper {
+  border-radius: 2px;
+}
+:root[data-workshop-theme="cyber"] .cycle-legend-pill {
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background-color: rgba(8, 20, 34, 0.88);
+  background-image: var(--cyber-scanlines);
+}
+:root[data-workshop-theme="cyber"] .cycle-legend-pill.is-active {
+  border-color: #ff2d95;
+  box-shadow: inset 0 0 14px rgba(255, 45, 149, 0.25),
+    0 0 14px -4px rgba(255, 45, 149, 0.7);
+}
+:root[data-workshop-theme="cyber"] .cycle-button-primary {
+  background: linear-gradient(120deg, #ff2d95, #7c3aed 60%, #00b8d9);
+  color: #ffffff;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow: 0 0 20px -6px rgba(255, 45, 149, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-workshop-theme="cyber"] .cycle-button-quiet {
+  color: #ff8ac2;
+}
+:root[data-workshop-theme="cyber"] .cycle-stepper {
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  background-color: rgba(8, 20, 34, 0.88);
+  background-image: var(--cyber-scanlines);
+}
+:root[data-workshop-theme="cyber"] .cycle-stepper button {
+  color: #00e5ff;
+}
+:root[data-workshop-theme="cyber"] .cycle-date-row input[type="date"] {
+  border-radius: 2px;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  background-color: rgba(8, 20, 34, 0.92);
+  color: #eafcff;
+  color-scheme: dark;
+}
+:root[data-workshop-theme="cyber"] .cycle-watch-out {
+  border-radius: 2px;
+  border: 1px solid rgba(255, 201, 60, 0.55);
+  background: rgba(255, 201, 60, 0.08);
+}
+:root[data-workshop-theme="cyber"] .cycle-reset-confirm {
+  border-radius: 2px;
+  border: 1px solid rgba(255, 59, 59, 0.55);
+  background: rgba(255, 59, 59, 0.08);
+}

@@ -26,6 +26,7 @@ export type ThemeId =
   | "blossom"
   | "paper"
   | "starship"
+  | "cyber"
   | "cozy-wood";
 
 /** Theme families, in the order their subheaders appear in the drawer. */
@@ -137,6 +138,20 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
     sphereStyle: {
       boxShadow:
         "inset 0 0 0 2px rgba(255,255,255,0.35), 0 0 12px rgba(0,212,255,0.55)",
+    },
+  },
+  {
+    id: "cyber",
+    name: "Cyber",
+    family: "character",
+    colorScheme: "dark",
+    sphereBackground:
+      "linear-gradient(135deg, #ff2d95 0%, #7c3aed 45%, #00e5ff 80%, #ffc93c 115%)",
+    sphereStyle: {
+      border: "1px solid #00e5ff",
+      borderRadius: 2,
+      boxShadow:
+        "0 0 10px rgba(255,45,149,0.75), 0 0 16px rgba(0,229,255,0.45)",
     },
   },
   {
