@@ -26,7 +26,7 @@ export type ThemeId =
   | "blossom"
   | "paper"
   | "starship"
-  | "cyber"
+  | "arcade"
   | "cozy-wood";
 
 /** Theme families, in the order their subheaders appear in the drawer. */
@@ -141,8 +141,8 @@ export const WORKSHOP_THEMES: WorkshopTheme[] = [
     },
   },
   {
-    id: "cyber",
-    name: "Cyber",
+    id: "arcade",
+    name: "Arcade",
     family: "character",
     colorScheme: "dark",
     sphereBackground:

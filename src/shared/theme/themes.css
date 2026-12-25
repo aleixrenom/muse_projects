@@ -179,14 +179,14 @@
   --holo-page-size: auto, auto, auto, auto, auto, auto, 44px 44px, 44px 44px, auto, auto;
 }
 
-/* ---------- Cyber: neon arcade ----------
+/* ---------- Arcade: neon cabinet ----------
  * Starship's louder sibling, after the neon-arcade roll line:
  * near-black cabinet glass (#05070d), cyan totals (#00e5ff), magenta
  * actions (#ff2d95), acid-yellow sparks (#ffc93c), Orbitron display
  * type, scanlines and cut corners. Component styling lives at the
  * foot of each CSS file, scoped to this theme id. Paint-only
  * decoration: gradients and clip-path, no blur, no fixed background. */
-:root[data-workshop-theme="cyber"] {
+:root[data-workshop-theme="arcade"] {
   color-scheme: dark;
   --radius: 2px; --panel-radius: 2px; --blur: 0px;
   --font-body: "Rajdhani", "Outfit", system-ui, sans-serif;
@@ -219,16 +219,16 @@
   --shadow-sm: 0 0 12px -2px rgba(0, 229, 255, 0.5);
   /* Cabinet glass: scanlines, faint grid, magenta glow up top and a
      cyan floor glow. All gradients, no fixed attachment, no blur. */
-  --cyber-scanlines: repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.05) 0 1px, transparent 1px 3px);
-  --cyber-page:
-    var(--cyber-scanlines),
+  --arcade-scanlines: repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.05) 0 1px, transparent 1px 3px);
+  --arcade-page:
+    var(--arcade-scanlines),
     linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 45, 149, 0.04) 1px, transparent 1px),
     radial-gradient(ellipse 90% 55% at 50% -8%, rgba(255, 45, 149, 0.22), transparent 62%),
     radial-gradient(ellipse 80% 45% at 50% 108%, rgba(0, 229, 255, 0.16), transparent 62%),
     radial-gradient(ellipse 45% 30% at 88% 18%, rgba(255, 201, 60, 0.07), transparent 70%),
     linear-gradient(165deg, #05070d 0%, #0a0618 55%, #160726 100%);
-  --cyber-page-size: auto, 44px 44px, 44px 44px, auto, auto, auto, auto;
+  --arcade-page-size: auto, 44px 44px, 44px 44px, auto, auto, auto, auto;
 }
 
 /* ---------- Wood: medieval tavern ----------

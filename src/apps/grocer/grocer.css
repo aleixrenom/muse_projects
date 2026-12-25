@@ -2607,154 +2607,154 @@ select.grocer-input {
 }
 
 
-/* ---------- Cyber neon arcade: Grocer ----------
+/* ---------- Arcade neon cabinet: Grocer ----------
  * Cut corners and glow across every Grocer component; drawers and
  * modals stay fully opaque cabinet glass. */
-:root[data-workshop-theme="cyber"] body {
-  background: var(--cyber-page);
-  background-size: var(--cyber-page-size);
+:root[data-workshop-theme="arcade"] body {
+  background: var(--arcade-page);
+  background-size: var(--arcade-page-size);
 }
-:root[data-workshop-theme="cyber"] [class*="grocer-"] {
+:root[data-workshop-theme="arcade"] [class*="grocer-"] {
   border-radius: 2px;
 }
-:root[data-workshop-theme="cyber"] .grocer-card,
-:root[data-workshop-theme="cyber"] .grocer-split-card {
+:root[data-workshop-theme="arcade"] .grocer-card,
+:root[data-workshop-theme="arcade"] .grocer-split-card {
   background-color: rgba(8, 20, 34, 0.92);
-  background-image: var(--cyber-scanlines),
+  background-image: var(--arcade-scanlines),
     linear-gradient(180deg, rgba(255, 45, 149, 0.07), transparent 45%);
   border: 1px solid rgba(0, 229, 255, 0.45);
   clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
   box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.08),
     0 0 18px -6px rgba(0, 229, 255, 0.45);
 }
-:root[data-workshop-theme="cyber"] .grocer-card h2,
-:root[data-workshop-theme="cyber"] .grocer-options-head h2,
-:root[data-workshop-theme="cyber"] .grocer-chat-header h2,
-:root[data-workshop-theme="cyber"] .grocer-confirm-modal h2 {
+:root[data-workshop-theme="arcade"] .grocer-card h2,
+:root[data-workshop-theme="arcade"] .grocer-options-head h2,
+:root[data-workshop-theme="arcade"] .grocer-chat-header h2,
+:root[data-workshop-theme="arcade"] .grocer-confirm-modal h2 {
   font-family: var(--font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #eafcff;
   text-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
 }
-:root[data-workshop-theme="cyber"] .grocer-button {
+:root[data-workshop-theme="arcade"] .grocer-button {
   background: linear-gradient(120deg, #ff2d95, #7c3aed 60%, #00b8d9);
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
   box-shadow: 0 0 20px -6px rgba(255, 45, 149, 0.8);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-:root[data-workshop-theme="cyber"] .grocer-button-secondary {
+:root[data-workshop-theme="arcade"] .grocer-button-secondary {
   background: rgba(0, 229, 255, 0.07);
   border: 1px solid rgba(0, 229, 255, 0.5);
   color: #aef6ff;
   box-shadow: none;
 }
-:root[data-workshop-theme="cyber"] .grocer-button:disabled {
+:root[data-workshop-theme="arcade"] .grocer-button:disabled {
   box-shadow: none;
 }
-:root[data-workshop-theme="cyber"] .grocer-input,
-:root[data-workshop-theme="cyber"] .grocer-select,
-:root[data-workshop-theme="cyber"] .grocer-chat-input,
-:root[data-workshop-theme="cyber"] .grocer-chat-context-input {
+:root[data-workshop-theme="arcade"] .grocer-input,
+:root[data-workshop-theme="arcade"] .grocer-select,
+:root[data-workshop-theme="arcade"] .grocer-chat-input,
+:root[data-workshop-theme="arcade"] .grocer-chat-context-input {
   border: 1px solid rgba(0, 229, 255, 0.4);
   background: rgba(5, 7, 13, 0.85);
   color: #eafcff;
   color-scheme: dark;
 }
-:root[data-workshop-theme="cyber"] .grocer-input:focus-visible {
+:root[data-workshop-theme="arcade"] .grocer-input:focus-visible {
   border-color: #ff2d95;
   box-shadow: 0 0 0 3px rgba(255, 45, 149, 0.25),
     0 0 14px -4px rgba(255, 45, 149, 0.7);
 }
-:root[data-workshop-theme="cyber"] .grocer-label,
-:root[data-workshop-theme="cyber"] .grocer-option-label,
-:root[data-workshop-theme="cyber"] .grocer-dashboard-month,
-:root[data-workshop-theme="cyber"] .grocer-chat-input-label {
+:root[data-workshop-theme="arcade"] .grocer-label,
+:root[data-workshop-theme="arcade"] .grocer-option-label,
+:root[data-workshop-theme="arcade"] .grocer-dashboard-month,
+:root[data-workshop-theme="arcade"] .grocer-chat-input-label {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #ff8ac2;
 }
-:root[data-workshop-theme="cyber"] .grocer-switch {
+:root[data-workshop-theme="arcade"] .grocer-switch {
   border: 1px solid rgba(0, 229, 255, 0.5);
   background: rgba(5, 7, 13, 0.85);
 }
-:root[data-workshop-theme="cyber"] .grocer-switch-thumb {
+:root[data-workshop-theme="arcade"] .grocer-switch-thumb {
   background: #8fd8e8;
   box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
 }
-:root[data-workshop-theme="cyber"] .grocer-switch-on {
+:root[data-workshop-theme="arcade"] .grocer-switch-on {
   background: linear-gradient(120deg, #ff2d95, #7c3aed);
   border-color: rgba(255, 95, 176, 0.8);
   box-shadow: 0 0 14px -4px rgba(255, 45, 149, 0.8);
 }
-:root[data-workshop-theme="cyber"] .grocer-switch-on .grocer-switch-thumb {
+:root[data-workshop-theme="arcade"] .grocer-switch-on .grocer-switch-thumb {
   background: #ffffff;
 }
-:root[data-workshop-theme="cyber"] .grocer-breakdown-bar {
+:root[data-workshop-theme="arcade"] .grocer-breakdown-bar {
   background: linear-gradient(90deg, #00e5ff, #ff2d95);
   box-shadow: 0 0 10px rgba(255, 45, 149, 0.55);
 }
-:root[data-workshop-theme="cyber"] .grocer-month-bar {
+:root[data-workshop-theme="arcade"] .grocer-month-bar {
   background: rgba(0, 229, 255, 0.25);
 }
-:root[data-workshop-theme="cyber"] .grocer-month-bar-selected {
+:root[data-workshop-theme="arcade"] .grocer-month-bar-selected {
   border-color: rgba(255, 45, 149, 0.65);
   background: rgba(255, 45, 149, 0.10);
 }
-:root[data-workshop-theme="cyber"] .grocer-month-bar-selected .grocer-month-bar {
+:root[data-workshop-theme="arcade"] .grocer-month-bar-selected .grocer-month-bar {
   background: linear-gradient(180deg, #ffc93c, #ff2d95);
   box-shadow: 0 0 14px -4px rgba(255, 45, 149, 0.8);
 }
-:root[data-workshop-theme="cyber"] .grocer-options-drawer {
-  background: var(--cyber-page);
-  background-size: var(--cyber-page-size);
+:root[data-workshop-theme="arcade"] .grocer-options-drawer {
+  background: var(--arcade-page);
+  background-size: var(--arcade-page-size);
   border-left: 1px solid rgba(255, 45, 149, 0.55);
 }
-:root[data-workshop-theme="cyber"] .grocer-top-products-modal,
-:root[data-workshop-theme="cyber"] .grocer-confirm-modal,
-:root[data-workshop-theme="cyber"] .grocer-payer-names-modal,
-:root[data-workshop-theme="cyber"] .grocer-chat-context-modal,
-:root[data-workshop-theme="cyber"] .grocer-chat-panel {
+:root[data-workshop-theme="arcade"] .grocer-top-products-modal,
+:root[data-workshop-theme="arcade"] .grocer-confirm-modal,
+:root[data-workshop-theme="arcade"] .grocer-payer-names-modal,
+:root[data-workshop-theme="arcade"] .grocer-chat-context-modal,
+:root[data-workshop-theme="arcade"] .grocer-chat-panel {
   background: #070b16;
-  background-image: var(--cyber-scanlines);
+  background-image: var(--arcade-scanlines);
   border: 1px solid rgba(255, 45, 149, 0.55);
   clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
   box-shadow: 0 0 28px -8px rgba(255, 45, 149, 0.65);
 }
-:root[data-workshop-theme="cyber"] .grocer-review-actions {
+:root[data-workshop-theme="arcade"] .grocer-review-actions {
   background-color: rgba(5, 7, 13, 0.97);
-  background-image: var(--cyber-scanlines);
+  background-image: var(--arcade-scanlines);
   border: 1px solid rgba(0, 229, 255, 0.45);
 }
-:root[data-workshop-theme="cyber"] .grocer-saved-row,
-:root[data-workshop-theme="cyber"] .grocer-item,
-:root[data-workshop-theme="cyber"] .grocer-autocomplete-list {
+:root[data-workshop-theme="arcade"] .grocer-saved-row,
+:root[data-workshop-theme="arcade"] .grocer-item,
+:root[data-workshop-theme="arcade"] .grocer-autocomplete-list {
   background-color: rgba(8, 20, 34, 0.95);
   border-color: rgba(0, 229, 255, 0.4);
 }
-:root[data-workshop-theme="cyber"] .grocer-autocomplete-active {
+:root[data-workshop-theme="arcade"] .grocer-autocomplete-active {
   background: rgba(255, 45, 149, 0.18);
 }
-:root[data-workshop-theme="cyber"] .grocer-reading-receipt {
+:root[data-workshop-theme="arcade"] .grocer-reading-receipt {
   background: rgba(8, 20, 34, 0.95);
   border: 1px solid rgba(0, 229, 255, 0.5);
   box-shadow: 0 0 20px -6px rgba(0, 229, 255, 0.65);
 }
-:root[data-workshop-theme="cyber"] .grocer-chat-bubble {
+:root[data-workshop-theme="arcade"] .grocer-chat-bubble {
   background: linear-gradient(135deg, #ff2d95, #7c3aed);
   border: 1px solid rgba(255, 95, 176, 0.8);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
   box-shadow: 0 0 22px -6px rgba(255, 45, 149, 0.85);
   color: #ffffff;
 }
-:root[data-workshop-theme="cyber"] .grocer-chat-send {
+:root[data-workshop-theme="arcade"] .grocer-chat-send {
   background: linear-gradient(120deg, #ff2d95, #7c3aed);
   color: #ffffff;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-:root[data-workshop-theme="cyber"] .grocer-warning {
+:root[data-workshop-theme="arcade"] .grocer-warning {
   border: 1px solid rgba(255, 201, 60, 0.55);
   background: rgba(255, 201, 60, 0.08);
 }

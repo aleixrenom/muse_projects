@@ -14,8 +14,8 @@ describe("reading a theme link", () => {
     expect(readThemeLinkParam("theme=paper").themeId).toBe("paper");
   });
 
-  it("reads the Cyber theme id", () => {
-    expect(readThemeLinkParam("?theme=cyber").themeId).toBe("cyber");
+  it("reads the Arcade theme id", () => {
+    expect(readThemeLinkParam("?theme=arcade").themeId).toBe("arcade");
   });
 
   it("reads the Swiss theme ids", () => {

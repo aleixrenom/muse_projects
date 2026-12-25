@@ -34,7 +34,7 @@ Live at https://museprojects.vercel.app/
   - `theme/` — the Workshop themes in four families: Studio (Light,
     Dark — the very default design language), Swiss (Light, Dark),
     Glass (Daybreak, Midnight, Blossom), and Character (Paper,
-    Starship, Cyber, Wood).
+    Starship, Arcade, Wood).
     A family is a design language; themes inside it are palettes.
     `ThemeProvider`/`useTheme` and the theme tokens live in
     `themes.css`. The chosen theme persists
