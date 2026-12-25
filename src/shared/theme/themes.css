@@ -179,6 +179,58 @@
   --holo-page-size: auto, auto, auto, auto, auto, auto, 44px 44px, 44px 44px, auto, auto;
 }
 
+/* ---------- Arcade: neon cabinet ----------
+ * Starship's louder sibling, after the neon-arcade roll line:
+ * near-black cabinet glass (#05070d), cyan totals (#00e5ff), magenta
+ * actions (#ff2d95), acid-yellow sparks (#ffc93c), Orbitron display
+ * type, scanlines and cut corners. Component styling lives at the
+ * foot of each CSS file, scoped to this theme id. Paint-only
+ * decoration: gradients and clip-path, no blur, no fixed background. */
+:root[data-workshop-theme="arcade"] {
+  color-scheme: dark;
+  --radius: 2px; --panel-radius: 2px; --blur: 0px;
+  --font-body: "Rajdhani", "Outfit", system-ui, sans-serif;
+  --font-display: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  --font-app: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --danger: #ff3b3b; --danger-ink: #ffffff;
+  --ink: #eafcff; --ink-soft: #8fd8e8;
+  --glass: rgba(8, 20, 34, 0.88); --glass-strong: rgba(7, 11, 22, 0.97);
+  --drawer-background: #070b16;
+  --stroke: rgba(0, 229, 255, 0.45); --stroke-soft: rgba(0, 229, 255, 0.16);
+  --field: rgba(0, 229, 255, 0.07);
+  --accent: #ff2d95; --accent-2: #00e5ff;
+  --accent-soft: rgba(255, 45, 149, 0.16);
+  --blob-a: #ff2d95; --blob-b: #00e5ff; --blob-c: #ffc93c;
+  --blob-opacity: 0.5;
+  --shadow: 0 0 0 1px rgba(255, 45, 149, 0.10),
+    0 18px 42px -14px rgba(255, 45, 149, 0.38);
+  --shadow-lift: 0 0 0 1px rgba(0, 229, 255, 0.18),
+    0 24px 52px -14px rgba(0, 229, 255, 0.45);
+  --overlay-backdrop: rgba(2, 0, 10, 0.72);
+  --bg-1: #05070d; --bg-2: #0a0618; --bg-3: #160726;
+
+  --bg: #05070d; --app-ink: #eafcff; --app-ink-soft: #8fd8e8;
+  --panel: rgba(8, 20, 34, 0.88); --panel-solid: #0a1424;
+  --panel-border: rgba(0, 229, 255, 0.4); --well: rgba(0, 229, 255, 0.07);
+  --app-accent: #ff2d95; --accent-ink: #ffffff;
+  --app-accent-soft: rgba(255, 45, 149, 0.16);
+  --app-blob-a: #ff2d95; --app-blob-b: #00e5ff; --app-blob-c: #ffc93c;
+  --app-shadow: 0 0 20px -4px rgba(255, 45, 149, 0.45);
+  --shadow-sm: 0 0 12px -2px rgba(0, 229, 255, 0.5);
+  /* Cabinet glass: scanlines, faint grid, magenta glow up top and a
+     cyan floor glow. All gradients, no fixed attachment, no blur. */
+  --arcade-scanlines: repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.05) 0 1px, transparent 1px 3px);
+  --arcade-page:
+    var(--arcade-scanlines),
+    linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 45, 149, 0.04) 1px, transparent 1px),
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(255, 45, 149, 0.22), transparent 62%),
+    radial-gradient(ellipse 80% 45% at 50% 108%, rgba(0, 229, 255, 0.16), transparent 62%),
+    radial-gradient(ellipse 45% 30% at 88% 18%, rgba(255, 201, 60, 0.07), transparent 70%),
+    linear-gradient(165deg, #05070d 0%, #0a0618 55%, #160726 100%);
+  --arcade-page-size: auto, 44px 44px, 44px 44px, auto, auto, auto, auto;
+}
+
 /* ---------- Wood: medieval tavern ----------
  * --wood-page is the full plank background (stretched-noise grain,
  * plank seams, hearth glow) shared by every page's body, like

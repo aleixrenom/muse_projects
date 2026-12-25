@@ -15,9 +15,9 @@
       // remains the source of truth once React loads.
       (function () {
         try {
-          var known = ["studio-light","studio-dark","swiss-light","swiss-dark","daybreak","midnight","blossom","paper","starship","cozy-wood"];
+          var known = ["studio-light","studio-dark","swiss-light","swiss-dark","daybreak","midnight","blossom","paper","starship","arcade","cozy-wood"];
           var legacy = { tavern: "cozy-wood", cozywood: "cozy-wood" };
-          var dark = { "studio-dark": 1, "swiss-dark": 1, midnight: 1, starship: 1, "cozy-wood": 1 };
+          var dark = { "studio-dark": 1, "swiss-dark": 1, midnight: 1, starship: 1, arcade: 1, "cozy-wood": 1 };
           var pick = function (value) {
             value = legacy[value] || value;
             return known.indexOf(value) >= 0 ? value : null;
