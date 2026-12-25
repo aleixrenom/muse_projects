@@ -11,9 +11,6 @@ export interface RollLineProps {
   resultSide: "right" | "left";
   onRoll: () => void;
   onEdit: () => void;
-  onMove: (direction: -1 | 1) => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
 }
 
 /**
@@ -21,6 +18,10 @@ export interface RollLineProps {
  * and the result box (right by default). Overlong names ellipsis and
  * reveal in full on hover or tap — tapping the name never rolls.
  * Crit/fumble are colouring only; the number stays centred.
+ *
+ * Edit mode keeps the exact same geometry: the Roll cap becomes an
+ * Edit cap, the result cap becomes a chevron, and tapping anywhere on
+ * the line opens the editor, where move/duplicate/delete live.
  */
 export function RollLine({
   roll,
@@ -29,13 +30,10 @@ export function RollLine({
   resultSide,
   onRoll,
   onEdit,
-  onMove,
-  onDuplicate,
-  onDelete,
 }: RollLineProps) {
   const [nameRevealed, setNameRevealed] = useState(false);
 
-  const actionButton = editMode ? (
+  const actionCap = editMode ? (
     <button
       type="button"
       className="dr-line-action dr-line-action-edit"
@@ -58,7 +56,16 @@ export function RollLine({
     </button>
   );
 
-  const resultBox = (
+  const resultCap = editMode ? (
+    <button
+      type="button"
+      className="dr-result dr-result-edit"
+      onClick={onEdit}
+      aria-label={`Edit ${roll.name}`}
+    >
+      <span aria-hidden="true">›</span>
+    </button>
+  ) : (
     <div
       className={`dr-result dr-result-${outcome?.tone ?? "empty"}`}
       aria-label={outcome ? `Result ${outcome.display}, ${outcome.verdict}` : "Not rolled yet"}
@@ -69,35 +76,36 @@ export function RollLine({
 
   return (
     <div className="dr-line">
-      {resultSide === "left" ? resultBox : actionButton}
-      <div className="dr-line-middle">
+      {resultSide === "left" ? resultCap : actionCap}
+      <div
+        className="dr-line-middle"
+        onClick={editMode ? onEdit : undefined}
+      >
         <button
           type="button"
           className="dr-line-name"
           title={roll.name}
-          aria-expanded={nameRevealed}
-          onClick={() => setNameRevealed((shown) => !shown)}
+          aria-expanded={editMode ? undefined : nameRevealed}
+          onClick={(event) => {
+            if (editMode) return; // The middle's click opens the editor.
+            event.stopPropagation();
+            setNameRevealed((shown) => !shown);
+          }}
           onBlur={() => setNameRevealed(false)}
         >
           {roll.name}
         </button>
-        {nameRevealed && <div className="dr-name-popover">{roll.name}</div>}
-        {editMode ? (
-          <div className="dr-line-edit-controls">
-            <span className="dr-line-formula">{formulaFor(roll)}</span>
-            <button type="button" onClick={() => onMove(-1)} aria-label={`Move ${roll.name} up`}>↑</button>
-            <button type="button" onClick={() => onMove(1)} aria-label={`Move ${roll.name} down`}>↓</button>
-            <button type="button" onClick={onDuplicate} aria-label={`Duplicate ${roll.name}`}>⧉</button>
-            <button type="button" onClick={onDelete} aria-label={`Delete ${roll.name}`}>✕</button>
-          </div>
-        ) : (
-          <div className="dr-line-detail">
-            <span className="dr-line-formula">{formulaFor(roll)}</span>
-            {outcome && <span className="dr-line-breakdown">{outcome.breakdown}</span>}
-          </div>
+        {nameRevealed && !editMode && (
+          <div className="dr-name-popover">{roll.name}</div>
         )}
+        <div className="dr-line-detail">
+          <span className="dr-line-formula">{formulaFor(roll)}</span>
+          {!editMode && outcome && (
+            <span className="dr-line-breakdown">{outcome.breakdown}</span>
+          )}
+        </div>
       </div>
-      {resultSide === "left" ? actionButton : resultBox}
+      {resultSide === "left" ? actionCap : resultCap}
     </div>
   );
 }

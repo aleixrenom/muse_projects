@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppHeader } from "../../shared/components/AppHeader";
+import { ListIcon, SlidersIcon } from "../../shared/components/icons";
+import { QuietActionButton } from "../../shared/components/QuietActionButton";
 import {
   exampleState,
   loadState,
@@ -10,31 +12,23 @@ import {
   type RollCategory,
   type RollDefinition,
 } from "./model";
-import {
-  NO_TEMPORARY_MODIFIERS,
-  hasTemporaryModifiers,
-  rollOnce,
-  type RollOutcome,
-  type TemporaryModifiers,
-} from "./rollEngine";
+import { LogModal, SettingsModal, StructureEditor, type LogEntry } from "./panels";
+import { rollOnce, type RollOutcome } from "./rollEngine";
 import { RollEditor } from "./RollEditor";
 import { RollLine } from "./RollLine";
 import "./diceRoller.css";
 
-/** One entry in the session roll log. */
-interface LogEntry {
-  id: string;
-  time: string;
-  rollName: string;
-  outcome: RollOutcome;
-}
-
-/** Where the editor is writing: an existing roll, or a new one in a group. */
+/** Where the roll editor is writing: an existing roll, or a new one. */
 interface EditorTarget {
   categoryId: string;
   groupId: string;
   roll: RollDefinition | null;
 }
+
+/** Which category or group the structure editor is editing. */
+type StructureTarget =
+  | { kind: "category"; categoryId: string }
+  | { kind: "group"; categoryId: string; groupId: string };
 
 /** Moves an item within a list, returning a new list. */
 function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
@@ -47,23 +41,25 @@ function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
 
 /**
  * Dice roller: configured roll lines in accordion groups inside
- * categories. Play mode rolls; edit mode (top-right toggle) edits and
- * cannot roll. Temporary modifiers arm for the next roll, then clear.
+ * categories. The screen is deliberately spare — header, one quiet
+ * tab row, then groups and lines. Play mode rolls; edit mode (the
+ * top-right toggle) edits and cannot roll, at the same geometry:
+ * structure actions live in modals, settings behind Display & data.
  */
 export function DiceRoller() {
   const [state, setState] = useState<DiceRollerState>(loadState);
   const [editMode, setEditMode] = useState(false);
-  const [temp, setTemp] = useState<TemporaryModifiers>(NO_TEMPORARY_MODIFIERS);
   const [results, setResults] = useState<Record<string, RollOutcome>>({});
   const [log, setLog] = useState<LogEntry[]>([]);
   const [logOpen, setLogOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [editor, setEditor] = useState<EditorTarget | null>(null);
+  const [structure, setStructure] = useState<StructureTarget | null>(null);
   const [selectedCategory, setSelectedCategory] = useState(0);
   const [wideScreen, setWideScreen] = useState(
     () => window.matchMedia("(min-width: 900px)").matches,
   );
   const categoriesRef = useRef<HTMLDivElement>(null);
-  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => saveState(state), [state]);
   useEffect(() => {
@@ -76,8 +72,9 @@ export function DiceRoller() {
   const { categories, settings, collapsedGroupIds } = state;
   const columnsLayout = wideScreen && categories.length <= 3;
   const dropdownLayout = wideScreen && categories.length > 3;
+  const currentIndex = Math.min(selectedCategory, Math.max(0, categories.length - 1));
   const visibleCategories = dropdownLayout
-    ? [categories[Math.min(selectedCategory, categories.length - 1)]].filter(Boolean)
+    ? [categories[currentIndex]].filter(Boolean)
     : categories;
 
   /** Replaces the category list, keeping settings and collapsed state. */
@@ -90,9 +87,9 @@ export function DiceRoller() {
     updateCategories(categories.map((c) => (c.id === id ? change(c) : c)));
   }
 
-  /** Rolls a line, records it in the log, and clears temporary modifiers. */
+  /** Rolls a line and records it in the session log. */
   function handleRoll(roll: RollDefinition) {
-    const outcome = rollOnce(roll, temp);
+    const outcome = rollOnce(roll);
     setResults((current) => ({ ...current, [roll.id]: outcome }));
     setLog((current) => [
       {
@@ -107,25 +104,28 @@ export function DiceRoller() {
       },
       ...current,
     ]);
-    setTemp(NO_TEMPORARY_MODIFIERS);
+  }
+
+  /** Applies a change to the group the roll editor is writing into. */
+  function updateEditorGroup(
+    change: (rolls: RollDefinition[]) => RollDefinition[],
+  ) {
+    if (!editor) return;
+    updateCategory(editor.categoryId, (category) => ({
+      ...category,
+      groups: category.groups.map((group) =>
+        group.id === editor.groupId ? { ...group, rolls: change(group.rolls) } : group,
+      ),
+    }));
   }
 
   /** Saves the editor's roll into its group (insert or replace). */
   function handleEditorSave(roll: RollDefinition) {
-    if (!editor) return;
-    updateCategory(editor.categoryId, (category) => ({
-      ...category,
-      groups: category.groups.map((group) => {
-        if (group.id !== editor.groupId) return group;
-        const exists = group.rolls.some((r) => r.id === roll.id);
-        return {
-          ...group,
-          rolls: exists
-            ? group.rolls.map((r) => (r.id === roll.id ? roll : r))
-            : [...group.rolls, roll],
-        };
-      }),
-    }));
+    updateEditorGroup((rolls) =>
+      rolls.some((r) => r.id === roll.id)
+        ? rolls.map((r) => (r.id === roll.id ? roll : r))
+        : [...rolls, roll],
+    );
     setEditor(null);
   }
 
@@ -152,18 +152,39 @@ export function DiceRoller() {
       }
       setState(parsed);
       setResults({});
+      setSelectedCategory(0);
     } catch {
       window.alert("That file could not be read. Nothing changed.");
     }
   }
 
-  /** Scrolls the mobile category pager to a category. */
+  /** Scrolls the mobile category pager to a category, tabs in sync. */
   function goToCategory(index: number) {
     setSelectedCategory(index);
     const pager = categoriesRef.current;
-    const page = pager?.children[index] as HTMLElement | undefined;
-    page?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    if (!pager || wideScreen) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pager.scrollTo({
+      left: index * pager.clientWidth,
+      behavior: reduced ? "auto" : "smooth",
+    });
   }
+
+  /** Adds a category at the end and selects it. */
+  function addCategory() {
+    const category: RollCategory = { id: newId(), name: "New category", groups: [] };
+    updateCategories([...categories, category]);
+    setStructure(null);
+    // Let the new page render before scrolling the pager to it.
+    requestAnimationFrame(() => goToCategory(categories.length));
+  }
+
+  const structureCategory =
+    structure && categories.find((c) => c.id === structure.categoryId);
+  const structureGroup =
+    structure?.kind === "group" && structureCategory
+      ? structureCategory.groups.find((g) => g.id === structure.groupId)
+      : undefined;
 
   return (
     <div className={`dr-app dr-density-${settings.density}${editMode ? " dr-editing" : ""}`}>
@@ -182,185 +203,57 @@ export function DiceRoller() {
       />
 
       <main className="dr-main">
-        {editMode ? (
-          <div className="dr-toolbar" aria-label="Edit tools">
-            <span className="dr-toolbar-label">Editing — rolling is off</span>
-            <button
-              type="button"
-              className="dr-quiet-button"
-              onClick={() =>
-                setState((s) => ({
-                  ...s,
-                  settings: {
-                    ...s.settings,
-                    resultSide: s.settings.resultSide === "right" ? "left" : "right",
-                  },
-                }))
-              }
-            >
-              Result: {settings.resultSide}
-            </button>
-            <button
-              type="button"
-              className="dr-quiet-button"
-              onClick={() =>
-                setState((s) => ({
-                  ...s,
-                  settings: {
-                    ...s.settings,
-                    density: s.settings.density === "comfortable" ? "compact" : "comfortable",
-                  },
-                }))
-              }
-            >
-              Density: {settings.density}
-            </button>
-            <button type="button" className="dr-quiet-button" onClick={exportState}>
-              Export
-            </button>
-            <button
-              type="button"
-              className="dr-quiet-button"
-              onClick={() => importRef.current?.click()}
-            >
-              Import
-            </button>
-            <input
-              ref={importRef}
-              type="file"
-              accept="application/json"
-              hidden
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void importState(file);
-                event.target.value = "";
-              }}
-            />
-            <button
-              type="button"
-              className="dr-quiet-button"
-              onClick={() => {
-                if (window.confirm("Reset to the example rolls? Your setup will be replaced.")) {
-                  setState(exampleState());
-                  setResults({});
-                }
-              }}
-            >
-              Reset to examples
-            </button>
-          </div>
-        ) : (
-          <div
-            className={`dr-toolbar dr-temp${hasTemporaryModifiers(temp) ? " dr-temp-armed" : ""}`}
-            aria-label="Temporary modifiers for the next roll"
-          >
-            <div className="dr-segmented" role="group" aria-label="Advantage">
-              {(["disadvantage", "flat", "advantage"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={temp.advantage === value}
-                  className={temp.advantage === value ? "dr-segment-on" : ""}
-                  onClick={() => setTemp((t) => ({ ...t, advantage: value }))}
-                >
-                  {value === "flat" ? "Flat" : value === "advantage" ? "Adv" : "Dis"}
-                </button>
-              ))}
-            </div>
-            <div className="dr-stepper" aria-label="Situational modifier">
-              <button type="button" onClick={() => setTemp((t) => ({ ...t, situational: t.situational - 1 }))}>−</button>
-              <span>{temp.situational > 0 ? `+${temp.situational}` : temp.situational}</span>
-              <button type="button" onClick={() => setTemp((t) => ({ ...t, situational: t.situational + 1 }))}>+</button>
-            </div>
-            <div className="dr-stepper" aria-label="Pool dice adjustment">
-              <button type="button" onClick={() => setTemp((t) => ({ ...t, poolDelta: t.poolDelta - 1 }))}>−</button>
-              <span>{temp.poolDelta > 0 ? `+${temp.poolDelta}d` : `${temp.poolDelta}d`}</span>
-              <button type="button" onClick={() => setTemp((t) => ({ ...t, poolDelta: t.poolDelta + 1 }))}>+</button>
-            </div>
-            <div className="dr-segmented" role="group" aria-label="Bonus or penalty die">
-              {(["penalty", "none", "bonus"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={temp.bonusPenalty === value}
-                  className={temp.bonusPenalty === value ? "dr-segment-on" : ""}
-                  onClick={() => setTemp((t) => ({ ...t, bonusPenalty: value }))}
-                >
-                  {value === "none" ? "d100" : value === "bonus" ? "Bonus" : "Penalty"}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="dr-quiet-button"
-              onClick={() => setLogOpen((open) => !open)}
-              aria-expanded={logOpen}
-            >
-              Log{log.length > 0 ? ` (${log.length})` : ""}
-            </button>
-          </div>
-        )}
-
-        {logOpen && !editMode && (
-          <section className="dr-log" aria-label="Session roll log">
-            <div className="dr-log-header">
-              <h2>Session log</h2>
-              <button type="button" className="dr-quiet-button" onClick={() => setLog([])}>
-                Clear
-              </button>
-            </div>
-            {log.length === 0 ? (
-              <p className="dr-log-empty">No rolls yet this session.</p>
-            ) : (
-              <ul>
-                {log.map((entry) => (
-                  <li key={entry.id}>
-                    <span className="dr-log-time">{entry.time}</span>
-                    <span className="dr-log-name">{entry.rollName}</span>
-                    <span className="dr-log-detail">
-                      {entry.outcome.formula} · {entry.outcome.breakdown}
-                    </span>
-                    <strong className={`dr-log-result dr-result-${entry.outcome.tone}`}>
-                      {entry.outcome.display}
-                    </strong>
-                    <span className="dr-log-verdict">{entry.outcome.verdict}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
-
-        {!wideScreen && categories.length > 1 && (
-          <nav className="dr-category-tabs" aria-label="Categories">
-            {categories.map((category, index) => (
-              <button
-                key={category.id}
-                type="button"
-                aria-current={index === selectedCategory}
-                className={index === selectedCategory ? "dr-tab-on" : ""}
-                onClick={() => goToCategory(index)}
-              >
-                {category.name}
-              </button>
-            ))}
-          </nav>
-        )}
-        {dropdownLayout && (
-          <label className="dr-category-dropdown">
-            <span>Category</span>
-            <select
-              value={Math.min(selectedCategory, categories.length - 1)}
-              onChange={(event) => setSelectedCategory(Number(event.target.value))}
-            >
+        <div className="dr-top-row">
+          {!wideScreen && categories.length > 1 ? (
+            <nav className="dr-category-tabs" aria-label="Categories">
               {categories.map((category, index) => (
-                <option key={category.id} value={index}>
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-current={index === currentIndex}
+                  className={index === currentIndex ? "dr-tab-on" : ""}
+                  onClick={() => goToCategory(index)}
+                >
                   {category.name}
-                </option>
+                </button>
               ))}
-            </select>
-          </label>
-        )}
+            </nav>
+          ) : dropdownLayout ? (
+            <label className="dr-category-dropdown">
+              <span className="dr-visually-hidden">Category</span>
+              <select
+                value={currentIndex}
+                onChange={(event) => setSelectedCategory(Number(event.target.value))}
+              >
+                {categories.map((category, index) => (
+                  <option key={category.id} value={index}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <span className="dr-top-spacer" />
+          )}
+          {editMode && !columnsLayout && categories[currentIndex] && (
+            <QuietActionButton
+              icon={<SlidersIcon />}
+              onClick={() =>
+                setStructure({ kind: "category", categoryId: categories[currentIndex].id })
+              }
+            >
+              Category
+            </QuietActionButton>
+          )}
+          {!editMode && (
+            <QuietActionButton icon={<ListIcon />} onClick={() => setLogOpen(true)}>
+              Log{log.length > 0 ? ` (${log.length})` : ""}
+            </QuietActionButton>
+          )}
+          <QuietActionButton icon={<SlidersIcon />} onClick={() => setSettingsOpen(true)}>
+            Display
+          </QuietActionButton>
+        </div>
 
         <div
           ref={categoriesRef}
@@ -374,41 +267,31 @@ export function DiceRoller() {
           onScroll={(event) => {
             if (wideScreen) return;
             const pager = event.currentTarget;
+            if (pager.clientWidth === 0) return;
             const index = Math.round(pager.scrollLeft / pager.clientWidth);
             if (index !== selectedCategory) setSelectedCategory(index);
           }}
         >
           {visibleCategories.map((category) => (
             <section key={category.id} className="dr-category" aria-label={category.name}>
-              <div className="dr-category-header">
-                {editMode ? (
-                  <>
-                    <input
-                      className="dr-rename"
-                      value={category.name}
-                      aria-label="Category name"
-                      onChange={(event) =>
-                        updateCategory(category.id, (c) => ({ ...c, name: event.target.value }))
-                      }
-                    />
-                    <button type="button" aria-label="Move category left" onClick={() => updateCategories(moveItem(categories, categories.indexOf(category), -1))}>←</button>
-                    <button type="button" aria-label="Move category right" onClick={() => updateCategories(moveItem(categories, categories.indexOf(category), 1))}>→</button>
-                    <button
-                      type="button"
-                      aria-label={`Delete category ${category.name}`}
-                      onClick={() => {
-                        if (window.confirm(`Delete category “${category.name}” and everything in it?`)) {
-                          updateCategories(categories.filter((c) => c.id !== category.id));
-                        }
-                      }}
-                    >
-                      ✕
-                    </button>
-                  </>
+              {columnsLayout &&
+                (editMode ? (
+                  <button
+                    type="button"
+                    className="dr-category-name dr-category-name-edit"
+                    onClick={() => setStructure({ kind: "category", categoryId: category.id })}
+                  >
+                    {category.name}
+                  </button>
                 ) : (
-                  <h2>{category.name}</h2>
-                )}
-              </div>
+                  <h2 className="dr-category-name">{category.name}</h2>
+                ))}
+
+              {category.groups.length === 0 && (
+                <p className="dr-muted dr-empty">
+                  {editMode ? "No groups yet." : "No rolls yet — tap Edit to add some."}
+                </p>
+              )}
 
               {category.groups.map((group) => {
                 const collapsed = collapsedGroupIds.includes(group.id);
@@ -417,8 +300,9 @@ export function DiceRoller() {
                     <div className="dr-group-header">
                       <button
                         type="button"
-                        className="dr-group-toggle"
+                        className="dr-group-chevron"
                         aria-expanded={!collapsed}
+                        aria-label={`${collapsed ? "Expand" : "Collapse"} group ${group.name}`}
                         onClick={() =>
                           setState((s) => ({
                             ...s,
@@ -429,46 +313,43 @@ export function DiceRoller() {
                         }
                       >
                         <span aria-hidden="true">{collapsed ? "▸" : "▾"}</span>
-                        {editMode ? "" : group.name}
                       </button>
-                      {editMode && (
-                        <>
-                          <input
-                            className="dr-rename"
-                            value={group.name}
-                            aria-label="Group name"
-                            onChange={(event) =>
-                              updateCategory(category.id, (c) => ({
-                                ...c,
-                                groups: c.groups.map((g) =>
-                                  g.id === group.id ? { ...g, name: event.target.value } : g,
-                                ),
-                              }))
-                            }
-                          />
-                          <button type="button" aria-label="Move group up" onClick={() => updateCategory(category.id, (c) => ({ ...c, groups: moveItem(c.groups, c.groups.indexOf(group), -1) }))}>↑</button>
-                          <button type="button" aria-label="Move group down" onClick={() => updateCategory(category.id, (c) => ({ ...c, groups: moveItem(c.groups, c.groups.indexOf(group), 1) }))}>↓</button>
-                          <button
-                            type="button"
-                            aria-label={`Delete group ${group.name}`}
-                            onClick={() => {
-                              if (window.confirm(`Delete group “${group.name}” and its rolls?`)) {
-                                updateCategory(category.id, (c) => ({
-                                  ...c,
-                                  groups: c.groups.filter((g) => g.id !== group.id),
-                                }));
-                              }
-                            }}
-                          >
-                            ✕
-                          </button>
-                        </>
+                      {editMode ? (
+                        <button
+                          type="button"
+                          className="dr-group-name dr-group-name-edit"
+                          onClick={() =>
+                            setStructure({
+                              kind: "group",
+                              categoryId: category.id,
+                              groupId: group.id,
+                            })
+                          }
+                        >
+                          {group.name}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="dr-group-name"
+                          aria-expanded={!collapsed}
+                          onClick={() =>
+                            setState((s) => ({
+                              ...s,
+                              collapsedGroupIds: collapsed
+                                ? s.collapsedGroupIds.filter((id) => id !== group.id)
+                                : [...s.collapsedGroupIds, group.id],
+                            }))
+                          }
+                        >
+                          {group.name}
+                        </button>
                       )}
                     </div>
 
                     {!collapsed && (
                       <div className="dr-group-rolls">
-                        {group.rolls.map((roll, rollIndex) => (
+                        {group.rolls.map((roll) => (
                           <RollLine
                             key={roll.id}
                             roll={roll}
@@ -479,45 +360,6 @@ export function DiceRoller() {
                             onEdit={() =>
                               setEditor({ categoryId: category.id, groupId: group.id, roll })
                             }
-                            onMove={(direction) =>
-                              updateCategory(category.id, (c) => ({
-                                ...c,
-                                groups: c.groups.map((g) =>
-                                  g.id === group.id
-                                    ? { ...g, rolls: moveItem(g.rolls, rollIndex, direction) }
-                                    : g,
-                                ),
-                              }))
-                            }
-                            onDuplicate={() =>
-                              updateCategory(category.id, (c) => ({
-                                ...c,
-                                groups: c.groups.map((g) =>
-                                  g.id === group.id
-                                    ? {
-                                        ...g,
-                                        rolls: [
-                                          ...g.rolls.slice(0, rollIndex + 1),
-                                          { ...roll, id: newId(), name: `${roll.name} copy` },
-                                          ...g.rolls.slice(rollIndex + 1),
-                                        ],
-                                      }
-                                    : g,
-                                ),
-                              }))
-                            }
-                            onDelete={() => {
-                              if (window.confirm(`Delete roll “${roll.name}”?`)) {
-                                updateCategory(category.id, (c) => ({
-                                  ...c,
-                                  groups: c.groups.map((g) =>
-                                    g.id === group.id
-                                      ? { ...g, rolls: g.rolls.filter((r) => r.id !== roll.id) }
-                                      : g,
-                                  ),
-                                }));
-                              }
-                            }}
                           />
                         ))}
                         {editMode && (
@@ -528,7 +370,7 @@ export function DiceRoller() {
                               setEditor({ categoryId: category.id, groupId: group.id, roll: null })
                             }
                           >
-                            + Add roll
+                            + Roll
                           </button>
                         )}
                       </div>
@@ -548,7 +390,7 @@ export function DiceRoller() {
                     }))
                   }
                 >
-                  + Add group
+                  + Group
                 </button>
               )}
             </section>
@@ -556,26 +398,143 @@ export function DiceRoller() {
         </div>
 
         {editMode && (
-          <button
-            type="button"
-            className="dr-add-button dr-add-category"
-            onClick={() =>
-              updateCategories([
-                ...categories,
-                { id: newId(), name: "New category", groups: [] },
-              ])
-            }
-          >
-            + Add category
+          <button type="button" className="dr-add-button dr-add-category" onClick={addCategory}>
+            + Category
           </button>
         )}
       </main>
+
+      {logOpen && (
+        <LogModal log={log} onClear={() => setLog([])} onClose={() => setLogOpen(false)} />
+      )}
+
+      {settingsOpen && (
+        <SettingsModal
+          settings={settings}
+          editMode={editMode}
+          onSettingsChange={(next) => setState((s) => ({ ...s, settings: next }))}
+          onExport={exportState}
+          onImport={(file) => void importState(file)}
+          onReset={() => {
+            if (window.confirm("Reset to the example rolls? Your setup will be replaced.")) {
+              setState(exampleState());
+              setResults({});
+              setSelectedCategory(0);
+              setSettingsOpen(false);
+            }
+          }}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {structure && structureCategory && (structure.kind === "category" || structureGroup) && (
+        <StructureEditor
+          kind={structure.kind}
+          initialName={
+            structure.kind === "category" ? structureCategory.name : structureGroup!.name
+          }
+          onSave={(name) => {
+            if (structure.kind === "category") {
+              updateCategory(structure.categoryId, (c) => ({ ...c, name }));
+            } else {
+              updateCategory(structure.categoryId, (c) => ({
+                ...c,
+                groups: c.groups.map((g) =>
+                  g.id === structure.groupId ? { ...g, name } : g,
+                ),
+              }));
+            }
+            setStructure(null);
+          }}
+          onMove={(direction) => {
+            if (structure.kind === "category") {
+              const index = categories.findIndex((c) => c.id === structure.categoryId);
+              updateCategories(moveItem(categories, index, direction));
+              const nextIndex = Math.min(
+                Math.max(index + direction, 0),
+                categories.length - 1,
+              );
+              requestAnimationFrame(() => goToCategory(nextIndex));
+            } else {
+              updateCategory(structure.categoryId, (c) => ({
+                ...c,
+                groups: moveItem(
+                  c.groups,
+                  c.groups.findIndex((g) => g.id === structure.groupId),
+                  direction,
+                ),
+              }));
+            }
+            setStructure(null);
+          }}
+          onDelete={() => {
+            if (structure.kind === "category") {
+              if (
+                window.confirm(
+                  `Delete category “${structureCategory.name}” and everything in it?`,
+                )
+              ) {
+                updateCategories(categories.filter((c) => c.id !== structure.categoryId));
+                setStructure(null);
+              }
+            } else if (structureGroup) {
+              if (window.confirm(`Delete group “${structureGroup.name}” and its rolls?`)) {
+                updateCategory(structure.categoryId, (c) => ({
+                  ...c,
+                  groups: c.groups.filter((g) => g.id !== structure.groupId),
+                }));
+                setStructure(null);
+              }
+            }
+          }}
+          onAddCategory={structure.kind === "category" ? addCategory : undefined}
+          onCancel={() => setStructure(null)}
+        />
+      )}
 
       {editor && (
         <RollEditor
           initial={editor.roll}
           onSave={handleEditorSave}
           onCancel={() => setEditor(null)}
+          onMove={
+            editor.roll
+              ? (direction) => {
+                  const rollId = editor.roll!.id;
+                  updateEditorGroup((rolls) =>
+                    moveItem(rolls, rolls.findIndex((r) => r.id === rollId), direction),
+                  );
+                  setEditor(null);
+                }
+              : undefined
+          }
+          onDuplicate={
+            editor.roll
+              ? () => {
+                  const roll = editor.roll!;
+                  updateEditorGroup((rolls) => {
+                    const index = rolls.findIndex((r) => r.id === roll.id);
+                    return [
+                      ...rolls.slice(0, index + 1),
+                      { ...roll, id: newId(), name: `${roll.name} copy` },
+                      ...rolls.slice(index + 1),
+                    ];
+                  });
+                  setEditor(null);
+                }
+              : undefined
+          }
+          onDelete={
+            editor.roll
+              ? () => {
+                  const roll = editor.roll!;
+                  if (window.confirm(`Delete roll “${roll.name}”?`)) {
+                    updateEditorGroup((rolls) => rolls.filter((r) => r.id !== roll.id));
+                    setEditor(null);
+                  }
+                }
+              : undefined
+          }
         />
       )}
     </div>

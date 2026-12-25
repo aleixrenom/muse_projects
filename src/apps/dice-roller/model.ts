@@ -118,7 +118,13 @@ export function exampleState(): DiceRollerState {
             id: newId(),
             name: "Skills",
             rolls: [
-              makeRoll("Stealth", "total", { modifier: 5 }),
+              // Advantage is configuration: 2d20, keep the highest.
+              makeRoll("Stealth", "total", {
+                diceCount: 2,
+                modifier: 5,
+                keep: "highest",
+                keepCount: 1,
+              }),
               makeRoll("Perception", "total", { modifier: 3 }),
               makeRoll("Sneak Attack", "total", { diceCount: 3, dieFaces: 6 }),
             ],

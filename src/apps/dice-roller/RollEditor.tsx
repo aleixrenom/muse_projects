@@ -12,6 +12,13 @@ export interface RollEditorProps {
   initial: RollDefinition | null;
   onSave: (roll: RollDefinition) => void;
   onCancel: () => void;
+  /**
+   * Structure actions for an existing roll, kept here so edit-mode
+   * lines carry no inline controls. Each closes the editor.
+   */
+  onMove?: (direction: -1 | 1) => void;
+  onDuplicate?: () => void;
+  onDelete?: () => void;
 }
 
 /** Die sizes offered for total rolls. */
@@ -22,7 +29,14 @@ const DIE_FACES = [4, 6, 8, 10, 12, 20, 100];
  * type, with a live formula preview and a test roll that never enters
  * the session log. (The node-based editor remains a later idea.)
  */
-export function RollEditor({ initial, onSave, onCancel }: RollEditorProps) {
+export function RollEditor({
+  initial,
+  onSave,
+  onCancel,
+  onMove,
+  onDuplicate,
+  onDelete,
+}: RollEditorProps) {
   const [draft, setDraft] = useState<RollDefinition>(
     () => initial ?? makeRoll("New roll", "total", { modifier: 0 }),
   );
@@ -193,6 +207,35 @@ export function RollEditor({ initial, onSave, onCancel }: RollEditorProps) {
             </span>
           )}
         </div>
+
+        {initial && (onMove || onDuplicate || onDelete) && (
+          <div className="dr-editor-structure" aria-label="Roll actions">
+            {onMove && (
+              <>
+                <button type="button" className="dr-quiet-button" onClick={() => onMove(-1)}>
+                  ↑ Move up
+                </button>
+                <button type="button" className="dr-quiet-button" onClick={() => onMove(1)}>
+                  ↓ Move down
+                </button>
+              </>
+            )}
+            {onDuplicate && (
+              <button type="button" className="dr-quiet-button" onClick={onDuplicate}>
+                Duplicate
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                className="dr-quiet-button dr-quiet-danger"
+                onClick={onDelete}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="dr-modal-actions">
           <button type="button" className="dr-quiet-button" onClick={onCancel}>

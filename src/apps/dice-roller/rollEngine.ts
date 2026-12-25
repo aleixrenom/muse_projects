@@ -3,38 +3,10 @@ import type { RollDefinition } from "./model";
 /**
  * The roll engine: instant rolls with outcome interpretation for the
  * three prototype systems. Pure logic — the random source is injectable
- * so tests can script exact dice.
+ * so tests can script exact dice. There are deliberately no temporary
+ * modifiers: a roll is exactly what its configuration says (advantage,
+ * for example, is a configured 2d20 keep-highest roll).
  */
-
-/** Temporary, next-roll-only modifiers set in play mode. */
-export interface TemporaryModifiers {
-  /** Advantage/disadvantage/flat for single-d20 total rolls. */
-  advantage: "flat" | "advantage" | "disadvantage";
-  /** Situational bonus/penalty: added to totals and roll-under targets. */
-  situational: number;
-  /** Dice added to (or removed from) a pool roll. */
-  poolDelta: number;
-  /** Bonus/penalty tens die for percentile roll-under rolls. */
-  bonusPenalty: "none" | "bonus" | "penalty";
-}
-
-/** The neutral temporary modifiers: nothing applied. */
-export const NO_TEMPORARY_MODIFIERS: TemporaryModifiers = {
-  advantage: "flat",
-  situational: 0,
-  poolDelta: 0,
-  bonusPenalty: "none",
-};
-
-/** Whether any temporary modifier is currently armed. */
-export function hasTemporaryModifiers(temp: TemporaryModifiers): boolean {
-  return (
-    temp.advantage !== "flat" ||
-    temp.situational !== 0 ||
-    temp.poolDelta !== 0 ||
-    temp.bonusPenalty !== "none"
-  );
-}
 
 /** How a result should be coloured. Colour carries crit/fumble alone. */
 export type ResultTone = "normal" | "crit" | "fumble" | "success" | "partial" | "fail";
@@ -43,12 +15,12 @@ export type ResultTone = "normal" | "crit" | "fumble" | "success" | "partial" | 
 export interface RollOutcome {
   /** Big number shown in the result box. */
   display: string;
-  /** Per-die breakdown, e.g. "14 + 7" or "6 · 4 · 2". */
+  /** Per-die breakdown, e.g. "14 +7" or "6 · 4 · 2". */
   breakdown: string;
   /** Outcome words for the log, e.g. "Critical success". */
   verdict: string;
   tone: ResultTone;
-  /** Formula as rolled, including temporary modifiers. */
+  /** Formula as rolled. */
   formula: string;
 }
 
@@ -63,12 +35,24 @@ function signed(value: number): string {
   return value > 0 ? `+${value}` : `${value}`;
 }
 
-/** The human-readable formula for a roll, before temporary modifiers. */
+/** Whether a total roll is a configured advantage/disadvantage d20. */
+function advantageMode(roll: RollDefinition): "advantage" | "disadvantage" | null {
+  if (roll.type !== "total" || roll.diceCount !== 2 || roll.dieFaces !== 20) {
+    return null;
+  }
+  if (roll.keep === "highest" && roll.keepCount === 1) return "advantage";
+  if (roll.keep === "lowest" && roll.keepCount === 1) return "disadvantage";
+  return null;
+}
+
+/** The human-readable formula for a roll. */
 export function formulaFor(roll: RollDefinition): string {
   if (roll.type === "pool") {
     return roll.diceCount === 0 ? "0d6 (roll 2, keep lowest)" : `${roll.diceCount}d6 pool`;
   }
   if (roll.type === "roll-under") return `d100 ≤ ${roll.target}`;
+  const advantage = advantageMode(roll);
+  if (advantage) return `1d20${signed(roll.modifier)} ${advantage === "advantage" ? "adv" : "dis"}`;
   const keep =
     roll.keep === "all"
       ? ""
@@ -77,75 +61,48 @@ export function formulaFor(roll: RollDefinition): string {
 }
 
 /** Rolls a D&D-style total: dice plus modifier, with keep rules. */
-function rollTotal(
-  roll: RollDefinition,
-  temp: TemporaryModifiers,
-  random: () => number,
-): RollOutcome {
-  const isSingleD20 = roll.diceCount === 1 && roll.dieFaces === 20;
-  const useAdvantage = isSingleD20 && temp.advantage !== "flat";
-  const diceToRoll = useAdvantage ? 2 : roll.diceCount;
-  const dice = Array.from({ length: diceToRoll }, () =>
+function rollTotal(roll: RollDefinition, random: () => number): RollOutcome {
+  const dice = Array.from({ length: roll.diceCount }, () =>
     rollDie(roll.dieFaces, random),
   );
-
-  const keepCount = useAdvantage
-    ? 1
-    : roll.keep === "all"
-      ? dice.length
-      : Math.min(roll.keepCount, dice.length);
-  const keepMode = useAdvantage
-    ? temp.advantage === "advantage"
-      ? "highest"
-      : "lowest"
-    : roll.keep;
+  const keepCount =
+    roll.keep === "all" ? dice.length : Math.min(roll.keepCount, dice.length);
   const ranked = dice
     .map((value, index) => ({ value, index }))
-    .sort((a, b) =>
-      keepMode === "lowest" ? a.value - b.value : b.value - a.value,
-    );
+    .sort((a, b) => (roll.keep === "lowest" ? a.value - b.value : b.value - a.value));
   const keptIndexes = new Set(ranked.slice(0, keepCount).map((d) => d.index));
   const keptSum = dice.reduce(
     (sum, value, index) => (keptIndexes.has(index) ? sum + value : sum),
     0,
   );
-  const total = keptSum + roll.modifier + temp.situational;
+  const total = keptSum + roll.modifier;
 
-  const keptDie = isSingleD20 ? dice[[...keptIndexes][0]] : null;
+  // Crit/fumble colouring reads the kept die of a d20 roll (a single
+  // d20, or the kept die of a configured advantage/disadvantage roll).
+  const isD20Roll =
+    roll.dieFaces === 20 && (roll.diceCount === 1 || advantageMode(roll) !== null);
+  const keptDie = isD20Roll ? dice[[...keptIndexes][0]] : null;
   const tone: ResultTone =
     keptDie === 20 ? "crit" : keptDie === 1 ? "fumble" : "normal";
   const breakdownParts = dice.map((value, index) =>
     keptIndexes.has(index) ? `${value}` : `(${value})`,
   );
-  const modifierTotal = roll.modifier + temp.situational;
-  if (modifierTotal !== 0) breakdownParts.push(signed(modifierTotal));
+  if (roll.modifier !== 0) breakdownParts.push(signed(roll.modifier));
 
   return {
     display: `${total}`,
     breakdown: breakdownParts.join(" "),
     verdict:
-      tone === "crit"
-        ? "Natural 20"
-        : tone === "fumble"
-          ? "Natural 1"
-          : `Total ${total}`,
+      tone === "crit" ? "Natural 20" : tone === "fumble" ? "Natural 1" : `Total ${total}`,
     tone,
-    formula:
-      formulaFor(roll) +
-      (useAdvantage ? ` (${temp.advantage})` : "") +
-      (temp.situational !== 0 ? ` ${signed(temp.situational)} situational` : ""),
+    formula: formulaFor(roll),
   };
 }
 
 /** Rolls a Blades-style pool: d6s, highest die decides, two 6s crit. */
-function rollPool(
-  roll: RollDefinition,
-  temp: TemporaryModifiers,
-  random: () => number,
-): RollOutcome {
-  const poolSize = Math.max(0, roll.diceCount + temp.poolDelta);
-  const zeroDice = poolSize === 0;
-  const dice = Array.from({ length: zeroDice ? 2 : poolSize }, () =>
+function rollPool(roll: RollDefinition, random: () => number): RollOutcome {
+  const zeroDice = roll.diceCount === 0;
+  const dice = Array.from({ length: zeroDice ? 2 : roll.diceCount }, () =>
     rollDie(6, random),
   );
   const deciding = zeroDice ? Math.min(...dice) : Math.max(...dice);
@@ -165,34 +122,17 @@ function rollPool(
     breakdown: dice.join(" · ") + (zeroDice ? " (lowest)" : ""),
     verdict,
     tone,
-    formula:
-      `${poolSize}d6 pool` +
-      (temp.poolDelta !== 0 ? ` (${signed(temp.poolDelta)} die)` : ""),
+    formula: formulaFor(roll),
   };
 }
 
 /** Rolls a Call of Cthulhu-style percentile roll-under with bands. */
-function rollUnder(
-  roll: RollDefinition,
-  temp: TemporaryModifiers,
-  random: () => number,
-): RollOutcome {
+function rollUnder(roll: RollDefinition, random: () => number): RollOutcome {
   const units = rollDie(10, random) - 1;
-  const tensRolls =
-    temp.bonusPenalty === "none"
-      ? [rollDie(10, random) - 1]
-      : [rollDie(10, random) - 1, rollDie(10, random) - 1];
-  const values = tensRolls.map((tens) => {
-    const value = tens * 10 + units;
-    return value === 0 ? 100 : value;
-  });
-  const result =
-    temp.bonusPenalty === "bonus"
-      ? Math.min(...values)
-      : temp.bonusPenalty === "penalty"
-        ? Math.max(...values)
-        : values[0];
-  const target = Math.min(99, Math.max(1, roll.target + temp.situational));
+  const tens = rollDie(10, random) - 1;
+  const raw = tens * 10 + units;
+  const result = raw === 0 ? 100 : raw;
+  const target = roll.target;
   const fumbleFrom = target < 50 ? 96 : 100;
 
   const { verdict, tone } =
@@ -210,29 +150,19 @@ function rollUnder(
 
   return {
     display: `${result}`,
-    breakdown:
-      values.length > 1
-        ? `${values.join(" / ")} vs ${target}`
-        : `${result} vs ${target}`,
+    breakdown: `${result} vs ${target}`,
     verdict,
     tone,
-    formula:
-      `d100 ≤ ${target}` +
-      (temp.bonusPenalty !== "none" ? ` (${temp.bonusPenalty} die)` : "") +
-      (temp.situational !== 0 ? ` (${signed(temp.situational)} target)` : ""),
+    formula: formulaFor(roll),
   };
 }
 
-/**
- * Rolls a configured roll line with the armed temporary modifiers.
- * The caller clears the modifiers afterwards: they apply once.
- */
+/** Rolls a configured roll line exactly as configured. */
 export function rollOnce(
   roll: RollDefinition,
-  temp: TemporaryModifiers = NO_TEMPORARY_MODIFIERS,
   random: () => number = Math.random,
 ): RollOutcome {
-  if (roll.type === "pool") return rollPool(roll, temp, random);
-  if (roll.type === "roll-under") return rollUnder(roll, temp, random);
-  return rollTotal(roll, temp, random);
+  if (roll.type === "pool") return rollPool(roll, random);
+  if (roll.type === "roll-under") return rollUnder(roll, random);
+  return rollTotal(roll, random);
 }

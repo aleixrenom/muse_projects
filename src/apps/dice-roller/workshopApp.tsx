@@ -12,7 +12,7 @@ export const diceRollerWorkshopApp: WorkshopApp = {
   points: [
     "One-tap named rolls with per-die breakdowns",
     "Categories and foldable groups, swipeable on mobile",
-    "Temporary advantage, situational and pool modifiers for the next roll",
+    "Edit mode for setup, play mode for rolling — never both at once",
   ],
   tintClass: "tint-violet",
   icon: <D20Icon />,
