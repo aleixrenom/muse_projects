@@ -15,7 +15,7 @@ import {
 import { LogModal, SettingsModal, StructureEditor, type LogEntry } from "./panels";
 import { rollOnce, type RollOutcome } from "./rollEngine";
 import { RollEditor } from "./RollEditor";
-import { RollLine } from "./RollLine";
+import { RollGroupList } from "./RollGroupList";
 import "./diceRoller.css";
 
 /** Where the roll editor is writing: an existing roll, or a new one. */
@@ -348,20 +348,25 @@ export function DiceRoller() {
                     </div>
 
                     {!collapsed && (
-                      <div className="dr-group-rolls">
-                        {group.rolls.map((roll) => (
-                          <RollLine
-                            key={roll.id}
-                            roll={roll}
-                            outcome={results[roll.id]}
-                            editMode={editMode}
-                            resultSide={settings.resultSide}
-                            onRoll={() => handleRoll(roll)}
-                            onEdit={() =>
-                              setEditor({ categoryId: category.id, groupId: group.id, roll })
-                            }
-                          />
-                        ))}
+                      <>
+                        <RollGroupList
+                          rolls={group.rolls}
+                          results={results}
+                          editMode={editMode}
+                          resultSide={settings.resultSide}
+                          onRoll={handleRoll}
+                          onEdit={(roll) =>
+                            setEditor({ categoryId: category.id, groupId: group.id, roll })
+                          }
+                          onReorder={(rolls) =>
+                            updateCategory(category.id, (c) => ({
+                              ...c,
+                              groups: c.groups.map((g) =>
+                                g.id === group.id ? { ...g, rolls } : g,
+                              ),
+                            }))
+                          }
+                        />
                         {editMode && (
                           <button
                             type="button"
@@ -373,7 +378,7 @@ export function DiceRoller() {
                             + Roll
                           </button>
                         )}
-                      </div>
+                      </>
                     )}
                   </div>
                 );
@@ -497,17 +502,6 @@ export function DiceRoller() {
           initial={editor.roll}
           onSave={handleEditorSave}
           onCancel={() => setEditor(null)}
-          onMove={
-            editor.roll
-              ? (direction) => {
-                  const rollId = editor.roll!.id;
-                  updateEditorGroup((rolls) =>
-                    moveItem(rolls, rolls.findIndex((r) => r.id === rollId), direction),
-                  );
-                  setEditor(null);
-                }
-              : undefined
-          }
           onDuplicate={
             editor.roll
               ? () => {

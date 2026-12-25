@@ -285,6 +285,43 @@ button.dr-category-name {
   color: var(--app-accent);
   font-size: 0.85rem;
 }
+/* Edit-mode drag handle: same cap geometry as Roll, grip instead of
+   a label. touch-action none so the category pager and page scroll
+   never fight the drag. */
+.dr-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-accent-soft);
+  color: var(--app-ink-soft);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dr-drag-handle:active {
+  transform: none;
+}
+.dr-drag-handle-pressed {
+  color: var(--app-accent);
+  cursor: grabbing;
+}
+/* The lifted line follows the pointer; siblings glide into the gap. */
+.dr-line-dragging {
+  z-index: 5;
+  box-shadow: var(--shadow);
+  border-color: var(--app-accent);
+  transition: none;
+}
+.dr-line-shifting {
+  transition: transform 160ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-line-shifting {
+    transition: none;
+  }
+}
 .dr-result {
   display: flex;
   align-items: center;

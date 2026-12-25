@@ -15,8 +15,8 @@ export interface RollEditorProps {
   /**
    * Structure actions for an existing roll, kept here so edit-mode
    * lines carry no inline controls. Each closes the editor.
+   * (Reordering is drag on the line's handle, not buttons here.)
    */
-  onMove?: (direction: -1 | 1) => void;
   onDuplicate?: () => void;
   onDelete?: () => void;
 }
@@ -33,7 +33,6 @@ export function RollEditor({
   initial,
   onSave,
   onCancel,
-  onMove,
   onDuplicate,
   onDelete,
 }: RollEditorProps) {
@@ -208,18 +207,8 @@ export function RollEditor({
           )}
         </div>
 
-        {initial && (onMove || onDuplicate || onDelete) && (
+        {initial && (onDuplicate || onDelete) && (
           <div className="dr-editor-structure" aria-label="Roll actions">
-            {onMove && (
-              <>
-                <button type="button" className="dr-quiet-button" onClick={() => onMove(-1)}>
-                  ↑ Move up
-                </button>
-                <button type="button" className="dr-quiet-button" onClick={() => onMove(1)}>
-                  ↓ Move down
-                </button>
-              </>
-            )}
             {onDuplicate && (
               <button type="button" className="dr-quiet-button" onClick={onDuplicate}>
                 Duplicate

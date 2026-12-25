@@ -1,6 +1,19 @@
-import { useState } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import type { RollDefinition } from "./model";
 import { formulaFor, type RollOutcome } from "./rollEngine";
+
+/** Pointer/keyboard wiring for the edit-mode drag handle. */
+export interface DragHandleProps {
+  label: string;
+  /** True while this line is pressed or being dragged. */
+  pressed: boolean;
+  onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
+  onPointerMove: (event: PointerEvent<HTMLButtonElement>) => void;
+  onPointerUp: () => void;
+  onPointerCancel: () => void;
+  onKeyDown: (event: React.KeyboardEvent) => void;
+  onClick: () => void;
+}
 
 /** Props for one roll line. */
 export interface RollLineProps {
@@ -11,6 +24,24 @@ export interface RollLineProps {
   resultSide: "right" | "left";
   onRoll: () => void;
   onEdit: () => void;
+  /** Edit-mode drag handle replacing the action cap, when present. */
+  dragHandle?: DragHandleProps;
+  /** Transform applied while dragging or shifting out of the way. */
+  lineStyle?: CSSProperties;
+  lineClassName?: string;
+}
+
+/** Six-dot grip shown on the edit-mode drag handle. */
+function GripIcon() {
+  return (
+    <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">
+      {[3, 11, 19].map((cy) =>
+        [3.5, 10.5].map((cx) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.9" fill="currentColor" />
+        )),
+      )}
+    </svg>
+  );
 }
 
 /**
@@ -19,9 +50,10 @@ export interface RollLineProps {
  * reveal in full on hover or tap — tapping the name never rolls.
  * Crit/fumble are colouring only; the number stays centred.
  *
- * Edit mode keeps the exact same geometry: the Roll cap becomes an
- * Edit cap, the result cap becomes a chevron, and tapping anywhere on
- * the line opens the editor, where move/duplicate/delete live.
+ * Edit mode keeps the exact same geometry: the Roll cap becomes a
+ * drag handle for reordering within the group, the result cap becomes
+ * a chevron, and tapping the line opens the editor, where
+ * duplicate/delete live.
  */
 export function RollLine({
   roll,
@@ -30,10 +62,28 @@ export function RollLine({
   resultSide,
   onRoll,
   onEdit,
+  dragHandle,
+  lineStyle,
+  lineClassName,
 }: RollLineProps) {
   const [nameRevealed, setNameRevealed] = useState(false);
 
-  const actionCap = editMode ? (
+  const actionCap = editMode && dragHandle ? (
+    <button
+      type="button"
+      className={`dr-line-action dr-drag-handle${dragHandle.pressed ? " dr-drag-handle-pressed" : ""}`}
+      aria-label={dragHandle.label}
+      onPointerDown={dragHandle.onPointerDown}
+      onPointerMove={dragHandle.onPointerMove}
+      onPointerUp={dragHandle.onPointerUp}
+      onPointerCancel={dragHandle.onPointerCancel}
+      onKeyDown={dragHandle.onKeyDown}
+      onClick={dragHandle.onClick}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <GripIcon />
+    </button>
+  ) : editMode ? (
     <button
       type="button"
       className="dr-line-action dr-line-action-edit"
@@ -75,7 +125,7 @@ export function RollLine({
   );
 
   return (
-    <div className="dr-line">
+    <div className={`dr-line${lineClassName ? ` ${lineClassName}` : ""}`} style={lineStyle}>
       {resultSide === "left" ? resultCap : actionCap}
       <div
         className="dr-line-middle"
