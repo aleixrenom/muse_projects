@@ -304,6 +304,55 @@ body {
   background: var(--well);
 }
 
+/* PDF receipt: no preview, a chip that opens the original file.
+   Token-based like the photo strip, so every family skins it;
+   Swiss/Arcade blanket rules square it with the rest. */
+.grocer-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--panel-radius) * 0.6);
+  background: var(--panel-solid);
+  color: var(--app-ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.grocer-file-chip:active {
+  transform: scale(0.99);
+}
+
+.grocer-pdf-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--app-accent);
+}
+
+.grocer-file-chip-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grocer-file-chip-hint {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--panel-border);
+  color: var(--app-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .grocer-photo-strip-hint {
   position: absolute;
   right: 8px;
@@ -2461,6 +2510,11 @@ select.grocer-input {
   place-items: center;
   color: var(--app-ink-soft);
   font-size: 1.05rem;
+}
+
+.grocer-saved-thumb-pdf .grocer-pdf-icon {
+  width: 22px;
+  height: 22px;
 }
 
 .grocer-saved-row-main {

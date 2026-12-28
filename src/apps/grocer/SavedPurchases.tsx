@@ -2,13 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import { isDuplicateReceipt } from "./grocerData";
 import { validateManualDraft, type ProductSuggestion } from "./manualEntry";
-import { ChevronDownIcon, ReviewReceipt } from "./ReviewReceipt";
+import {
+  ChevronDownIcon,
+  PdfFileIcon,
+  ReviewReceipt,
+} from "./ReviewReceipt";
 import { formatCents, type ReceiptDraft } from "./receiptDraft";
 import {
   draftFromSavedPurchase,
   filterPurchases,
   formatPurchaseDate,
   isManualPurchase,
+  isPdfPurchase,
   purchaseTitle,
   type SavedPurchaseDetail,
   type SavedPurchaseSummary,
@@ -46,6 +51,7 @@ interface SavedPurchasesProps {
 interface OpenPurchase {
   detail: SavedPurchaseDetail;
   manual: boolean;
+  /** Signed URL of the kept file: photo thumbnail or the PDF. */
   photoUrl: string | null;
   draft: ReceiptDraft;
   initialDraftJson: string;
@@ -235,19 +241,24 @@ export function SavedPurchases({
           mode={open.manual ? "manual" : "receipt"}
           editing
           productSuggestions={productSuggestions}
-          photoUrl={open.photoUrl}
-          viewerPhotoUrl={open.photoUrl}
+          photoUrl={isPdfPurchase(open.detail) ? null : open.photoUrl}
+          viewerPhotoUrl={isPdfPurchase(open.detail) ? null : open.photoUrl}
+          pdfFile={
+            isPdfPurchase(open.detail) && open.photoUrl !== null
+              ? { name: "Receipt PDF", url: open.photoUrl }
+              : null
+          }
           saving={saving}
           error={saveError}
           duplicateWarning={duplicateWarning}
-          photoFailed={false}
+          fileFailed={false}
           onDraftChange={(draft) => setOpen({ ...open, draft })}
           onSave={() => void saveEdits(false)}
           onSaveAnyway={() => {
             setDuplicateWarning(false);
             void saveEdits(true);
           }}
-          onSaveWithoutPhoto={() => undefined}
+          onSaveWithoutFile={() => undefined}
           onCancel={backFromEdit}
           onDismissDuplicate={() => setDuplicateWarning(false)}
         />
@@ -271,7 +282,10 @@ export function SavedPurchases({
                 ? `${purchaseTitle(open.detail.chain, open.detail.location)} · ` +
                   `${formatPurchaseDate(open.detail.purchasedAt)} · ` +
                   `${formatCents(open.detail.totalCents)}. ` +
-                  "Its lines and kept photo are deleted too. This cannot be undone."
+                  (open.detail.photoPath === null
+                    ? "Its lines are deleted too. "
+                    : "Its lines and kept file are deleted too. ") +
+                  "This cannot be undone."
                 : "You have unsaved edits to this purchase. Leave without saving them?"
             }
             confirmLabel={confirm === "delete" ? "Delete" : "Discard edits"}
@@ -401,7 +415,14 @@ export function SavedPurchases({
               disabled={openingId !== null}
               onClick={() => void openPurchase(purchase)}
             >
-              {purchase.photoUrl !== null ? (
+              {isPdfPurchase(purchase) ? (
+                <span
+                  className="grocer-saved-thumb grocer-saved-thumb-empty grocer-saved-thumb-pdf"
+                  aria-hidden="true"
+                >
+                  <PdfFileIcon />
+                </span>
+              ) : purchase.photoUrl !== null ? (
                 <img
                   className="grocer-saved-thumb"
                   src={purchase.photoUrl}

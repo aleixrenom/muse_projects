@@ -1,7 +1,7 @@
 /**
  * Server-only Gemini client for structured output.
  *
- * One job: send a prompt (optionally with an image) plus a JSON schema,
+ * One job: send a prompt (optionally with a document) plus a JSON schema,
  * get back parsed JSON matching that schema. Receipt extraction and
  * the future grocery chatbot both build on this, so model choice,
  * error handling and env checks live in exactly one place.
@@ -50,9 +50,9 @@ const MIN_ATTEMPT_MS = 750;
 // instead of being masked by the fallback.
 const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
 
-/** An image to send alongside the prompt, base64-encoded. */
-export interface GeminiImageInput {
-  /** e.g. "image/jpeg" */
+/** A document (image or PDF) to send with the prompt, base64-encoded. */
+export interface GeminiDocumentInput {
+  /** e.g. "image/jpeg" or "application/pdf" */
   mimeType: string;
   /** Base64 data without a data: prefix. */
   base64Data: string;
@@ -64,8 +64,8 @@ export interface StructuredJsonOptions {
   prompt: string;
   /** JSON schema the response must match (Gemini responseSchema). */
   responseSchema: Record<string, unknown>;
-  /** Optional image, e.g. a receipt photo. */
-  image?: GeminiImageInput;
+  /** Optional document, e.g. a receipt photo or PDF. */
+  document?: GeminiDocumentInput;
   // No temperature/topP/topK options: gemini-3.5-flash-lite rejects
   // custom sampling parameters, so the model's defaults apply. The
   // fallback request is identical, sampling included.
@@ -261,11 +261,11 @@ async function requestStructuredJson<T>(
   sliceDeadlineAt: number,
 ): Promise<T> {
   const parts: Array<Record<string, unknown>> = [{ text: options.prompt }];
-  if (options.image !== undefined) {
+  if (options.document !== undefined) {
     parts.push({
       inlineData: {
-        mimeType: options.image.mimeType,
-        data: options.image.base64Data,
+        mimeType: options.document.mimeType,
+        data: options.document.base64Data,
       },
     });
   }

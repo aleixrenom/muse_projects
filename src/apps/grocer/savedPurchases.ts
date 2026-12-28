@@ -11,10 +11,11 @@ import {
  * search, and turning a saved purchase back into an editable draft.
  * Kept free of React/Supabase so they can be unit-tested directly.
  *
- * A purchase with no kept photo is treated as a manual entry (the
+ * A purchase with no kept file is treated as a manual entry (the
  * database does not record how a purchase was entered): it shows the
  * "Manual" tag and edits with an auto-summed total. A receipt saved
- * without its photo therefore also edits that way.
+ * without its file therefore also edits that way. A kept PDF lives
+ * in the same photo_path column, told apart by its .pdf extension.
  */
 
 /** One row in the saved-purchases list. */
@@ -25,7 +26,7 @@ export interface SavedPurchaseSummary {
   purchasedAt: string;
   totalCents: number;
   photoPath: string | null;
-  /** Signed URL for the thumbnail, when a photo was kept. */
+  /** Signed URL for the kept file (thumbnail, or the PDF itself). */
   photoUrl: string | null;
   itemCount: number;
   /** Product (or raw) names, for search. */
@@ -61,11 +62,18 @@ export interface SavedPurchaseDetail {
   items: SavedPurchaseItem[];
 }
 
-/** True when the purchase has no kept photo (manual entry). */
+/** True when the purchase has no kept file (manual entry). */
 export function isManualPurchase(purchase: {
   photoPath: string | null;
 }): boolean {
   return purchase.photoPath === null;
+}
+
+/** True when the kept file is a PDF rather than a photo. */
+export function isPdfPurchase(purchase: {
+  photoPath: string | null;
+}): boolean {
+  return purchase.photoPath?.toLowerCase().endsWith(".pdf") === true;
 }
 
 /**

@@ -133,7 +133,7 @@ export const RECEIPT_RESPONSE_SCHEMA: Record<string, unknown> = {
  * The extraction prompt, tuned for Finnish grocery receipts
  * (S-market / S-ryhmä, K-ryhmä, Lidl).
  */
-export const RECEIPT_EXTRACTION_PROMPT = `You are reading a photograph of a Finnish grocery store receipt. Extract every purchased item line and the receipt header into the JSON schema. Be literal and careful: this data goes into a spending database.
+export const RECEIPT_EXTRACTION_PROMPT = `You are reading a Finnish grocery store receipt, given as a photograph or a PDF document. If the PDF has several pages, they are one receipt: read every page. Extract every purchased item line and the receipt header into the JSON schema. Be literal and careful: this data goes into a spending database.
 
 Header:
 - chain: the store chain only, e.g. "S-market", "Prisma", "K-market", "K-Citymarket", "Lidl", "Alepa", "Sale". Not the location.
@@ -353,7 +353,7 @@ export function trustedPaymentCardLast4(
  * Sanitises raw model output into an {@link ExtractedReceipt}.
  *
  * @throws {ReceiptValidationError} When there is nothing usable
- *   (no items, or no chain) — the client asks for a clearer photo.
+ *   (no items, or no chain) — the client asks for a clearer file.
  */
 export function validateExtractedReceipt(raw: unknown): ExtractedReceipt {
   const receipt = asRecord(raw);
@@ -366,7 +366,7 @@ export function validateExtractedReceipt(raw: unknown): ExtractedReceipt {
 
   if (chain === "" || items.length === 0) {
     throw new ReceiptValidationError(
-      "Could not read that receipt. Try a clearer, straighter photo with the whole receipt in frame.",
+      "Could not read that receipt. Try a clearer, straighter photo with the whole receipt in frame, or a different PDF.",
     );
   }
 

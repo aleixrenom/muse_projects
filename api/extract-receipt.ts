@@ -9,19 +9,27 @@ import {
 } from "./_lib/receiptExtraction.js";
 
 /**
- * POST /api/extract-receipt — reads a receipt photo with Gemini.
+ * POST /api/extract-receipt — reads a receipt photo or PDF with Gemini.
  *
- * Body: JSON `{ mimeType, imageBase64 }` (the client downscales to
- * ~1600px JPEG first, so payloads stay small). Requires a Supabase
- * session token; rate-limited per user because AI calls cost money.
- * Returns the validated extraction for the review screen; nothing is
- * saved here — saving happens from the client after review, under
- * row-level security. The image is never logged or stored server-side.
+ * Body: JSON `{ mimeType, fileBase64 }` (photos are downscaled to
+ * ~1600px JPEG first; PDFs are sent whole, capped client-side at
+ * 4 MB). Requires a Supabase session token; rate-limited per user
+ * because AI calls cost money. Returns the validated extraction for
+ * the review screen; nothing is saved here — saving happens from the
+ * client after review, under row-level security. The file is never
+ * logged or stored server-side.
  */
 
-/** ~4.5 MB of image once base64-decoded; client sends far less. */
+/** ~4.5 MB once base64-decoded; photos send far less, PDFs cap at 4 MB. */
 const MAX_BASE64_LENGTH = 6_000_000;
-const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+]);
+/** Base64 of the "%PDF-" magic every real PDF starts with. */
+const PDF_BASE64_PREFIX = "JVBERi";
 const RATE_LIMIT = { limit: 20, windowMs: 60 * 60 * 1000 };
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -58,28 +66,42 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  let body: { mimeType?: unknown; imageBase64?: unknown };
+  let body: { mimeType?: unknown; fileBase64?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
-    return errorResponse(400, "Expected a JSON body with the receipt image.");
+    return errorResponse(400, "Expected a JSON body with the receipt file.");
   }
 
   const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
-  const imageBase64 =
-    typeof body.imageBase64 === "string" ? body.imageBase64 : "";
+  const fileBase64 =
+    typeof body.fileBase64 === "string" ? body.fileBase64 : "";
   if (!ALLOWED_MIME_TYPES.has(mimeType)) {
-    return errorResponse(400, "That image type is not supported. Use a JPEG or PNG photo.");
+    return errorResponse(
+      400,
+      "That file type is not supported. Use a JPEG or PNG photo, or a PDF.",
+    );
   }
-  if (imageBase64 === "" || imageBase64.length > MAX_BASE64_LENGTH) {
-    return errorResponse(413, "That photo is too large. Try a smaller one.");
+  if (fileBase64 === "" || fileBase64.length > MAX_BASE64_LENGTH) {
+    return errorResponse(
+      413,
+      mimeType === "application/pdf"
+        ? "That PDF is too large. Try one under 4 MB."
+        : "That photo is too large. Try a smaller one.",
+    );
+  }
+  if (
+    mimeType === "application/pdf" &&
+    !fileBase64.startsWith(PDF_BASE64_PREFIX)
+  ) {
+    return errorResponse(400, "That file is not really a PDF.");
   }
 
   try {
     const rawExtraction = await generateStructuredJson<unknown>({
       prompt: RECEIPT_EXTRACTION_PROMPT,
       responseSchema: RECEIPT_RESPONSE_SCHEMA,
-      image: { mimeType, base64Data: imageBase64 },
+      document: { mimeType, base64Data: fileBase64 },
     });
     return jsonResponse(200, validateExtractedReceipt(rawExtraction));
   } catch (error) {

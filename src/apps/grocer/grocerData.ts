@@ -3,7 +3,7 @@ import type {
   CategoryRow,
   ProductRow,
 } from "../../shared/db/grocerTypes";
-import type { PreparedPhoto } from "./imagePrep";
+import type { PreparedReceiptFile } from "./receiptFile";
 import type { ProductSuggestion } from "./manualEntry";
 import {
   euroInputToCents,
@@ -76,11 +76,11 @@ export async function fetchProductSuggestions(): Promise<ProductSuggestion[]> {
 }
 
 /**
- * Sends a prepared photo to the extraction endpoint with the current
- * session token and returns the structured extraction.
+ * Sends a prepared receipt file (photo or PDF) to the extraction
+ * endpoint with the current session token and returns the extraction.
  */
 export async function extractReceipt(
-  photo: PreparedPhoto,
+  file: PreparedReceiptFile,
   accessToken: string,
 ): Promise<ExtractedReceipt> {
   const response = await fetch("/api/extract-receipt", {
@@ -90,8 +90,8 @@ export async function extractReceipt(
       Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({
-      mimeType: photo.mimeType,
-      imageBase64: photo.base64Data,
+      mimeType: file.mimeType,
+      fileBase64: file.base64Data,
     }),
   });
   const payload = (await response.json().catch(() => null)) as
@@ -350,8 +350,8 @@ export async function resolveProductForItem(
 export interface SaveReceiptOptions {
   ownerId: string;
   draft: ReceiptDraft;
-  /** Prepared photo to keep, or null to save without one. */
-  photo: PreparedPhoto | null;
+  /** Prepared receipt file to keep, or null to save without one. */
+  file: PreparedReceiptFile | null;
   /** Save even though the fingerprint already exists. */
   allowDuplicate: boolean;
   /** Manual entry: the store chain may be left empty. */
@@ -360,14 +360,14 @@ export interface SaveReceiptOptions {
 
 /**
  * Saves a reviewed receipt: products + aliases first (harmless if a
- * later step fails), then the photo, then receipt + items. If the
+ * later step fails), then the kept file, then receipt + items. If the
  * items insert fails the receipt row is removed again, so the review
  * state can simply be retried.
  *
  * @throws With a user-readable message; the draft stays intact.
  */
 export async function saveReceipt(options: SaveReceiptOptions): Promise<void> {
-  const { ownerId, draft, photo, allowDuplicate } = options;
+  const { ownerId, draft, file, allowDuplicate } = options;
   const supabase = requireSupabaseClient();
   const { purchasedAtIso, totalCents, fingerprint } = await parseDraftHeader(
     draft,
@@ -383,17 +383,20 @@ export async function saveReceipt(options: SaveReceiptOptions): Promise<void> {
   }
 
   const receiptId = crypto.randomUUID();
+  // photo_path holds the kept file whatever its kind: .jpg for a
+  // photo, .pdf for a PDF (the extension is how saved purchases tell
+  // them apart; no kept file at all means manual entry).
   let photoPath: string | null = null;
-  if (photo !== null) {
-    photoPath = `${ownerId}/${receiptId}.jpg`;
+  if (file !== null) {
+    photoPath = `${ownerId}/${receiptId}.${file.kind === "pdf" ? "pdf" : "jpg"}`;
     const { error } = await supabase.storage
       .from("receipt-photos")
-      .upload(photoPath, photo.blob, {
-        contentType: "image/jpeg",
+      .upload(photoPath, file.blob, {
+        contentType: file.mimeType,
         upsert: true,
       });
     if (error !== null) {
-      throw new PhotoUploadError(error.message);
+      throw new FileUploadError(error.message);
     }
   }
 
@@ -452,10 +455,10 @@ export function draftItemRows(
   }));
 }
 
-/** Photo storage failed; the caller may offer saving without it. */
-export class PhotoUploadError extends Error {
+/** Kept-file storage failed; the caller may offer saving without it. */
+export class FileUploadError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "PhotoUploadError";
+    this.name = "FileUploadError";
   }
 }
