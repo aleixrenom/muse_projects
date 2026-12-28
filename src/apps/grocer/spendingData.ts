@@ -10,10 +10,10 @@ import { formatCents } from "./receiptDraft";
  * deposit. Discount and deposit are stored separately for price
  * history, but the paid total already accounts for both, and line
  * totals sum to the receipt total, so dashboard totals reconcile
- * with receipts. Lines without a product/category count as "Other"
- * (a non-food bucket, so the non-food toggle hides them too).
- * Takeout is food, but has its own display toggle (off by default):
- * while off it is excluded exactly like non-food, row shown muted.
+ * with receipts. Lines without a product/category count as "Other".
+ * Display options can deactivate any category; an inactive
+ * category is excluded from every dashboard number, its row shown
+ * muted as "excluded". All categories are active by default.
  */
 
 /** One receipt line flattened with its receipt and category. */
@@ -52,10 +52,10 @@ export interface MonthSpending {
   /** Category slug to cents, only categories with counted spend. */
   byCategory: Map<string, number>;
   /**
-   * Category slug to cents left out by a display toggle (non-food,
-   * or Takeout while its toggle is off),
-   * so the breakdown can mark those rows excluded (with the real
-   * amount for screen readers) instead of showing a misleading 0.
+   * Category slug to cents left out because the category is
+   * deactivated in display options, so the breakdown can mark
+   * those rows excluded (with the real amount for screen readers)
+   * instead of showing a misleading 0.
    */
   excludedByCategory: Map<string, number>;
   /** Payer display label to cents. */
@@ -77,55 +77,60 @@ const MONTH_SHORT_NAMES = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/** Dashboard toggle states, persisted per browser origin. */
+/** Dashboard display options, persisted per browser origin. */
 export interface DashboardToggles {
-  includeNonFood: boolean;
-  /** Takeout counted in totals; off by default (deactivated). */
-  includeTakeout: boolean;
   showPayerSplit: boolean;
   showLocationSplit: boolean;
+  /**
+   * Slugs of categories deactivated in display options. Storing the
+   * inactive list (rather than the active one) means every category
+   * is active by default, including any added later.
+   */
+  inactiveCategoryIds: string[];
 }
 
-/** localStorage key for the dashboard toggles. */
+/** localStorage key for the dashboard display options. */
 export const DASHBOARD_TOGGLES_STORAGE_KEY = "grocer:dashboard-toggles:v1";
 
-/** Toggle defaults: non-food counted in, both splits hidden. */
+/** Defaults: both splits hidden, every category active. */
 export const DEFAULT_DASHBOARD_TOGGLES: DashboardToggles = {
-  includeNonFood: true,
-  includeTakeout: false,
   showPayerSplit: false,
   showLocationSplit: false,
+  inactiveCategoryIds: [],
 };
 
 /**
- * Validates a stored toggle value. Anything absent or corrupt falls
- * back to the defaults, field by field, so one bad value cannot
- * break the dashboard.
+ * Validates a stored display-options value. Anything absent or
+ * corrupt falls back to the defaults, field by field, so one bad
+ * value cannot break the dashboard. Values saved before per-category
+ * toggles existed carried includeNonFood/includeTakeout instead;
+ * those are ignored on purpose — everyone resets to all categories
+ * active — while the payer/location choices carry over.
  */
 export function parseDashboardToggles(value: unknown): DashboardToggles {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return { ...DEFAULT_DASHBOARD_TOGGLES };
+    return { ...DEFAULT_DASHBOARD_TOGGLES, inactiveCategoryIds: [] };
   }
   const record = value as Record<string, unknown>;
+  const inactiveCategoryIds = Array.isArray(record.inactiveCategoryIds)
+    ? [
+        ...new Set(
+          record.inactiveCategoryIds.filter(
+            (id): id is string => typeof id === "string" && id !== "",
+          ),
+        ),
+      ]
+    : [];
   return {
-    includeNonFood:
-      typeof record.includeNonFood === "boolean"
-        ? record.includeNonFood
-        : DEFAULT_DASHBOARD_TOGGLES.includeNonFood,
-    // Absent in values stored before this toggle existed: default off.
-    includeTakeout:
-      typeof record.includeTakeout === "boolean"
-        ? record.includeTakeout
-        : DEFAULT_DASHBOARD_TOGGLES.includeTakeout,
     showPayerSplit:
       typeof record.showPayerSplit === "boolean"
         ? record.showPayerSplit
         : DEFAULT_DASHBOARD_TOGGLES.showPayerSplit,
-    // Absent in values stored before this toggle existed: default off.
     showLocationSplit:
       typeof record.showLocationSplit === "boolean"
         ? record.showLocationSplit
         : DEFAULT_DASHBOARD_TOGGLES.showLocationSplit,
+    inactiveCategoryIds,
   };
 }
 
@@ -198,17 +203,14 @@ export function payerDisplayLabel(
 }
 
 /**
- * Whether a category counts toward dashboard totals under the
- * display toggles: non-food needs its toggle, and Takeout (food,
- * but deactivated by default) needs its own.
+ * Whether a category counts toward dashboard totals: every
+ * category counts unless deactivated in display options.
  */
 export function isCategoryCounted(
   category: CategoryRow,
-  includeNonFood: boolean,
-  includeTakeout: boolean,
+  inactiveCategoryIds: ReadonlySet<string>,
 ): boolean {
-  if (category.id === "takeout") return includeTakeout;
-  return category.is_food || includeNonFood;
+  return !inactiveCategoryIds.has(category.id);
 }
 
 /** Trims a store name part and collapses runs of whitespace. */
@@ -306,7 +308,7 @@ function storeGroupKey(line: SpendingLine): string {
 /**
  * The category a line belongs to. Uncategorised or unknown-category
  * lines land in Other. Whether it counts toward totals depends on
- * the non-food toggle; callers check `is_food`.
+ * the display options; callers check `isCategoryCounted`.
  */
 function resolveCategory(
   line: SpendingLine,
@@ -321,17 +323,15 @@ function resolveCategory(
 
 /**
  * Aggregates lines into per-month totals, category breakdowns,
- * payer splits and store totals. Non-food categories
- * (Household/Pet/Other) are left out unless `includeNonFood` is
- * set, and Takeout unless `includeTakeout` is set; payer and store
- * totals follow the same rule so every number on the dashboard
- * agrees. `payerNames` maps member last-four to configured names.
+ * payer splits and store totals. Categories deactivated in display
+ * options are left out; payer and store totals follow the same rule
+ * so every number on the dashboard agrees. `payerNames` maps member
+ * last-four to configured names.
  */
 export function aggregateSpending(
   lines: SpendingLine[],
   categories: CategoryRow[],
-  includeNonFood: boolean,
-  includeTakeout = false,
+  inactiveCategoryIds: ReadonlySet<string>,
   payerNames?: ReadonlyMap<string, string>,
 ): Map<MonthKey, MonthSpending> {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
@@ -361,7 +361,7 @@ export function aggregateSpending(
       };
       months.set(key, month);
     }
-    if (!isCategoryCounted(category, includeNonFood, includeTakeout)) {
+    if (!isCategoryCounted(category, inactiveCategoryIds)) {
       // Not counted anywhere, but remembered so the category row can
       // say "excluded" instead of pretending nothing was spent.
       month.excludedByCategory.set(
@@ -439,16 +439,15 @@ function previousMonthName(inspected: MonthKey, previous: MonthKey): string {
  * month is partial, so it compares month-to-date against the same
  * days last month (capped at that month's last day, e.g. Mar 31
  * compares against Feb 1–28); older months compare in full. The
- * display toggles apply to both sides. The inspected total and
+ * deactivated categories apply to both sides. The inspected total and
  * category breakdown elsewhere still show the full month's actuals.
  */
 export function monthComparison(
   lines: SpendingLine[],
   categories: CategoryRow[],
-  includeNonFood: boolean,
+  inactiveCategoryIds: ReadonlySet<string>,
   inspectedMonth: MonthKey,
   now: Date,
-  includeTakeout = false,
 ): MonthComparison {
   const previousMonth = addMonths(inspectedMonth, -1);
   const sameDays =
@@ -470,7 +469,7 @@ export function monthComparison(
     const inPrevious = key === previousMonth && day <= previousDayLimit;
     if (!inInspected && !inPrevious) continue;
     const category = resolveCategory(line, categoryById);
-    if (!isCategoryCounted(category, includeNonFood, includeTakeout)) continue;
+    if (!isCategoryCounted(category, inactiveCategoryIds)) continue;
     if (inInspected) inspectedCents += line.lineTotalCents;
     if (inPrevious) previousCents += line.lineTotalCents;
   }
@@ -505,7 +504,7 @@ export interface CategorySpend {
   cents: number;
   /** Share of the month total, 0–100; 0 for empty/excluded rows. */
   percent: number;
-  /** Row left out by a display toggle: shown, but not counted. */
+  /** Row deactivated in display options: shown, but not counted. */
   excluded: boolean;
 }
 
@@ -513,22 +512,20 @@ export interface CategorySpend {
  * Every category as a row, always — the dashboard box keeps one
  * height whichever month is inspected. Counted spend comes first,
  * biggest first; empty categories follow in canonical order; rows
- * excluded by the non-food toggle sit last, also in canonical
+ * deactivated in display options sit last, also in canonical
  * order, carrying their real amount so the UI can mark them
- * excluded rather than zero. Takeout is excluded the same way
- * while its toggle is off.
+ * excluded rather than zero.
  */
 export function categoryBreakdown(
   month: MonthSpending | undefined,
   categories: CategoryRow[],
-  includeNonFood: boolean,
-  includeTakeout = false,
+  inactiveCategoryIds: ReadonlySet<string>,
 ): CategorySpend[] {
   const totalCents = month?.totalCents ?? 0;
   const rows = [...categories]
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((category): CategorySpend => {
-      const excluded = !isCategoryCounted(category, includeNonFood, includeTakeout);
+      const excluded = !isCategoryCounted(category, inactiveCategoryIds);
       const cents = excluded
         ? (month?.excludedByCategory.get(category.id) ?? 0)
         : (month?.byCategory.get(category.id) ?? 0);
@@ -622,19 +619,16 @@ export interface TopProducts {
  * product on two lines of one receipt, e.g. full-price plus
  * discounted, is one occasion, its lines summed), ties broken by
  * most recently purchased, then name. Categories come back in
- * canonical order, only those with items; categories excluded by
- * a display toggle (non-food, or Takeout while off) are omitted,
- * matching what the totals count. Uncategorised lines group under
- * Other by their printed
- * name.
+ * canonical order, only those with items; categories deactivated
+ * in display options are omitted, matching what the totals count.
+ * Uncategorised lines group under Other by their printed name.
  */
 export function topProducts(
   lines: SpendingLine[],
   categories: CategoryRow[],
-  includeNonFood: boolean,
+  inactiveCategoryIds: ReadonlySet<string>,
   month: MonthKey,
   limit = 5,
-  includeTakeout = false,
 ): TopProducts[] {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
   interface ItemGroup {
@@ -649,7 +643,7 @@ export function topProducts(
   for (const line of lines) {
     if (monthKeyOf(line.purchasedAt) !== month) continue;
     const category = resolveCategory(line, categoryById);
-    if (!isCategoryCounted(category, includeNonFood, includeTakeout)) continue;
+    if (!isCategoryCounted(category, inactiveCategoryIds)) continue;
     const name =
       line.productName !== null && line.productName.trim() !== ""
         ? line.productName.trim()

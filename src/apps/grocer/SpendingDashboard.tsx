@@ -44,7 +44,7 @@ import {
  * Grocer spending dashboard (phase 2): the inspected month's category
  * breakdown is the main view; the 6-month comparison below it is
  * secondary and doubles as the month picker. Display options
- * (non-food on, Takeout off, payer and location splits off) live in a
+ * (payer and location splits off, every category included) live in a
  * drawer behind a quiet borderless button under the header,
  * persisted in localStorage; opposite it, a matching button opens
  * the top-products modal for the inspected month.
@@ -74,8 +74,11 @@ export function SpendingDashboard({
   const [toggles, setToggles] = useState<DashboardToggles>(() =>
     parseDashboardToggles(readStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY)),
   );
-  const { includeNonFood, includeTakeout, showPayerSplit, showLocationSplit } =
-    toggles;
+  const { showPayerSplit, showLocationSplit } = toggles;
+  const inactiveCategoryIds = useMemo(
+    () => new Set(toggles.inactiveCategoryIds),
+    [toggles.inactiveCategoryIds],
+  );
   const updateToggles = (next: DashboardToggles) => {
     setToggles(next);
     writeStoredJson(DASHBOARD_TOGGLES_STORAGE_KEY, next);
@@ -143,11 +146,10 @@ export function SpendingDashboard({
         : aggregateSpending(
             lines,
             effectiveCategories,
-            includeNonFood,
-            includeTakeout,
+            inactiveCategoryIds,
             payerNameMap(payerNames.mappings),
           ),
-    [lines, effectiveCategories, includeNonFood, includeTakeout, payerNames],
+    [lines, effectiveCategories, inactiveCategoryIds, payerNames],
   );
 
   if (loadError !== null) {
@@ -194,24 +196,20 @@ export function SpendingDashboard({
   const comparison = monthComparison(
     lines,
     effectiveCategories,
-    includeNonFood,
+    inactiveCategoryIds,
     inspectedMonth,
     new Date(),
-    includeTakeout,
   );
   const breakdown = categoryBreakdown(
     inspected,
     effectiveCategories,
-    includeNonFood,
-    includeTakeout,
+    inactiveCategoryIds,
   );
   const groups = topProducts(
     lines,
     effectiveCategories,
-    includeNonFood,
+    inactiveCategoryIds,
     inspectedMonth,
-    5,
-    includeTakeout,
   );
   const payers = payerBreakdown(inspected);
   const locations = locationBreakdown(inspected);
@@ -262,6 +260,7 @@ export function SpendingDashboard({
       </div>
       <DisplayOptionsDrawer
         open={optionsOpen}
+        categories={effectiveCategories}
         toggles={toggles}
         onChange={updateToggles}
         onClose={closeOptions}
@@ -291,7 +290,7 @@ export function SpendingDashboard({
           <h3 className="grocer-dashboard-main-heading">By category</h3>
           {inspectedTotal <= 0 && (
             <p className="sr-only">
-              No {includeNonFood ? "" : "food "}spending recorded in{" "}
+              No counted spending recorded in{" "}
               {monthLabel(inspectedMonth)}.
             </p>
           )}
@@ -422,7 +421,7 @@ interface BreakdownRow {
   label: string;
   cents: number;
   percent: number;
-  /** Left out by a toggle: empty bar, "excluded" instead of a value. */
+  /** Category deactivated: empty bar, "excluded" instead of a value. */
   excluded?: boolean;
   /** Empty row: rendered muted so real spend stands out. */
   muted?: boolean;
