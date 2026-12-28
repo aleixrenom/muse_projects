@@ -1189,6 +1189,44 @@ select.grocer-input {
   transform: translateX(20px);
 }
 
+/* "Include categories" subheader, mirroring the theme drawer's thin
+   family labels so the twelve category toggles need no descriptions. */
+.grocer-options-subheader {
+  margin: 1.05rem 0 0.2rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+
+/* Category toggles: compact rows with a smaller switch. */
+.grocer-option-row-compact {
+  padding: 8px 2px;
+  gap: 10px;
+}
+
+.grocer-option-label-compact {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.grocer-switch-small {
+  width: 38px;
+  height: 22px;
+}
+
+.grocer-switch-small .grocer-switch-thumb {
+  width: 16px;
+  height: 16px;
+}
+
+.grocer-switch-small.grocer-switch-on .grocer-switch-thumb {
+  transform: translateX(16px);
+}
+
 .grocer-breakdown {
   list-style: none;
   margin: 4px 0 0;
@@ -1817,6 +1855,13 @@ select.grocer-input {
   letter-spacing: 0.05em;
 }
 
+:root[data-workshop-theme="paper"] .grocer-options-subheader {
+  font-family: var(--font-display);
+  color: #7a1f1f;
+  border-bottom: 1px solid rgba(201, 173, 106, 0.7);
+  padding-bottom: 0.3rem;
+}
+
 :root[data-workshop-theme="paper"] .grocer-top-products-modal {
   background: var(--paper-page);
   background-attachment: fixed;
@@ -1901,6 +1946,11 @@ select.grocer-input {
 :root[data-workshop-theme="starship"] .grocer-options-head h2 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+:root[data-workshop-theme="starship"] .grocer-options-subheader {
+  font-family: var(--font-display);
+  color: #7df9ff;
 }
 
 :root[data-workshop-theme="starship"] .grocer-top-products-modal {
@@ -2631,6 +2681,7 @@ select.grocer-input {
 }
 
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-label,
+:root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-options-subheader,
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-option-label,
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-dashboard-month,
 :root:is([data-workshop-theme="swiss-light"], [data-workshop-theme="swiss-dark"]) .grocer-chat-input-label {
@@ -2722,6 +2773,7 @@ select.grocer-input {
     0 0 14px -4px rgba(255, 45, 149, 0.7);
 }
 :root[data-workshop-theme="arcade"] .grocer-label,
+:root[data-workshop-theme="arcade"] .grocer-options-subheader,
 :root[data-workshop-theme="arcade"] .grocer-option-label,
 :root[data-workshop-theme="arcade"] .grocer-dashboard-month,
 :root[data-workshop-theme="arcade"] .grocer-chat-input-label {

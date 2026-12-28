@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon } from "../../shared/components/icons";
 import { IconButton } from "../../shared/components/IconButton";
+import type { CategoryRow } from "../../shared/db/grocerTypes";
 import type { DashboardToggles } from "./spendingData";
 
 /**
@@ -8,11 +9,17 @@ import type { DashboardToggles } from "./spendingData";
  * right-hand drawer (same pattern as the theme drawer: opaque,
  * slides in, backdrop tap / close button / Escape to dismiss) so
  * the dashboard itself stays uncluttered. Changes apply and persist
- * immediately, behind the drawer.
+ * immediately, behind the drawer. Below the two split options, an
+ * "Include categories" section (subheader like the theme drawer's
+ * family labels) holds one small toggle per category, no
+ * descriptions — the subheader explains them. All categories start
+ * active; the drawer scrolls when the list outgrows the screen.
  */
 
 interface DisplayOptionsDrawerProps {
   open: boolean;
+  /** All categories, listed in dashboard (sort) order. */
+  categories: CategoryRow[];
   toggles: DashboardToggles;
   onChange: (next: DashboardToggles) => void;
   onClose: () => void;
@@ -20,6 +27,7 @@ interface DisplayOptionsDrawerProps {
 
 export function DisplayOptionsDrawer({
   open,
+  categories,
   toggles,
   onChange,
   onClose,
@@ -86,22 +94,6 @@ export function DisplayOptionsDrawer({
           </IconButton>
         </div>
         <OptionSwitch
-          label="Include non-food"
-          description="Count Household, Pet and Other in the totals"
-          checked={toggles.includeNonFood}
-          onToggle={() =>
-            onChange({ ...toggles, includeNonFood: !toggles.includeNonFood })
-          }
-        />
-        <OptionSwitch
-          label="Include Takeout"
-          description="Count restaurant and café food in the totals"
-          checked={toggles.includeTakeout}
-          onToggle={() =>
-            onChange({ ...toggles, includeTakeout: !toggles.includeTakeout })
-          }
-        />
-        <OptionSwitch
           label="Payer split"
           description="Show who paid, by name or card number"
           checked={toggles.showPayerSplit}
@@ -120,20 +112,49 @@ export function DisplayOptionsDrawer({
             })
           }
         />
+        <h3 className="grocer-options-subheader">Include categories</h3>
+        {[...categories]
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((category) => {
+            const active = !toggles.inactiveCategoryIds.includes(category.id);
+            return (
+              <OptionSwitch
+                key={category.id}
+                compact
+                label={category.display_name}
+                checked={active}
+                onToggle={() =>
+                  onChange({
+                    ...toggles,
+                    inactiveCategoryIds: active
+                      ? [...toggles.inactiveCategoryIds, category.id]
+                      : toggles.inactiveCategoryIds.filter(
+                          (id) => id !== category.id,
+                        ),
+                  })
+                }
+              />
+            );
+          })}
       </aside>
     </>
   );
 }
 
-/** One labelled on/off switch row in the drawer. */
+/**
+ * One labelled on/off switch row in the drawer. The compact form
+ * (category toggles) drops the description and shrinks the switch.
+ */
 function OptionSwitch({
   label,
   description,
+  compact = false,
   checked,
   onToggle,
 }: {
   label: string;
-  description: string;
+  description?: string;
+  compact?: boolean;
   checked: boolean;
   onToggle: () => void;
 }) {
@@ -142,15 +163,23 @@ function OptionSwitch({
       type="button"
       role="switch"
       aria-checked={checked}
-      className="grocer-option-row"
+      className={`grocer-option-row${compact ? " grocer-option-row-compact" : ""}`}
       onClick={onToggle}
     >
       <span className="grocer-option-text">
-        <span className="grocer-option-label">{label}</span>
-        <span className="grocer-option-description">{description}</span>
+        <span
+          className={
+            compact ? "grocer-option-label-compact" : "grocer-option-label"
+          }
+        >
+          {label}
+        </span>
+        {description !== undefined && (
+          <span className="grocer-option-description">{description}</span>
+        )}
       </span>
       <span
-        className={`grocer-switch${checked ? " grocer-switch-on" : ""}`}
+        className={`grocer-switch${compact ? " grocer-switch-small" : ""}${checked ? " grocer-switch-on" : ""}`}
         aria-hidden="true"
       >
         <span className="grocer-switch-thumb" />
