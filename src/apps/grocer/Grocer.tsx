@@ -6,7 +6,7 @@ import { sendMagicLink, signOut } from "../../shared/auth/magicLink";
 import { useSession } from "../../shared/auth/useSession";
 import type { CategoryRow } from "../../shared/db/grocerTypes";
 import {
-  PhotoUploadError,
+  FileUploadError,
   applyLearnedAliases,
   extractReceipt,
   fetchCategories,
@@ -15,7 +15,10 @@ import {
   saveReceipt,
 } from "./grocerData";
 import { GrocerChat } from "./GrocerChat";
-import { prepareReceiptPhoto, type PreparedPhoto } from "./imagePrep";
+import {
+  prepareReceiptFile,
+  type PreparedReceiptFile,
+} from "./receiptFile";
 import { ReviewReceipt } from "./ReviewReceipt";
 import { SavedPurchases } from "./SavedPurchases";
 import { SpendingDashboard } from "./SpendingDashboard";
@@ -28,8 +31,8 @@ import {
 import "./grocer.css";
 
 /**
- * Grocer: photograph a Finnish grocery receipt (or type a purchase
- * in manually), review it, save it to the private database. The
+ * Grocer: add a Finnish grocery receipt photo or PDF (or type a
+ * purchase in manually), review it, save it to the private database. The
  * home screen is Add receipt / Add manually plus the spending
  * dashboard, with the Ask Grocer chatbot
  * floating bottom-right, plus a saved-purchases submenu for
@@ -180,15 +183,17 @@ type GrocerView =
   | { kind: "extracting" }
   | {
       kind: "review";
-      /** Manual entry reuses review with a blank draft and no photo. */
+      /** Manual entry reuses review with a blank draft and no file. */
       mode: "receipt" | "manual";
       draft: ReceiptDraft;
-      photo: PreparedPhoto | null;
-      /** Downscaled copy for the strip; higher-res copy for the viewer.
-       * Both are in-memory blobs: an object URL from the picked File
+      file: PreparedReceiptFile | null;
+      /** Photo: downscaled copy for the strip, higher-res for the
+       * viewer. PDF: chip name + object URL opening the original.
+       * All from in-memory blobs: an object URL from the picked File
        * itself can fail to load later on Android. */
       photoUrl: string | null;
       viewerPhotoUrl: string | null;
+      pdfFile: { name: string; url: string } | null;
     };
 
 interface SignedInGrocerProps {
@@ -212,7 +217,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
   const [saving, setSaving] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState(false);
-  const [photoFailed, setPhotoFailed] = useState(false);
+  const [fileFailed, setFileFailed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -222,25 +227,33 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
     void fetchProductSuggestions().then(setProductSuggestions);
   }, []);
 
-  /** Photo picked: prepare, extract, prefill aliases, open review. */
-  const handlePhotoChosen = async (file: File) => {
+  /** Receipt picked: prepare, extract, prefill aliases, open review. */
+  const handleReceiptChosen = async (picked: File) => {
     setHomeError(null);
     setNotice(null);
     setView({ kind: "extracting" });
     try {
-      const photo = await prepareReceiptPhoto(file);
-      const extracted = await extractReceipt(photo, accessToken);
+      const file = await prepareReceiptFile(picked);
+      const extracted = await extractReceipt(file, accessToken);
       const draft = await applyLearnedAliases(draftFromExtraction(extracted));
       setReviewError(null);
       setDuplicateWarning(false);
-      setPhotoFailed(false);
+      setFileFailed(false);
       setView({
         kind: "review",
         mode: "receipt",
         draft,
-        photo,
-        photoUrl: URL.createObjectURL(photo.blob),
-        viewerPhotoUrl: URL.createObjectURL(photo.viewerBlob),
+        file,
+        photoUrl:
+          file.kind === "photo" ? URL.createObjectURL(file.blob) : null,
+        viewerPhotoUrl:
+          file.kind === "photo"
+            ? URL.createObjectURL(file.viewerBlob)
+            : null,
+        pdfFile:
+          file.kind === "pdf"
+            ? { name: file.fileName, url: URL.createObjectURL(file.blob) }
+            : null,
       });
     } catch (error) {
       setView({ kind: "home" });
@@ -258,14 +271,15 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
     setNotice(null);
     setReviewError(null);
     setDuplicateWarning(false);
-    setPhotoFailed(false);
+    setFileFailed(false);
     setView({
       kind: "review",
       mode: "manual",
       draft: blankManualDraft(),
-      photo: null,
+      file: null,
       photoUrl: null,
       viewerPhotoUrl: null,
+      pdfFile: null,
     });
   };
 
@@ -274,18 +288,19 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       if (view.photoUrl !== null) URL.revokeObjectURL(view.photoUrl);
       if (view.viewerPhotoUrl !== null)
         URL.revokeObjectURL(view.viewerPhotoUrl);
+      if (view.pdfFile !== null) URL.revokeObjectURL(view.pdfFile.url);
     }
     setView({ kind: "home" });
   };
 
   /**
    * Saves the reviewed draft. First save checks for a duplicate and
-   * warns; "Save anyway" and "Save without photo" re-enter with the
+   * warns; "Save anyway" and "Save without file" re-enter with the
    * corresponding allowance.
    */
   const handleSave = async (options: {
     allowDuplicate: boolean;
-    includePhoto: boolean;
+    includeFile: boolean;
   }) => {
     if (view.kind !== "review" || saving) return;
     const manual = view.mode === "manual";
@@ -305,7 +320,7 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       await saveReceipt({
         ownerId: userId,
         draft,
-        photo: options.includePhoto ? view.photo : null,
+        file: options.includeFile ? view.file : null,
         allowDuplicate: options.allowDuplicate,
         allowEmptyChain: manual,
       });
@@ -314,8 +329,8 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
       void fetchProductSuggestions().then(setProductSuggestions);
       setDashboardRefreshKey((key) => key + 1);
     } catch (error) {
-      if (error instanceof PhotoUploadError) {
-        setPhotoFailed(true);
+      if (error instanceof FileUploadError) {
+        setFileFailed(true);
       } else {
         setReviewError(
           error instanceof Error
@@ -363,23 +378,24 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
         productSuggestions={productSuggestions}
         photoUrl={view.photoUrl}
         viewerPhotoUrl={view.viewerPhotoUrl}
+        pdfFile={view.pdfFile}
         saving={saving}
         error={reviewError}
         duplicateWarning={duplicateWarning}
-        photoFailed={photoFailed}
+        fileFailed={fileFailed}
         onDraftChange={(draft) => setView({ ...view, draft })}
         onSave={() =>
-          void handleSave({ allowDuplicate: false, includePhoto: true })
+          void handleSave({ allowDuplicate: false, includeFile: true })
         }
         onSaveAnyway={() => {
           setDuplicateWarning(false);
-          void handleSave({ allowDuplicate: true, includePhoto: true });
+          void handleSave({ allowDuplicate: true, includeFile: true });
         }}
-        onSaveWithoutPhoto={() => {
-          setPhotoFailed(false);
+        onSaveWithoutFile={() => {
+          setFileFailed(false);
           void handleSave({
             allowDuplicate: duplicateWarning,
-            includePhoto: false,
+            includeFile: false,
           });
         }}
         onCancel={closeReview}
@@ -405,12 +421,12 @@ function SignedInGrocer({ userId, email, accessToken }: SignedInGrocerProps) {
           ref={fileInputRef}
           className="grocer-file-input"
           type="file"
-          accept="image/*"
-          aria-label="Receipt photo"
+          accept="image/*,application/pdf"
+          aria-label="Receipt photo or PDF"
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
-            if (file !== undefined) void handlePhotoChosen(file);
+            if (file !== undefined) void handleReceiptChosen(file);
           }}
         />
         <div className="grocer-add-actions">

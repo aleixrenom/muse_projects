@@ -22,15 +22,16 @@ import {
  * warns but never blocks saving). The receipt photo stays visible
  * while scrolling — a sticky strip on mobile, pinned beside the form
  * on wide screens — and opens fullscreen (pinch-zoom)
- * for checking lines against the paper.
+ * for checking lines against the paper. A PDF receipt gets no
+ * preview: a file chip in the strip's place opens the original.
  */
 
 interface ReviewReceiptProps {
   draft: ReceiptDraft;
   categories: CategoryRow[];
   /**
-   * "receipt": extracted draft with photo and total check.
-   * "manual": blank purchase typed by hand — no photo, store/card
+   * "receipt": extracted draft with kept file and total check.
+   * "manual": blank purchase typed by hand — no file, store/card
    * optional, total auto-summed, product autocomplete.
    */
   mode: "receipt" | "manual";
@@ -46,16 +47,18 @@ interface ReviewReceiptProps {
   photoUrl: string | null;
   /** Higher-res photo URL for the fullscreen viewer (readable print). */
   viewerPhotoUrl: string | null;
+  /** Kept PDF instead of a photo: chip name + URL that opens it. */
+  pdfFile: { name: string; url: string } | null;
   saving: boolean;
   error: string | null;
   /** Set when a duplicate was detected and needs confirmation. */
   duplicateWarning: boolean;
-  /** Set when the photo upload failed; saving without it is offered. */
-  photoFailed: boolean;
+  /** Set when the file upload failed; saving without it is offered. */
+  fileFailed: boolean;
   onDraftChange: (draft: ReceiptDraft) => void;
   onSave: () => void;
   onSaveAnyway: () => void;
-  onSaveWithoutPhoto: () => void;
+  onSaveWithoutFile: () => void;
   onCancel: () => void;
   /** Dismisses the duplicate warning without leaving (editing). */
   onDismissDuplicate?: () => void;
@@ -190,6 +193,23 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
               />
               <span className="grocer-photo-strip-hint">Tap to zoom</span>
             </button>
+          </div>
+        )}
+        {props.pdfFile !== null && (
+          <div className="grocer-review-photo">
+            <a
+              className="grocer-file-chip"
+              href={props.pdfFile.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open the receipt PDF ${props.pdfFile.name}`}
+            >
+              <PdfFileIcon />
+              <span className="grocer-file-chip-name">
+                {props.pdfFile.name}
+              </span>
+              <span className="grocer-file-chip-hint">Tap to open</span>
+            </a>
           </div>
         )}
 
@@ -376,17 +396,20 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
             </div>
           )}
 
-          {props.photoFailed && (
+          {props.fileFailed && (
             <div className="grocer-warning grocer-confirm" role="alert">
-              <p>The receipt photo could not be stored. Save without it?</p>
+              <p>
+                The receipt {props.pdfFile !== null ? "PDF" : "photo"} could
+                not be stored. Save without it?
+              </p>
               <div className="grocer-confirm-actions">
                 <button
                   className="grocer-button"
                   type="button"
                   disabled={saving}
-                  onClick={props.onSaveWithoutPhoto}
+                  onClick={props.onSaveWithoutFile}
                 >
-                  Save without photo
+                  Save without {props.pdfFile !== null ? "PDF" : "photo"}
                 </button>
                 <button
                   className="grocer-button grocer-button-secondary"
@@ -394,7 +417,7 @@ export function ReviewReceipt(props: ReviewReceiptProps) {
                   disabled={saving}
                   onClick={props.onSave}
                 >
-                  Retry with photo
+                  Retry with {props.pdfFile !== null ? "PDF" : "photo"}
                 </button>
               </div>
             </div>
@@ -723,6 +746,26 @@ function ProductNameAutocomplete({
         </ul>
       )}
     </div>
+  );
+}
+
+/** Document icon for a kept PDF (review chip, saved-list thumb). */
+export function PdfFileIcon() {
+  return (
+    <svg
+      className="grocer-pdf-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 17v-4h1.6a1.8 1.8 0 0 1 0 3.6H9" />
+    </svg>
   );
 }
 
