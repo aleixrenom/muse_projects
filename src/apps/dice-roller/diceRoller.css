@@ -3,14 +3,19 @@
    every family works; layout is fixed across themes, only the skin
    changes. Decorative borders paint inside existing space. */
 
-/* Same body reset as the other apps: without it the browser's
-   default 8px margin wraps the 100dvh app box and the page can
-   scroll sideways and down past its bounds. */
+/* Same body reset as the other apps: without the margin reset the
+   browser's default 8px margin wraps the 100dvh app box and the
+   page can scroll sideways and down past its bounds. The
+   overflow-x containment must live on body, not just .dr-app: the
+   shared theme drawer is fixed, translated 105% off-canvas when
+   closed, and rendered outside .dr-app, so without this it widens
+   the document and the page scrolls sideways into empty space. */
 body {
   margin: 0;
   font-family: var(--font-app);
   background: var(--bg);
   color: var(--app-ink);
+  overflow-x: hidden;
 }
 
 .dr-app {
