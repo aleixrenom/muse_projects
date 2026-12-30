@@ -3,6 +3,16 @@
    every family works; layout is fixed across themes, only the skin
    changes. Decorative borders paint inside existing space. */
 
+/* Same body reset as the other apps: without it the browser's
+   default 8px margin wraps the 100dvh app box and the page can
+   scroll sideways and down past its bounds. */
+body {
+  margin: 0;
+  font-family: var(--font-app);
+  background: var(--bg);
+  color: var(--app-ink);
+}
+
 .dr-app {
   /* Line/panel corners follow the family radius, capped so thin
      lines never turn into lozenges; Swiss (radius 0) stays square. */
@@ -14,6 +24,10 @@
   font-family: var(--font-app);
   display: flex;
   flex-direction: column;
+  /* Guard against transient horizontal overflow (e.g. the lifted
+     drag line's slight scale). Clip, not hidden, so no scroll
+     container is created and the sticky header keeps working. */
+  overflow-x: clip;
 }
 
 .dr-main {
@@ -402,7 +416,9 @@ button.dr-result-edit {
   left: 0;
   top: calc(100% + 4px);
   z-index: 6;
-  max-width: min(80vw, 340px);
+  /* Leave room for the main padding and the line's end cap so the
+     popover never pushes past the right edge on narrow phones. */
+  max-width: min(calc(100vw - 84px), 340px);
   background: var(--drawer-background);
   color: var(--app-ink);
   border: 1px solid var(--panel-border);
