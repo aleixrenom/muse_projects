@@ -4,7 +4,7 @@
  * runtime (stale-while-revalidate), so a first online visit is enough
  * to roll offline afterwards. Bump CACHE_NAME to drop old caches.
  */
-const CACHE_NAME = "dice-roller-v1";
+const CACHE_NAME = "dice-roller-v2";
 const APP_SHELL = [
   "/apps/dice-roller/",
   "/apps/dice-roller/manifest.webmanifest",

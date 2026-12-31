@@ -158,6 +158,14 @@ body {
 /* Category layouts: full-width swipe pages on mobile (no next-page
    sliver), columns or a single column on PC. */
 .dr-categories-pager {
+  /* Positioned so absolutely-positioned descendants (the per-group
+     visually-hidden aria-live spans) take the pager as their
+     containing block and are clipped by it. Without this they anchor
+     to the initial containing block at their static position inside
+     off-screen pages, widening the document itself — body/html
+     overflow-x rules do not contain that, and the whole page
+     scrolls sideways into empty space. */
+  position: relative;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
